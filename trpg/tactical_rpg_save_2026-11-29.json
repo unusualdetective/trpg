@@ -1,0 +1,3979 @@
+{
+  "saveType": "regular",
+  "exportedAt": "2026-11-29T21:12:26.197Z",
+  "gameState": {
+    "phase": "prep",
+    "gold": 1406,
+    "itemsUnlocked": false,
+    "stash": [
+      "mana_potion",
+      "mana_potion",
+      "mana_potion",
+      "revive",
+      "basic_armor",
+      "basic_armor",
+      "basic_shield",
+      "health_potion",
+      "health_potion",
+      "health_potion",
+      "gear_coupon_lv0",
+      "gear_coupon_lv0",
+      "gear_coupon_lv0",
+      "gear_coupon_lv2",
+      "gear_coupon_lv1",
+      "antidote",
+      "antidote",
+      "antidote",
+      "acupuncture_needle",
+      "acupuncture_needle",
+      "acupuncture_needle",
+      "ambrosia",
+      "ambrosia",
+      "ambrosia",
+      "revive",
+      "revive",
+      "spray",
+      "spray",
+      "spray",
+      "gear_coupon_lv0",
+      "gear_coupon_lv0",
+      "gear_coupon_lv0",
+      "accessory_coupon_lv1",
+      "accessory_coupon_lv0"
+    ],
+    "roster": [
+      {
+        "id": "char_680y77l",
+        "name": "Caelum Graves",
+        "race": "Human",
+        "gender": "Male",
+        "mainHand": "Left",
+        "zodiac": "Pig",
+        "equipment": {
+          "mainHand": "basic_rod_arcane",
+          "offHands": [
+            "basic_bead"
+          ],
+          "armor": "basic_robes",
+          "accessory1": "",
+          "accessory2": ""
+        },
+        "background": "A quiet duelist honing precision and footwork far from noble courts.",
+        "class": "Cleric",
+        "level": 4,
+        "exp": 921,
+        "hpCurrent": 70,
+        "mpCurrent": 13,
+        "fatigue": 4,
+        "isDeployed": false,
+        "baseStats": {
+          "patk": 6,
+          "pdef": 7,
+          "matk": 9,
+          "mdef": 9,
+          "speed": 6,
+          "vigor": 4,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "classLevels": {
+          "Trainee": 0,
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 2,
+          "Cleric": 2,
+          "Lancer": 0
+        },
+        "classExp": {
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 128,
+          "Cleric": 153,
+          "Lancer": 0
+        },
+        "masteredClasses": {},
+        "skillPoints": {
+          "Trainee": 0,
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 0,
+          "Cleric": 1,
+          "Lancer": 0
+        },
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [],
+          "Scout": [],
+          "Mage": [
+            "m2",
+            "m3_2"
+          ],
+          "Cleric": [
+            "c1"
+          ],
+          "Lancer": []
+        },
+        "equippedFirstTree": "Mage",
+        "equippedSecondTree": "Mage",
+        "equippedPassives": [
+          "",
+          ""
+        ],
+        "x": 6,
+        "y": 4,
+        "status": "healthy",
+        "statusEffects": [],
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "actionBar": 100,
+        "bonusSpeed": 0,
+        "weaponSizeSpeedMod": 0,
+        "faction": "player",
+        "facing": "N",
+        "hasCustomFormationFacing": true,
+        "z": 1,
+        "hasMoved": true,
+        "hasAttacked": true,
+        "attackedBeforeMove": false,
+        "turnStartX": 4,
+        "turnStartY": 4,
+        "turnStartFacing": "E",
+        "buffCounters": {},
+        "tempTurnMoveBonus": 0,
+        "startedTurnInvisible": false,
+        "undoMoveLocked": true
+      },
+      {
+        "id": "char_afyzskm",
+        "name": "Valen Ashford",
+        "race": "Human",
+        "gender": "Neutral",
+        "mainHand": "Right",
+        "zodiac": "Pig",
+        "equipment": {
+          "mainHand": "basic_wand_arcane",
+          "offHands": [
+            "basic_bead"
+          ],
+          "armor": "basic_robes",
+          "accessory1": "",
+          "accessory2": ""
+        },
+        "background": "A dockside brawler with a sharp eye for openings and a knack for surviving tight spots.",
+        "class": "Mage",
+        "level": 4,
+        "exp": 934,
+        "hpCurrent": 0,
+        "mpCurrent": 4,
+        "fatigue": 5,
+        "isDeployed": false,
+        "baseStats": {
+          "patk": 6,
+          "pdef": 8,
+          "matk": 5,
+          "mdef": 4,
+          "speed": 8,
+          "vigor": 5,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "classLevels": {
+          "Trainee": 0,
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 3,
+          "Cleric": 1,
+          "Lancer": 0
+        },
+        "classExp": {
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 140,
+          "Cleric": 11,
+          "Lancer": 0
+        },
+        "masteredClasses": {},
+        "skillPoints": {
+          "Trainee": 0,
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0
+        },
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [],
+          "Scout": [],
+          "Mage": [
+            "m2",
+            "m3_3",
+            "m4_2"
+          ],
+          "Cleric": [
+            "c1"
+          ],
+          "Lancer": []
+        },
+        "equippedFirstTree": "",
+        "equippedSecondTree": "Cleric",
+        "equippedPassives": [
+          "",
+          ""
+        ],
+        "x": 10,
+        "y": 9,
+        "status": "unconscious",
+        "statusEffects": [],
+        "isRemovedFromBattle": false,
+        "koTimer": 2,
+        "actionBar": 66.66,
+        "bonusSpeed": 3,
+        "weaponSizeSpeedMod": 0,
+        "faction": "player",
+        "facing": "E",
+        "hasCustomFormationFacing": true,
+        "z": 2,
+        "hasMoved": false,
+        "hasAttacked": false,
+        "attackedBeforeMove": false,
+        "turnStartX": 10,
+        "turnStartY": 9,
+        "turnStartFacing": "E",
+        "buffCounters": {},
+        "tempTurnMoveBonus": 0,
+        "startedTurnInvisible": false,
+        "undoMoveLocked": true,
+        "invisibleTurnsRemaining": 0
+      },
+      {
+        "id": "char_o8u06du",
+        "name": "Balthazar Kestrel",
+        "race": "Human",
+        "gender": "Female",
+        "mainHand": "Left",
+        "zodiac": "Horse",
+        "equipment": {
+          "mainHand": "basic_bow",
+          "offHands": [
+            ""
+          ],
+          "armor": "basic_jacket",
+          "accessory1": "",
+          "accessory2": ""
+        },
+        "background": "A quiet apprentice who left their studies behind for real combat experience.",
+        "class": "Archer",
+        "level": 5,
+        "exp": 934,
+        "hpCurrent": 78,
+        "mpCurrent": 28,
+        "fatigue": 5,
+        "isDeployed": true,
+        "baseStats": {
+          "patk": 8,
+          "pdef": 6,
+          "matk": 6,
+          "mdef": 5,
+          "speed": 7,
+          "vigor": 6,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "classLevels": {
+          "Trainee": 0,
+          "Fighter": 1,
+          "Scout": 2,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0,
+          "Archer": 2
+        },
+        "classExp": {
+          "Fighter": 118,
+          "Scout": 24,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0,
+          "Archer": 52
+        },
+        "masteredClasses": {},
+        "skillPoints": {
+          "Trainee": 0,
+          "Fighter": 0,
+          "Scout": 1,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0,
+          "Archer": 0
+        },
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f2"
+          ],
+          "Scout": [
+            "t2"
+          ],
+          "Mage": [],
+          "Cleric": [],
+          "Lancer": [],
+          "Archer": [
+            "a1",
+            "a2_1"
+          ]
+        },
+        "equippedFirstTree": "",
+        "equippedSecondTree": "Scout",
+        "equippedPassives": [
+          "t2",
+          "a1"
+        ],
+        "x": 11,
+        "y": 11,
+        "status": "healthy",
+        "statusEffects": [
+          "defensive_stance"
+        ],
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "actionBar": 27.26,
+        "bonusSpeed": 2,
+        "weaponSizeSpeedMod": 0,
+        "faction": "player",
+        "facing": "E",
+        "hasCustomFormationFacing": true,
+        "z": 2,
+        "hasMoved": true,
+        "hasAttacked": false,
+        "attackedBeforeMove": false,
+        "turnStartX": 13,
+        "turnStartY": 11,
+        "turnStartFacing": "W",
+        "buffCounters": {},
+        "tempTurnMoveBonus": 0,
+        "startedTurnInvisible": false,
+        "undoMoveLocked": true
+      },
+      {
+        "id": "char_6fwp0ia",
+        "name": "Doran Hawthorne",
+        "race": "Human",
+        "gender": "Neutral",
+        "mainHand": "Right",
+        "zodiac": "Goat",
+        "equipment": {
+          "mainHand": "basic_sword_2h",
+          "offHands": [
+            ""
+          ],
+          "armor": "basic_armor",
+          "accessory1": "",
+          "accessory2": ""
+        },
+        "background": "An archivist turned field tactician who studies enemy habits as closely as steel.",
+        "class": "Fighter",
+        "level": 4,
+        "exp": 921,
+        "hpCurrent": 72,
+        "mpCurrent": 22,
+        "fatigue": 4,
+        "isDeployed": false,
+        "baseStats": {
+          "patk": 8,
+          "pdef": 6,
+          "matk": 6,
+          "mdef": 4,
+          "speed": 8,
+          "vigor": 8,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "classLevels": {
+          "Trainee": 0,
+          "Fighter": 3,
+          "Scout": 1,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0
+        },
+        "classExp": {
+          "Fighter": 6,
+          "Scout": 132,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0
+        },
+        "masteredClasses": {},
+        "skillPoints": {
+          "Trainee": 0,
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0
+        },
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f2",
+            "f3"
+          ],
+          "Scout": [
+            "t2"
+          ],
+          "Mage": [],
+          "Cleric": [],
+          "Lancer": []
+        },
+        "equippedFirstTree": "",
+        "equippedSecondTree": "Scout",
+        "equippedPassives": [
+          "t2",
+          "f2"
+        ],
+        "x": 7,
+        "y": 3,
+        "status": "healthy",
+        "statusEffects": [],
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "actionBar": 35.04,
+        "bonusSpeed": 3,
+        "weaponSizeSpeedMod": 0,
+        "faction": "player",
+        "facing": "W",
+        "hasCustomFormationFacing": true,
+        "z": 1,
+        "hasMoved": true,
+        "hasAttacked": true,
+        "attackedBeforeMove": false,
+        "turnStartX": 6,
+        "turnStartY": 5,
+        "turnStartFacing": "W",
+        "buffCounters": {},
+        "tempTurnMoveBonus": 0,
+        "startedTurnInvisible": false,
+        "undoMoveLocked": true
+      },
+      {
+        "id": "char_pqnucdv",
+        "name": "Helena Ashford",
+        "race": "Human",
+        "gender": "Male",
+        "mainHand": "Left",
+        "zodiac": "Tiger",
+        "equipment": {
+          "mainHand": "basic_dagger",
+          "offHands": [
+            "basic_bracer"
+          ],
+          "armor": "basic_jacket",
+          "accessory1": "",
+          "accessory2": ""
+        },
+        "background": "A restless drifter who trades stories for shelter and fights to keep their own code.",
+        "class": "Scout",
+        "level": 4,
+        "exp": 921,
+        "hpCurrent": 72,
+        "mpCurrent": 22,
+        "fatigue": 4,
+        "isDeployed": false,
+        "baseStats": {
+          "patk": 8,
+          "pdef": 5,
+          "matk": 6,
+          "mdef": 7,
+          "speed": 8,
+          "vigor": 8,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "classLevels": {
+          "Trainee": 0,
+          "Fighter": 1,
+          "Scout": 3,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0
+        },
+        "classExp": {
+          "Fighter": 132,
+          "Scout": 6,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0
+        },
+        "masteredClasses": {},
+        "skillPoints": {
+          "Trainee": 0,
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0
+        },
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f2"
+          ],
+          "Scout": [
+            "t2",
+            "t3"
+          ],
+          "Mage": [],
+          "Cleric": [],
+          "Lancer": []
+        },
+        "equippedFirstTree": "",
+        "equippedSecondTree": "Fighter",
+        "equippedPassives": [
+          "t2",
+          "f2"
+        ],
+        "x": 6,
+        "y": 2,
+        "status": "healthy",
+        "statusEffects": [],
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "actionBar": 25.9,
+        "bonusSpeed": 2,
+        "weaponSizeSpeedMod": 7,
+        "faction": "player",
+        "facing": "S",
+        "hasCustomFormationFacing": true,
+        "z": 2,
+        "hasMoved": true,
+        "hasAttacked": true,
+        "attackedBeforeMove": false,
+        "turnStartX": 3,
+        "turnStartY": 3,
+        "turnStartFacing": "E",
+        "buffCounters": {},
+        "tempTurnMoveBonus": 0,
+        "startedTurnInvisible": false,
+        "undoMoveLocked": true
+      },
+      {
+        "id": "char_8dbzbso",
+        "name": "Zephyr Dunmore",
+        "race": "Human",
+        "gender": "Female",
+        "mainHand": "Left",
+        "zodiac": "Ox",
+        "equipment": {
+          "mainHand": "basic_sword",
+          "offHands": [
+            "basic_shield"
+          ],
+          "armor": "basic_armor",
+          "accessory1": "",
+          "accessory2": ""
+        },
+        "background": "Raised in a traveling caravan, quick on their feet and eager to prove themselves.",
+        "class": "Knight",
+        "level": 5,
+        "exp": 934,
+        "hpCurrent": 62,
+        "mpCurrent": 0,
+        "fatigue": 5,
+        "isDeployed": true,
+        "baseStats": {
+          "patk": 7,
+          "pdef": 5,
+          "matk": 6,
+          "mdef": 5,
+          "speed": 8,
+          "vigor": 6,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "classLevels": {
+          "Trainee": 0,
+          "Fighter": 2,
+          "Scout": 1,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0,
+          "Knight": 2
+        },
+        "classExp": {
+          "Fighter": 24,
+          "Scout": 118,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0,
+          "Knight": 52
+        },
+        "masteredClasses": {},
+        "skillPoints": {
+          "Trainee": 0,
+          "Fighter": 1,
+          "Scout": 0,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0,
+          "Knight": 1
+        },
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f2"
+          ],
+          "Scout": [
+            "t2"
+          ],
+          "Mage": [],
+          "Cleric": [],
+          "Lancer": [],
+          "Knight": [
+            "k1"
+          ]
+        },
+        "equippedFirstTree": "",
+        "equippedSecondTree": "Fighter",
+        "equippedPassives": [
+          "",
+          "f2"
+        ],
+        "x": 12,
+        "y": 10,
+        "status": "healthy",
+        "statusEffects": [
+          "defensive_stance"
+        ],
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "actionBar": 100,
+        "bonusSpeed": 0,
+        "weaponSizeSpeedMod": 0,
+        "faction": "player",
+        "facing": "W",
+        "hasCustomFormationFacing": true,
+        "z": 2,
+        "hasMoved": true,
+        "hasAttacked": true,
+        "attackedBeforeMove": false,
+        "turnStartX": 11,
+        "turnStartY": 8,
+        "turnStartFacing": "S",
+        "buffCounters": {},
+        "tempTurnMoveBonus": 0,
+        "startedTurnInvisible": false,
+        "undoMoveLocked": true
+      },
+      {
+        "id": "char_ln5kckn",
+        "name": "Mirella the Quiet",
+        "race": "Human",
+        "gender": "Female",
+        "mainHand": "Left",
+        "zodiac": "Horse",
+        "equipment": {
+          "mainHand": "basic_bow",
+          "offHands": [
+            ""
+          ],
+          "armor": "basic_robes",
+          "accessory1": "",
+          "accessory2": ""
+        },
+        "background": "Raised in a traveling caravan, quick on their feet and eager to prove themselves.",
+        "class": "Itako",
+        "level": 140,
+        "exp": 0,
+        "hpCurrent": 900,
+        "mpCurrent": 300,
+        "fatigue": 5,
+        "isDeployed": true,
+        "baseStats": {
+          "patk": 8,
+          "pdef": 9,
+          "matk": 7,
+          "mdef": 4,
+          "speed": 5,
+          "vigor": 6,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "classLevels": {
+          "Trainee": 14,
+          "Fighter": 10,
+          "Scout": 10,
+          "Cleric": 10,
+          "Knight": 10,
+          "Archer": 10,
+          "Mage": 10,
+          "Lancer": 10,
+          "MagicFencer": 10,
+          "Sage": 10,
+          "Shinobi": 10,
+          "Bard": 10,
+          "Itako": 10,
+          "Monk": 10,
+          "Astrophysicist": 10
+        },
+        "classExp": {
+          "Trainee": 0,
+          "Fighter": 0,
+          "Scout": 0,
+          "Cleric": 0,
+          "Knight": 0,
+          "Archer": 0,
+          "Mage": 0,
+          "Lancer": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Monk": 0,
+          "Astrophysicist": 0
+        },
+        "masteredClasses": {
+          "Trainee": true,
+          "Fighter": true,
+          "Scout": true,
+          "Cleric": true,
+          "Knight": true,
+          "Archer": true,
+          "Mage": true,
+          "Lancer": true,
+          "MagicFencer": true,
+          "Sage": true,
+          "Shinobi": true,
+          "Bard": true,
+          "Itako": true,
+          "Monk": true,
+          "Astrophysicist": true
+        },
+        "skillPoints": {
+          "Trainee": 14,
+          "Fighter": 10,
+          "Scout": 10,
+          "Cleric": 10,
+          "Knight": 10,
+          "Archer": 10,
+          "Mage": 10,
+          "Lancer": 10,
+          "MagicFencer": 10,
+          "Sage": 4,
+          "Shinobi": 10,
+          "Bard": 10,
+          "Itako": 3,
+          "Monk": 10,
+          "Astrophysicist": 10
+        },
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f1"
+          ],
+          "Scout": [
+            "t1"
+          ],
+          "Cleric": [
+            "c0"
+          ],
+          "Knight": [
+            "k0"
+          ],
+          "Archer": [
+            "a0"
+          ],
+          "Mage": [
+            "m1"
+          ],
+          "Lancer": [
+            "l0"
+          ],
+          "MagicFencer": [
+            "mf0"
+          ],
+          "Sage": [
+            "sg0",
+            "sg1",
+            "sg2",
+            "sg3"
+          ],
+          "Shinobi": [
+            "sh0"
+          ],
+          "Bard": [
+            "bd0"
+          ],
+          "Itako": [
+            "it0",
+            "it1",
+            "it2_1",
+            "it2_2",
+            "it2_3",
+            "it3"
+          ],
+          "Monk": [
+            "mk0"
+          ],
+          "Astrophysicist": [
+            "p0"
+          ]
+        },
+        "equippedFirstTree": "",
+        "equippedSecondTree": "Sage",
+        "equippedPassives": [
+          "it3",
+          ""
+        ],
+        "x": 0,
+        "y": 0,
+        "equippedTraineeTrait": ""
+      }
+    ],
+    "recruitAffinityQueue": [],
+    "enemies": [
+      {
+        "id": "enemy_5qatcqc",
+        "name": "Crimson Ravager",
+        "faction": "enemy",
+        "focusRole": "magic",
+        "race": "Monster",
+        "gender": "Female",
+        "mainHand": "Left",
+        "zodiac": "Dragon",
+        "intelligence": 50,
+        "equipment": {
+          "mainHand": "basic_rod_arcane",
+          "offHands": [
+            "basic_bead"
+          ],
+          "armor": "basic_robes",
+          "accessory1": "vial_paralysis_large",
+          "accessory2": ""
+        },
+        "level": 9,
+        "class": "Mage",
+        "classLevels": {
+          "Fighter": 0,
+          "Scout": 0,
+          "Cleric": 2,
+          "Knight": 0,
+          "Archer": 0,
+          "Mage": 7,
+          "Lancer": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Monk": 0,
+          "Astrophysicist": 0,
+          "Trainee": 0
+        },
+        "fatigue": 5,
+        "equippedFirstTree": "",
+        "equippedSecondTree": "Cleric",
+        "equippedPassives": [
+          "",
+          ""
+        ],
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f1"
+          ],
+          "Scout": [
+            "t1"
+          ],
+          "Mage": [
+            "m1",
+            "m2",
+            "m3_1",
+            "m3_2",
+            "m3_3",
+            "m3_4",
+            "m4_2"
+          ],
+          "Cleric": [
+            "c0",
+            "c1"
+          ],
+          "Lancer": [
+            "l0"
+          ],
+          "Knight": [
+            "k0"
+          ],
+          "Archer": [
+            "a0"
+          ],
+          "Astrophysicist": [
+            "p0"
+          ],
+          "MagicFencer": [
+            "mf0"
+          ],
+          "Sage": [
+            "sg0"
+          ],
+          "Shinobi": [
+            "sh0"
+          ],
+          "Monk": [
+            "mk0"
+          ],
+          "Bard": [
+            "bd0"
+          ],
+          "Itako": [
+            "it0"
+          ]
+        },
+        "baseStats": {
+          "patk": 8,
+          "pdef": 5,
+          "matk": 4,
+          "mdef": 5,
+          "speed": 6,
+          "vigor": 5,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "actionBar": 94.12,
+        "bonusSpeed": 1,
+        "weaponSizeSpeedMod": 0,
+        "buffCounters": {},
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "status": "healthy",
+        "statusEffects": [],
+        "facing": "S",
+        "x": 3,
+        "y": 0,
+        "skillPoints": {
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 1,
+          "Cleric": 1,
+          "Lancer": 0,
+          "Knight": 0,
+          "Archer": 0,
+          "Astrophysicist": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Monk": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Trainee": 0
+        },
+        "masteredClasses": {},
+        "hpMax": 108,
+        "hpCurrent": 108,
+        "mpMax": 44,
+        "mpCurrent": 44,
+        "z": 1,
+        "inspiredAura": null
+      },
+      {
+        "id": "enemy_smk4gry",
+        "name": "Scarlet Assassin",
+        "faction": "enemy",
+        "focusRole": "physical",
+        "race": "Monster",
+        "gender": "Female",
+        "mainHand": "Left",
+        "zodiac": "Rooster",
+        "intelligence": 50,
+        "equipment": {
+          "mainHand": "basic_spear",
+          "offHands": [
+            ""
+          ],
+          "armor": "basic_jacket",
+          "accessory1": "coating_paralysis_small",
+          "accessory2": "vial_paralysis_small"
+        },
+        "level": 9,
+        "class": "Lancer",
+        "classLevels": {
+          "Fighter": 2,
+          "Scout": 3,
+          "Cleric": 0,
+          "Knight": 2,
+          "Archer": 0,
+          "Mage": 0,
+          "Lancer": 2,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Monk": 0,
+          "Astrophysicist": 0,
+          "Trainee": 0
+        },
+        "fatigue": 5,
+        "equippedFirstTree": "",
+        "equippedSecondTree": "Knight",
+        "equippedPassives": [
+          "l1",
+          ""
+        ],
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f1",
+            "f2"
+          ],
+          "Scout": [
+            "t1",
+            "t2",
+            "t3"
+          ],
+          "Mage": [
+            "m1"
+          ],
+          "Cleric": [
+            "c0"
+          ],
+          "Lancer": [
+            "l0",
+            "l1",
+            "l2_1"
+          ],
+          "Knight": [
+            "k0",
+            "k1"
+          ],
+          "Archer": [
+            "a0"
+          ],
+          "Astrophysicist": [
+            "p0"
+          ],
+          "MagicFencer": [
+            "mf0"
+          ],
+          "Sage": [
+            "sg0"
+          ],
+          "Shinobi": [
+            "sh0"
+          ],
+          "Monk": [
+            "mk0"
+          ],
+          "Bard": [
+            "bd0"
+          ],
+          "Itako": [
+            "it0"
+          ]
+        },
+        "baseStats": {
+          "patk": 6,
+          "pdef": 6,
+          "matk": 8,
+          "mdef": 7,
+          "speed": 4,
+          "vigor": 7,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "actionBar": 35.29,
+        "bonusSpeed": 1,
+        "weaponSizeSpeedMod": 0,
+        "buffCounters": {},
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "status": "healthy",
+        "statusEffects": [],
+        "facing": "S",
+        "x": 2,
+        "y": 1,
+        "skillPoints": {
+          "Fighter": 1,
+          "Scout": 0,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0,
+          "Knight": 1,
+          "Archer": 0,
+          "Astrophysicist": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Monk": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Trainee": 0
+        },
+        "masteredClasses": {},
+        "hpMax": 114,
+        "hpCurrent": 114,
+        "mpMax": 36,
+        "mpCurrent": 36,
+        "z": 1,
+        "inspiredAura": null
+      },
+      {
+        "id": "enemy_ww7dqwd",
+        "name": "Ruby Warlock",
+        "faction": "enemy",
+        "focusRole": "magic",
+        "race": "Monster",
+        "gender": "Female",
+        "mainHand": "Right",
+        "zodiac": "Rat",
+        "intelligence": 50,
+        "equipment": {
+          "mainHand": "basic_bow",
+          "offHands": [
+            ""
+          ],
+          "armor": "basic_robes",
+          "accessory1": "",
+          "accessory2": ""
+        },
+        "level": 9,
+        "class": "Itako",
+        "classLevels": {
+          "Fighter": 3,
+          "Scout": 0,
+          "Cleric": 2,
+          "Knight": 0,
+          "Archer": 0,
+          "Mage": 2,
+          "Lancer": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Bard": 0,
+          "Itako": 2,
+          "Monk": 0,
+          "Astrophysicist": 0,
+          "Trainee": 0
+        },
+        "fatigue": 5,
+        "equippedFirstTree": "",
+        "equippedSecondTree": "Cleric",
+        "equippedPassives": [
+          "",
+          ""
+        ],
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "Scout": [
+            "t1"
+          ],
+          "Mage": [
+            "m1",
+            "m2",
+            "m3_3"
+          ],
+          "Cleric": [
+            "c0",
+            "c1"
+          ],
+          "Lancer": [
+            "l0"
+          ],
+          "Knight": [
+            "k0"
+          ],
+          "Archer": [
+            "a0"
+          ],
+          "Astrophysicist": [
+            "p0"
+          ],
+          "MagicFencer": [
+            "mf0"
+          ],
+          "Sage": [
+            "sg0"
+          ],
+          "Shinobi": [
+            "sh0"
+          ],
+          "Monk": [
+            "mk0"
+          ],
+          "Bard": [
+            "bd0"
+          ],
+          "Itako": [
+            "it0",
+            "it1",
+            "it2_3"
+          ]
+        },
+        "baseStats": {
+          "patk": 6,
+          "pdef": 6,
+          "matk": 8,
+          "mdef": 5,
+          "speed": 4,
+          "vigor": 8,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "actionBar": 41.18,
+        "bonusSpeed": 1,
+        "weaponSizeSpeedMod": 0,
+        "buffCounters": {},
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "status": "healthy",
+        "statusEffects": [
+          "blind"
+        ],
+        "facing": "S",
+        "x": 4,
+        "y": 0,
+        "skillPoints": {
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 0,
+          "Cleric": 1,
+          "Lancer": 0,
+          "Knight": 0,
+          "Archer": 0,
+          "Astrophysicist": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Monk": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Trainee": 0
+        },
+        "masteredClasses": {},
+        "hpMax": 102,
+        "hpCurrent": 102,
+        "mpMax": 44,
+        "mpCurrent": 44,
+        "z": 2,
+        "inspiredAura": null
+      }
+    ],
+    "turnOrder": [
+      {
+        "unit": {
+          "id": "south_1z5rgdz",
+          "name": "Emerald Vanguard",
+          "faction": "south_ai",
+          "focusRole": "support",
+          "race": "Monster",
+          "gender": "Male",
+          "mainHand": "Right",
+          "zodiac": "Tiger",
+          "intelligence": 100,
+          "equipment": {
+            "mainHand": "basic_dagger",
+            "offHands": [
+              "basic_bead"
+            ],
+            "armor": "basic_jacket",
+            "accessory1": "coating_paralysis_small",
+            "accessory2": ""
+          },
+          "level": 9,
+          "class": "Bard",
+          "classLevels": {
+            "Fighter": 0,
+            "Scout": 2,
+            "Cleric": 3,
+            "Knight": 0,
+            "Archer": 2,
+            "Mage": 0,
+            "Lancer": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Bard": 2,
+            "Itako": 0,
+            "Monk": 0,
+            "Astrophysicist": 0,
+            "Trainee": 0
+          },
+          "fatigue": 5,
+          "equippedFirstTree": "",
+          "equippedSecondTree": "Scout",
+          "equippedPassives": [
+            "t2",
+            ""
+          ],
+          "spentNodes": {
+            "Trainee": [
+              "tr0"
+            ],
+            "Fighter": [
+              "f1"
+            ],
+            "Scout": [
+              "t1",
+              "t2"
+            ],
+            "Mage": [
+              "m1"
+            ],
+            "Cleric": [
+              "c0",
+              "c1",
+              "c2_1"
+            ],
+            "Lancer": [
+              "l0"
+            ],
+            "Knight": [
+              "k0"
+            ],
+            "Archer": [
+              "a0",
+              "a1"
+            ],
+            "Astrophysicist": [
+              "p0"
+            ],
+            "MagicFencer": [
+              "mf0"
+            ],
+            "Sage": [
+              "sg0"
+            ],
+            "Shinobi": [
+              "sh0"
+            ],
+            "Monk": [
+              "mk0"
+            ],
+            "Bard": [
+              "bd0",
+              "bd1"
+            ],
+            "Itako": [
+              "it0"
+            ]
+          },
+          "baseStats": {
+            "patk": 8,
+            "pdef": 7,
+            "matk": 6,
+            "mdef": 4,
+            "speed": 7,
+            "vigor": 5,
+            "hp": 60,
+            "mp": 20,
+            "move": 4,
+            "range": 1
+          },
+          "actionBar": 100,
+          "bonusSpeed": 0,
+          "weaponSizeSpeedMod": 0,
+          "buffCounters": {},
+          "isRemovedFromBattle": false,
+          "koTimer": null,
+          "status": "healthy",
+          "statusEffects": [
+            "lone_wanderer"
+          ],
+          "facing": "N",
+          "x": 2,
+          "y": 3,
+          "skillPoints": {
+            "Fighter": 0,
+            "Scout": 1,
+            "Mage": 0,
+            "Cleric": 0,
+            "Lancer": 0,
+            "Knight": 0,
+            "Archer": 1,
+            "Astrophysicist": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Monk": 0,
+            "Bard": 1,
+            "Itako": 0,
+            "Trainee": 0
+          },
+          "masteredClasses": {},
+          "hpMax": 108,
+          "hpCurrent": 108,
+          "mpMax": 40,
+          "mpCurrent": 34,
+          "z": 1,
+          "inspiredAura": null,
+          "hasMoved": true,
+          "hasAttacked": false,
+          "attackedBeforeMove": false,
+          "tempTurnMoveBonus": 0,
+          "turnStartX": 3,
+          "turnStartY": 6,
+          "turnStartFacing": "N",
+          "startedTurnInvisible": false
+        },
+        "type": "south_ai",
+        "speed": 7
+      },
+      {
+        "unit": {
+          "id": "enemy_5qatcqc",
+          "name": "Crimson Ravager",
+          "faction": "enemy",
+          "focusRole": "magic",
+          "race": "Monster",
+          "gender": "Female",
+          "mainHand": "Left",
+          "zodiac": "Dragon",
+          "intelligence": 50,
+          "equipment": {
+            "mainHand": "basic_rod_arcane",
+            "offHands": [
+              "basic_bead"
+            ],
+            "armor": "basic_robes",
+            "accessory1": "vial_paralysis_large",
+            "accessory2": ""
+          },
+          "level": 9,
+          "class": "Mage",
+          "classLevels": {
+            "Fighter": 0,
+            "Scout": 0,
+            "Cleric": 2,
+            "Knight": 0,
+            "Archer": 0,
+            "Mage": 7,
+            "Lancer": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Bard": 0,
+            "Itako": 0,
+            "Monk": 0,
+            "Astrophysicist": 0,
+            "Trainee": 0
+          },
+          "fatigue": 5,
+          "equippedFirstTree": "",
+          "equippedSecondTree": "Cleric",
+          "equippedPassives": [
+            "",
+            ""
+          ],
+          "spentNodes": {
+            "Trainee": [
+              "tr0"
+            ],
+            "Fighter": [
+              "f1"
+            ],
+            "Scout": [
+              "t1"
+            ],
+            "Mage": [
+              "m1",
+              "m2",
+              "m3_1",
+              "m3_2",
+              "m3_3",
+              "m3_4",
+              "m4_2"
+            ],
+            "Cleric": [
+              "c0",
+              "c1"
+            ],
+            "Lancer": [
+              "l0"
+            ],
+            "Knight": [
+              "k0"
+            ],
+            "Archer": [
+              "a0"
+            ],
+            "Astrophysicist": [
+              "p0"
+            ],
+            "MagicFencer": [
+              "mf0"
+            ],
+            "Sage": [
+              "sg0"
+            ],
+            "Shinobi": [
+              "sh0"
+            ],
+            "Monk": [
+              "mk0"
+            ],
+            "Bard": [
+              "bd0"
+            ],
+            "Itako": [
+              "it0"
+            ]
+          },
+          "baseStats": {
+            "patk": 8,
+            "pdef": 5,
+            "matk": 4,
+            "mdef": 5,
+            "speed": 6,
+            "vigor": 5,
+            "hp": 60,
+            "mp": 20,
+            "move": 4,
+            "range": 1
+          },
+          "actionBar": 94.12,
+          "bonusSpeed": 1,
+          "weaponSizeSpeedMod": 0,
+          "buffCounters": {},
+          "isRemovedFromBattle": false,
+          "koTimer": null,
+          "status": "healthy",
+          "statusEffects": [],
+          "facing": "S",
+          "x": 3,
+          "y": 0,
+          "skillPoints": {
+            "Fighter": 0,
+            "Scout": 0,
+            "Mage": 1,
+            "Cleric": 1,
+            "Lancer": 0,
+            "Knight": 0,
+            "Archer": 0,
+            "Astrophysicist": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Monk": 0,
+            "Bard": 0,
+            "Itako": 0,
+            "Trainee": 0
+          },
+          "masteredClasses": {},
+          "hpMax": 108,
+          "hpCurrent": 108,
+          "mpMax": 44,
+          "mpCurrent": 44,
+          "z": 1,
+          "inspiredAura": null
+        },
+        "type": "enemy",
+        "speed": 6
+      },
+      {
+        "unit": {
+          "id": "south_j857itn",
+          "name": "Jade Arcanist",
+          "faction": "south_ai",
+          "focusRole": "magic",
+          "race": "Monster",
+          "gender": "Female",
+          "mainHand": "Right",
+          "zodiac": "Monkey",
+          "intelligence": 100,
+          "equipment": {
+            "mainHand": "basic_rod_arcane",
+            "offHands": [
+              "basic_bead"
+            ],
+            "armor": "basic_robes",
+            "accessory1": "coating_paralysis_large",
+            "accessory2": ""
+          },
+          "level": 9,
+          "class": "Cleric",
+          "classLevels": {
+            "Fighter": 0,
+            "Scout": 0,
+            "Cleric": 9,
+            "Knight": 0,
+            "Archer": 0,
+            "Mage": 0,
+            "Lancer": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Bard": 0,
+            "Itako": 0,
+            "Monk": 0,
+            "Astrophysicist": 0,
+            "Trainee": 0
+          },
+          "fatigue": 5,
+          "equippedFirstTree": "",
+          "equippedSecondTree": "",
+          "equippedPassives": [
+            "",
+            ""
+          ],
+          "spentNodes": {
+            "Trainee": [
+              "tr0"
+            ],
+            "Fighter": [
+              "f1"
+            ],
+            "Scout": [
+              "t1"
+            ],
+            "Mage": [
+              "m1"
+            ],
+            "Cleric": [
+              "c0",
+              "c1",
+              "c2_1",
+              "c2_2",
+              "c3_1",
+              "c3_2"
+            ],
+            "Lancer": [
+              "l0"
+            ],
+            "Knight": [
+              "k0"
+            ],
+            "Archer": [
+              "a0"
+            ],
+            "Astrophysicist": [
+              "p0"
+            ],
+            "MagicFencer": [
+              "mf0"
+            ],
+            "Sage": [
+              "sg0"
+            ],
+            "Shinobi": [
+              "sh0"
+            ],
+            "Monk": [
+              "mk0"
+            ],
+            "Bard": [
+              "bd0"
+            ],
+            "Itako": [
+              "it0"
+            ]
+          },
+          "baseStats": {
+            "patk": 5,
+            "pdef": 4,
+            "matk": 7,
+            "mdef": 8,
+            "speed": 6,
+            "vigor": 5,
+            "hp": 60,
+            "mp": 20,
+            "move": 4,
+            "range": 1
+          },
+          "actionBar": 76.47,
+          "bonusSpeed": 1,
+          "weaponSizeSpeedMod": 0,
+          "buffCounters": {},
+          "isRemovedFromBattle": false,
+          "koTimer": null,
+          "status": "healthy",
+          "statusEffects": [],
+          "facing": "N",
+          "x": 4,
+          "y": 6,
+          "skillPoints": {
+            "Fighter": 0,
+            "Scout": 0,
+            "Mage": 0,
+            "Cleric": 0,
+            "Lancer": 0,
+            "Knight": 0,
+            "Archer": 0,
+            "Astrophysicist": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Monk": 0,
+            "Bard": 0,
+            "Itako": 0,
+            "Trainee": 0
+          },
+          "masteredClasses": {},
+          "hpMax": 108,
+          "hpCurrent": 108,
+          "mpMax": 46,
+          "mpCurrent": 46,
+          "z": 1,
+          "inspiredAura": null
+        },
+        "type": "south_ai",
+        "speed": 6
+      },
+      {
+        "unit": {
+          "id": "south_1thcku9",
+          "name": "Verdant Stalker",
+          "faction": "south_ai",
+          "focusRole": "magic",
+          "race": "Monster",
+          "gender": "Male",
+          "mainHand": "Left",
+          "zodiac": "Rat",
+          "intelligence": 100,
+          "equipment": {
+            "mainHand": "basic_rod_arcane",
+            "offHands": [
+              "basic_bead"
+            ],
+            "armor": "basic_robes",
+            "accessory1": "coating_paralysis_large",
+            "accessory2": "vial_paralysis_large"
+          },
+          "level": 9,
+          "class": "Cleric",
+          "classLevels": {
+            "Fighter": 0,
+            "Scout": 0,
+            "Cleric": 9,
+            "Knight": 0,
+            "Archer": 0,
+            "Mage": 0,
+            "Lancer": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Bard": 0,
+            "Itako": 0,
+            "Monk": 0,
+            "Astrophysicist": 0,
+            "Trainee": 0
+          },
+          "fatigue": 5,
+          "equippedFirstTree": "",
+          "equippedSecondTree": "",
+          "equippedPassives": [
+            "",
+            ""
+          ],
+          "spentNodes": {
+            "Trainee": [
+              "tr0"
+            ],
+            "Fighter": [
+              "f1"
+            ],
+            "Scout": [
+              "t1"
+            ],
+            "Mage": [
+              "m1"
+            ],
+            "Cleric": [
+              "c0",
+              "c1",
+              "c2_1",
+              "c2_2",
+              "c3_1",
+              "c3_2"
+            ],
+            "Lancer": [
+              "l0"
+            ],
+            "Knight": [
+              "k0"
+            ],
+            "Archer": [
+              "a0"
+            ],
+            "Astrophysicist": [
+              "p0"
+            ],
+            "MagicFencer": [
+              "mf0"
+            ],
+            "Sage": [
+              "sg0"
+            ],
+            "Shinobi": [
+              "sh0"
+            ],
+            "Monk": [
+              "mk0"
+            ],
+            "Bard": [
+              "bd0"
+            ],
+            "Itako": [
+              "it0"
+            ]
+          },
+          "baseStats": {
+            "patk": 5,
+            "pdef": 5,
+            "matk": 4,
+            "mdef": 8,
+            "speed": 5,
+            "vigor": 7,
+            "hp": 60,
+            "mp": 20,
+            "move": 4,
+            "range": 1
+          },
+          "actionBar": 41.18,
+          "bonusSpeed": 1,
+          "weaponSizeSpeedMod": 0,
+          "buffCounters": {},
+          "isRemovedFromBattle": false,
+          "koTimer": null,
+          "status": "healthy",
+          "statusEffects": [],
+          "facing": "N",
+          "x": 2,
+          "y": 6,
+          "skillPoints": {
+            "Fighter": 0,
+            "Scout": 0,
+            "Mage": 0,
+            "Cleric": 0,
+            "Lancer": 0,
+            "Knight": 0,
+            "Archer": 0,
+            "Astrophysicist": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Monk": 0,
+            "Bard": 0,
+            "Itako": 0,
+            "Trainee": 0
+          },
+          "masteredClasses": {},
+          "hpMax": 108,
+          "hpCurrent": 108,
+          "mpMax": 46,
+          "mpCurrent": 46,
+          "z": 1,
+          "inspiredAura": null
+        },
+        "type": "south_ai",
+        "speed": 5
+      },
+      {
+        "unit": {
+          "id": "enemy_ww7dqwd",
+          "name": "Ruby Warlock",
+          "faction": "enemy",
+          "focusRole": "magic",
+          "race": "Monster",
+          "gender": "Female",
+          "mainHand": "Right",
+          "zodiac": "Rat",
+          "intelligence": 50,
+          "equipment": {
+            "mainHand": "basic_bow",
+            "offHands": [
+              ""
+            ],
+            "armor": "basic_robes",
+            "accessory1": "",
+            "accessory2": ""
+          },
+          "level": 9,
+          "class": "Itako",
+          "classLevels": {
+            "Fighter": 3,
+            "Scout": 0,
+            "Cleric": 2,
+            "Knight": 0,
+            "Archer": 0,
+            "Mage": 2,
+            "Lancer": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Bard": 0,
+            "Itako": 2,
+            "Monk": 0,
+            "Astrophysicist": 0,
+            "Trainee": 0
+          },
+          "fatigue": 5,
+          "equippedFirstTree": "",
+          "equippedSecondTree": "Cleric",
+          "equippedPassives": [
+            "",
+            ""
+          ],
+          "spentNodes": {
+            "Trainee": [
+              "tr0"
+            ],
+            "Fighter": [
+              "f1",
+              "f2",
+              "f3"
+            ],
+            "Scout": [
+              "t1"
+            ],
+            "Mage": [
+              "m1",
+              "m2",
+              "m3_3"
+            ],
+            "Cleric": [
+              "c0",
+              "c1"
+            ],
+            "Lancer": [
+              "l0"
+            ],
+            "Knight": [
+              "k0"
+            ],
+            "Archer": [
+              "a0"
+            ],
+            "Astrophysicist": [
+              "p0"
+            ],
+            "MagicFencer": [
+              "mf0"
+            ],
+            "Sage": [
+              "sg0"
+            ],
+            "Shinobi": [
+              "sh0"
+            ],
+            "Monk": [
+              "mk0"
+            ],
+            "Bard": [
+              "bd0"
+            ],
+            "Itako": [
+              "it0",
+              "it1",
+              "it2_3"
+            ]
+          },
+          "baseStats": {
+            "patk": 6,
+            "pdef": 6,
+            "matk": 8,
+            "mdef": 5,
+            "speed": 4,
+            "vigor": 8,
+            "hp": 60,
+            "mp": 20,
+            "move": 4,
+            "range": 1
+          },
+          "actionBar": 41.18,
+          "bonusSpeed": 1,
+          "weaponSizeSpeedMod": 0,
+          "buffCounters": {},
+          "isRemovedFromBattle": false,
+          "koTimer": null,
+          "status": "healthy",
+          "statusEffects": [
+            "blind"
+          ],
+          "facing": "S",
+          "x": 4,
+          "y": 0,
+          "skillPoints": {
+            "Fighter": 0,
+            "Scout": 0,
+            "Mage": 0,
+            "Cleric": 1,
+            "Lancer": 0,
+            "Knight": 0,
+            "Archer": 0,
+            "Astrophysicist": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Monk": 0,
+            "Bard": 0,
+            "Itako": 0,
+            "Trainee": 0
+          },
+          "masteredClasses": {},
+          "hpMax": 102,
+          "hpCurrent": 102,
+          "mpMax": 44,
+          "mpCurrent": 44,
+          "z": 2,
+          "inspiredAura": null
+        },
+        "type": "enemy",
+        "speed": 4
+      },
+      {
+        "unit": {
+          "id": "enemy_smk4gry",
+          "name": "Scarlet Assassin",
+          "faction": "enemy",
+          "focusRole": "physical",
+          "race": "Monster",
+          "gender": "Female",
+          "mainHand": "Left",
+          "zodiac": "Rooster",
+          "intelligence": 50,
+          "equipment": {
+            "mainHand": "basic_spear",
+            "offHands": [
+              ""
+            ],
+            "armor": "basic_jacket",
+            "accessory1": "coating_paralysis_small",
+            "accessory2": "vial_paralysis_small"
+          },
+          "level": 9,
+          "class": "Lancer",
+          "classLevels": {
+            "Fighter": 2,
+            "Scout": 3,
+            "Cleric": 0,
+            "Knight": 2,
+            "Archer": 0,
+            "Mage": 0,
+            "Lancer": 2,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Bard": 0,
+            "Itako": 0,
+            "Monk": 0,
+            "Astrophysicist": 0,
+            "Trainee": 0
+          },
+          "fatigue": 5,
+          "equippedFirstTree": "",
+          "equippedSecondTree": "Knight",
+          "equippedPassives": [
+            "l1",
+            ""
+          ],
+          "spentNodes": {
+            "Trainee": [
+              "tr0"
+            ],
+            "Fighter": [
+              "f1",
+              "f2"
+            ],
+            "Scout": [
+              "t1",
+              "t2",
+              "t3"
+            ],
+            "Mage": [
+              "m1"
+            ],
+            "Cleric": [
+              "c0"
+            ],
+            "Lancer": [
+              "l0",
+              "l1",
+              "l2_1"
+            ],
+            "Knight": [
+              "k0",
+              "k1"
+            ],
+            "Archer": [
+              "a0"
+            ],
+            "Astrophysicist": [
+              "p0"
+            ],
+            "MagicFencer": [
+              "mf0"
+            ],
+            "Sage": [
+              "sg0"
+            ],
+            "Shinobi": [
+              "sh0"
+            ],
+            "Monk": [
+              "mk0"
+            ],
+            "Bard": [
+              "bd0"
+            ],
+            "Itako": [
+              "it0"
+            ]
+          },
+          "baseStats": {
+            "patk": 6,
+            "pdef": 6,
+            "matk": 8,
+            "mdef": 7,
+            "speed": 4,
+            "vigor": 7,
+            "hp": 60,
+            "mp": 20,
+            "move": 4,
+            "range": 1
+          },
+          "actionBar": 35.29,
+          "bonusSpeed": 1,
+          "weaponSizeSpeedMod": 0,
+          "buffCounters": {},
+          "isRemovedFromBattle": false,
+          "koTimer": null,
+          "status": "healthy",
+          "statusEffects": [],
+          "facing": "S",
+          "x": 2,
+          "y": 1,
+          "skillPoints": {
+            "Fighter": 1,
+            "Scout": 0,
+            "Mage": 0,
+            "Cleric": 0,
+            "Lancer": 0,
+            "Knight": 1,
+            "Archer": 0,
+            "Astrophysicist": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Monk": 0,
+            "Bard": 0,
+            "Itako": 0,
+            "Trainee": 0
+          },
+          "masteredClasses": {},
+          "hpMax": 114,
+          "hpCurrent": 114,
+          "mpMax": 36,
+          "mpCurrent": 36,
+          "z": 1,
+          "inspiredAura": null
+        },
+        "type": "enemy",
+        "speed": 5
+      },
+      {
+        "unit": {
+          "id": "south_1z5rgdz",
+          "name": "Emerald Vanguard",
+          "faction": "south_ai",
+          "focusRole": "support",
+          "race": "Monster",
+          "gender": "Male",
+          "mainHand": "Right",
+          "zodiac": "Tiger",
+          "intelligence": 100,
+          "equipment": {
+            "mainHand": "basic_dagger",
+            "offHands": [
+              "basic_bead"
+            ],
+            "armor": "basic_jacket",
+            "accessory1": "coating_paralysis_small",
+            "accessory2": ""
+          },
+          "level": 9,
+          "class": "Bard",
+          "classLevels": {
+            "Fighter": 0,
+            "Scout": 2,
+            "Cleric": 3,
+            "Knight": 0,
+            "Archer": 2,
+            "Mage": 0,
+            "Lancer": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Bard": 2,
+            "Itako": 0,
+            "Monk": 0,
+            "Astrophysicist": 0,
+            "Trainee": 0
+          },
+          "fatigue": 5,
+          "equippedFirstTree": "",
+          "equippedSecondTree": "Scout",
+          "equippedPassives": [
+            "t2",
+            ""
+          ],
+          "spentNodes": {
+            "Trainee": [
+              "tr0"
+            ],
+            "Fighter": [
+              "f1"
+            ],
+            "Scout": [
+              "t1",
+              "t2"
+            ],
+            "Mage": [
+              "m1"
+            ],
+            "Cleric": [
+              "c0",
+              "c1",
+              "c2_1"
+            ],
+            "Lancer": [
+              "l0"
+            ],
+            "Knight": [
+              "k0"
+            ],
+            "Archer": [
+              "a0",
+              "a1"
+            ],
+            "Astrophysicist": [
+              "p0"
+            ],
+            "MagicFencer": [
+              "mf0"
+            ],
+            "Sage": [
+              "sg0"
+            ],
+            "Shinobi": [
+              "sh0"
+            ],
+            "Monk": [
+              "mk0"
+            ],
+            "Bard": [
+              "bd0",
+              "bd1"
+            ],
+            "Itako": [
+              "it0"
+            ]
+          },
+          "baseStats": {
+            "patk": 8,
+            "pdef": 7,
+            "matk": 6,
+            "mdef": 4,
+            "speed": 7,
+            "vigor": 5,
+            "hp": 60,
+            "mp": 20,
+            "move": 4,
+            "range": 1
+          },
+          "actionBar": 100,
+          "bonusSpeed": 0,
+          "weaponSizeSpeedMod": 0,
+          "buffCounters": {},
+          "isRemovedFromBattle": false,
+          "koTimer": null,
+          "status": "healthy",
+          "statusEffects": [
+            "lone_wanderer"
+          ],
+          "facing": "N",
+          "x": 2,
+          "y": 3,
+          "skillPoints": {
+            "Fighter": 0,
+            "Scout": 1,
+            "Mage": 0,
+            "Cleric": 0,
+            "Lancer": 0,
+            "Knight": 0,
+            "Archer": 1,
+            "Astrophysicist": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Monk": 0,
+            "Bard": 1,
+            "Itako": 0,
+            "Trainee": 0
+          },
+          "masteredClasses": {},
+          "hpMax": 108,
+          "hpCurrent": 108,
+          "mpMax": 40,
+          "mpCurrent": 34,
+          "z": 1,
+          "inspiredAura": null,
+          "hasMoved": true,
+          "hasAttacked": false,
+          "attackedBeforeMove": false,
+          "tempTurnMoveBonus": 0,
+          "turnStartX": 3,
+          "turnStartY": 6,
+          "turnStartFacing": "N",
+          "startedTurnInvisible": false
+        },
+        "type": "south_ai",
+        "speed": 7
+      },
+      {
+        "unit": {
+          "id": "enemy_5qatcqc",
+          "name": "Crimson Ravager",
+          "faction": "enemy",
+          "focusRole": "magic",
+          "race": "Monster",
+          "gender": "Female",
+          "mainHand": "Left",
+          "zodiac": "Dragon",
+          "intelligence": 50,
+          "equipment": {
+            "mainHand": "basic_rod_arcane",
+            "offHands": [
+              "basic_bead"
+            ],
+            "armor": "basic_robes",
+            "accessory1": "vial_paralysis_large",
+            "accessory2": ""
+          },
+          "level": 9,
+          "class": "Mage",
+          "classLevels": {
+            "Fighter": 0,
+            "Scout": 0,
+            "Cleric": 2,
+            "Knight": 0,
+            "Archer": 0,
+            "Mage": 7,
+            "Lancer": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Bard": 0,
+            "Itako": 0,
+            "Monk": 0,
+            "Astrophysicist": 0,
+            "Trainee": 0
+          },
+          "fatigue": 5,
+          "equippedFirstTree": "",
+          "equippedSecondTree": "Cleric",
+          "equippedPassives": [
+            "",
+            ""
+          ],
+          "spentNodes": {
+            "Trainee": [
+              "tr0"
+            ],
+            "Fighter": [
+              "f1"
+            ],
+            "Scout": [
+              "t1"
+            ],
+            "Mage": [
+              "m1",
+              "m2",
+              "m3_1",
+              "m3_2",
+              "m3_3",
+              "m3_4",
+              "m4_2"
+            ],
+            "Cleric": [
+              "c0",
+              "c1"
+            ],
+            "Lancer": [
+              "l0"
+            ],
+            "Knight": [
+              "k0"
+            ],
+            "Archer": [
+              "a0"
+            ],
+            "Astrophysicist": [
+              "p0"
+            ],
+            "MagicFencer": [
+              "mf0"
+            ],
+            "Sage": [
+              "sg0"
+            ],
+            "Shinobi": [
+              "sh0"
+            ],
+            "Monk": [
+              "mk0"
+            ],
+            "Bard": [
+              "bd0"
+            ],
+            "Itako": [
+              "it0"
+            ]
+          },
+          "baseStats": {
+            "patk": 8,
+            "pdef": 5,
+            "matk": 4,
+            "mdef": 5,
+            "speed": 6,
+            "vigor": 5,
+            "hp": 60,
+            "mp": 20,
+            "move": 4,
+            "range": 1
+          },
+          "actionBar": 94.12,
+          "bonusSpeed": 1,
+          "weaponSizeSpeedMod": 0,
+          "buffCounters": {},
+          "isRemovedFromBattle": false,
+          "koTimer": null,
+          "status": "healthy",
+          "statusEffects": [],
+          "facing": "S",
+          "x": 3,
+          "y": 0,
+          "skillPoints": {
+            "Fighter": 0,
+            "Scout": 0,
+            "Mage": 1,
+            "Cleric": 1,
+            "Lancer": 0,
+            "Knight": 0,
+            "Archer": 0,
+            "Astrophysicist": 0,
+            "MagicFencer": 0,
+            "Sage": 0,
+            "Shinobi": 0,
+            "Monk": 0,
+            "Bard": 0,
+            "Itako": 0,
+            "Trainee": 0
+          },
+          "masteredClasses": {},
+          "hpMax": 108,
+          "hpCurrent": 108,
+          "mpMax": 44,
+          "mpCurrent": 44,
+          "z": 1,
+          "inspiredAura": null
+        },
+        "type": "enemy",
+        "speed": 6
+      }
+    ],
+    "currentTurnIndex": 0,
+    "activeUnitId": "south_1z5rgdz",
+    "highlightedUnitId": null,
+    "selectedAction": null,
+    "zoom": 0.6,
+    "activeTab": "roster",
+    "battleConfig": {
+      "mode": "player_vs_ai",
+      "numTeams": 2,
+      "southController": "human",
+      "southLevel": 9,
+      "southIntelMin": 100,
+      "southIntelMax": 100,
+      "northLevel": 9,
+      "northIntelMin": 49,
+      "northIntelMax": 50,
+      "strengthModifier": 0,
+      "aiTeamLevel": 9,
+      "gridSize": 9,
+      "tileset": "grass",
+      "randomizeTerrainHeight": false,
+      "liquidStructure": "lake",
+      "lakeSize": "medium",
+      "generateRivers": false,
+      "riverThickness": "medium",
+      "liquidsEnabled": true,
+      "liquidAmount": "abundant",
+      "selectedLiquids": [
+        "water"
+      ],
+      "generateWater": true,
+      "generateLava": false,
+      "generateMarsh": false,
+      "generateColumns": false,
+      "generateGreekColumns": false,
+      "generateTrees": false,
+      "generateBushes": false,
+      "generateCactus": true,
+      "generateSnowTree": false,
+      "randomizeTileTexture": false,
+      "generateSlants": false,
+      "generateStairs": false,
+      "dynamicLighting": "none",
+      "obstacleStructure": "none",
+      "enemyCount": 3,
+      "intelMin": 49,
+      "intelMax": 50
+    },
+    "options": {
+      "autoDismissActionToast": false,
+      "actionToastDurationSec": 1,
+      "showCoordWindow": true,
+      "battleBackground": "sky",
+      "showAiGrids": true,
+      "aiGridDurationMs": 1000
+    },
+    "gridHeights": {
+      "0,0": 0,
+      "1,0": 0,
+      "2,0": 0,
+      "3,0": 0,
+      "4,0": 0,
+      "5,0": 0,
+      "6,0": 0,
+      "0,1": 0,
+      "1,1": 0,
+      "2,1": 0,
+      "3,1": 0,
+      "4,1": 0,
+      "5,1": 0,
+      "6,1": 0,
+      "0,2": 0,
+      "1,2": 0,
+      "2,2": -2,
+      "3,2": -2,
+      "4,2": -2,
+      "5,2": 0,
+      "6,2": 0,
+      "0,3": 0,
+      "1,3": 0,
+      "2,3": -2,
+      "3,3": -3,
+      "4,3": -2,
+      "5,3": 0,
+      "6,3": 0,
+      "0,4": 0,
+      "1,4": 0,
+      "2,4": -2,
+      "3,4": -2,
+      "4,4": -2,
+      "5,4": 0,
+      "6,4": 0,
+      "0,5": 0,
+      "1,5": 0,
+      "2,5": 0,
+      "3,5": 0,
+      "4,5": 0,
+      "5,5": 0,
+      "6,5": 0,
+      "0,6": 0,
+      "1,6": 0,
+      "2,6": 0,
+      "3,6": 0,
+      "4,6": 0,
+      "5,6": 0,
+      "6,6": 0
+    },
+    "formations": [
+      [
+        {
+          "charId": "char_6fwp0ia",
+          "row": 0,
+          "col": 0,
+          "facing": "N"
+        },
+        {
+          "charId": "char_680y77l",
+          "row": 1,
+          "col": 1,
+          "facing": "N"
+        },
+        {
+          "charId": "char_pqnucdv",
+          "row": 0,
+          "col": 1,
+          "facing": "N"
+        }
+      ],
+      [
+        {
+          "charId": "char_o8u06du",
+          "row": 0,
+          "col": 2,
+          "facing": "N"
+        },
+        {
+          "charId": "char_ln5kckn",
+          "row": 1,
+          "col": 1,
+          "facing": "N"
+        },
+        {
+          "charId": "char_8dbzbso",
+          "row": 0,
+          "col": 0,
+          "facing": "N"
+        }
+      ],
+      []
+    ],
+    "activeFormationIndex": 1,
+    "isAiVsAiBattle": true,
+    "southAiUnits": [
+      {
+        "id": "south_1z5rgdz",
+        "name": "Emerald Vanguard",
+        "faction": "south_ai",
+        "focusRole": "support",
+        "race": "Monster",
+        "gender": "Male",
+        "mainHand": "Right",
+        "zodiac": "Tiger",
+        "intelligence": 100,
+        "equipment": {
+          "mainHand": "basic_dagger",
+          "offHands": [
+            "basic_bead"
+          ],
+          "armor": "basic_jacket",
+          "accessory1": "coating_paralysis_small",
+          "accessory2": ""
+        },
+        "level": 9,
+        "class": "Bard",
+        "classLevels": {
+          "Fighter": 0,
+          "Scout": 2,
+          "Cleric": 3,
+          "Knight": 0,
+          "Archer": 2,
+          "Mage": 0,
+          "Lancer": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Bard": 2,
+          "Itako": 0,
+          "Monk": 0,
+          "Astrophysicist": 0,
+          "Trainee": 0
+        },
+        "fatigue": 5,
+        "equippedFirstTree": "",
+        "equippedSecondTree": "Scout",
+        "equippedPassives": [
+          "t2",
+          ""
+        ],
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f1"
+          ],
+          "Scout": [
+            "t1",
+            "t2"
+          ],
+          "Mage": [
+            "m1"
+          ],
+          "Cleric": [
+            "c0",
+            "c1",
+            "c2_1"
+          ],
+          "Lancer": [
+            "l0"
+          ],
+          "Knight": [
+            "k0"
+          ],
+          "Archer": [
+            "a0",
+            "a1"
+          ],
+          "Astrophysicist": [
+            "p0"
+          ],
+          "MagicFencer": [
+            "mf0"
+          ],
+          "Sage": [
+            "sg0"
+          ],
+          "Shinobi": [
+            "sh0"
+          ],
+          "Monk": [
+            "mk0"
+          ],
+          "Bard": [
+            "bd0",
+            "bd1"
+          ],
+          "Itako": [
+            "it0"
+          ]
+        },
+        "baseStats": {
+          "patk": 8,
+          "pdef": 7,
+          "matk": 6,
+          "mdef": 4,
+          "speed": 7,
+          "vigor": 5,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "actionBar": 100,
+        "bonusSpeed": 0,
+        "weaponSizeSpeedMod": 0,
+        "buffCounters": {},
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "status": "healthy",
+        "statusEffects": [
+          "lone_wanderer"
+        ],
+        "facing": "N",
+        "x": 2,
+        "y": 3,
+        "skillPoints": {
+          "Fighter": 0,
+          "Scout": 1,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0,
+          "Knight": 0,
+          "Archer": 1,
+          "Astrophysicist": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Monk": 0,
+          "Bard": 1,
+          "Itako": 0,
+          "Trainee": 0
+        },
+        "masteredClasses": {},
+        "hpMax": 108,
+        "hpCurrent": 108,
+        "mpMax": 40,
+        "mpCurrent": 34,
+        "z": 1,
+        "inspiredAura": null,
+        "hasMoved": true,
+        "hasAttacked": false,
+        "attackedBeforeMove": false,
+        "tempTurnMoveBonus": 0,
+        "turnStartX": 3,
+        "turnStartY": 6,
+        "turnStartFacing": "N",
+        "startedTurnInvisible": false
+      },
+      {
+        "id": "south_1thcku9",
+        "name": "Verdant Stalker",
+        "faction": "south_ai",
+        "focusRole": "magic",
+        "race": "Monster",
+        "gender": "Male",
+        "mainHand": "Left",
+        "zodiac": "Rat",
+        "intelligence": 100,
+        "equipment": {
+          "mainHand": "basic_rod_arcane",
+          "offHands": [
+            "basic_bead"
+          ],
+          "armor": "basic_robes",
+          "accessory1": "coating_paralysis_large",
+          "accessory2": "vial_paralysis_large"
+        },
+        "level": 9,
+        "class": "Cleric",
+        "classLevels": {
+          "Fighter": 0,
+          "Scout": 0,
+          "Cleric": 9,
+          "Knight": 0,
+          "Archer": 0,
+          "Mage": 0,
+          "Lancer": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Monk": 0,
+          "Astrophysicist": 0,
+          "Trainee": 0
+        },
+        "fatigue": 5,
+        "equippedFirstTree": "",
+        "equippedSecondTree": "",
+        "equippedPassives": [
+          "",
+          ""
+        ],
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f1"
+          ],
+          "Scout": [
+            "t1"
+          ],
+          "Mage": [
+            "m1"
+          ],
+          "Cleric": [
+            "c0",
+            "c1",
+            "c2_1",
+            "c2_2",
+            "c3_1",
+            "c3_2"
+          ],
+          "Lancer": [
+            "l0"
+          ],
+          "Knight": [
+            "k0"
+          ],
+          "Archer": [
+            "a0"
+          ],
+          "Astrophysicist": [
+            "p0"
+          ],
+          "MagicFencer": [
+            "mf0"
+          ],
+          "Sage": [
+            "sg0"
+          ],
+          "Shinobi": [
+            "sh0"
+          ],
+          "Monk": [
+            "mk0"
+          ],
+          "Bard": [
+            "bd0"
+          ],
+          "Itako": [
+            "it0"
+          ]
+        },
+        "baseStats": {
+          "patk": 5,
+          "pdef": 5,
+          "matk": 4,
+          "mdef": 8,
+          "speed": 5,
+          "vigor": 7,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "actionBar": 41.18,
+        "bonusSpeed": 1,
+        "weaponSizeSpeedMod": 0,
+        "buffCounters": {},
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "status": "healthy",
+        "statusEffects": [],
+        "facing": "N",
+        "x": 2,
+        "y": 6,
+        "skillPoints": {
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0,
+          "Knight": 0,
+          "Archer": 0,
+          "Astrophysicist": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Monk": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Trainee": 0
+        },
+        "masteredClasses": {},
+        "hpMax": 108,
+        "hpCurrent": 108,
+        "mpMax": 46,
+        "mpCurrent": 46,
+        "z": 1,
+        "inspiredAura": null
+      },
+      {
+        "id": "south_j857itn",
+        "name": "Jade Arcanist",
+        "faction": "south_ai",
+        "focusRole": "magic",
+        "race": "Monster",
+        "gender": "Female",
+        "mainHand": "Right",
+        "zodiac": "Monkey",
+        "intelligence": 100,
+        "equipment": {
+          "mainHand": "basic_rod_arcane",
+          "offHands": [
+            "basic_bead"
+          ],
+          "armor": "basic_robes",
+          "accessory1": "coating_paralysis_large",
+          "accessory2": ""
+        },
+        "level": 9,
+        "class": "Cleric",
+        "classLevels": {
+          "Fighter": 0,
+          "Scout": 0,
+          "Cleric": 9,
+          "Knight": 0,
+          "Archer": 0,
+          "Mage": 0,
+          "Lancer": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Monk": 0,
+          "Astrophysicist": 0,
+          "Trainee": 0
+        },
+        "fatigue": 5,
+        "equippedFirstTree": "",
+        "equippedSecondTree": "",
+        "equippedPassives": [
+          "",
+          ""
+        ],
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f1"
+          ],
+          "Scout": [
+            "t1"
+          ],
+          "Mage": [
+            "m1"
+          ],
+          "Cleric": [
+            "c0",
+            "c1",
+            "c2_1",
+            "c2_2",
+            "c3_1",
+            "c3_2"
+          ],
+          "Lancer": [
+            "l0"
+          ],
+          "Knight": [
+            "k0"
+          ],
+          "Archer": [
+            "a0"
+          ],
+          "Astrophysicist": [
+            "p0"
+          ],
+          "MagicFencer": [
+            "mf0"
+          ],
+          "Sage": [
+            "sg0"
+          ],
+          "Shinobi": [
+            "sh0"
+          ],
+          "Monk": [
+            "mk0"
+          ],
+          "Bard": [
+            "bd0"
+          ],
+          "Itako": [
+            "it0"
+          ]
+        },
+        "baseStats": {
+          "patk": 5,
+          "pdef": 4,
+          "matk": 7,
+          "mdef": 8,
+          "speed": 6,
+          "vigor": 5,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "actionBar": 76.47,
+        "bonusSpeed": 1,
+        "weaponSizeSpeedMod": 0,
+        "buffCounters": {},
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "status": "healthy",
+        "statusEffects": [],
+        "facing": "N",
+        "x": 4,
+        "y": 6,
+        "skillPoints": {
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0,
+          "Knight": 0,
+          "Archer": 0,
+          "Astrophysicist": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Monk": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Trainee": 0
+        },
+        "masteredClasses": {},
+        "hpMax": 108,
+        "hpCurrent": 108,
+        "mpMax": 46,
+        "mpCurrent": 46,
+        "z": 1,
+        "inspiredAura": null
+      }
+    ],
+    "aiSouthStash": [
+      "health_potion",
+      "health_potion",
+      "health_potion",
+      "mana_potion",
+      "mana_potion",
+      "mana_potion",
+      "antidote",
+      "acupuncture_needle",
+      "revive"
+    ],
+    "aiNorthStash": [
+      "health_potion",
+      "health_potion",
+      "health_potion",
+      "mana_potion",
+      "mana_potion",
+      "mana_potion",
+      "antidote",
+      "acupuncture_needle",
+      "revive"
+    ],
+    "battleEnemies": [
+      {
+        "id": "enemy_5qatcqc",
+        "name": "Crimson Ravager",
+        "faction": "enemy",
+        "focusRole": "magic",
+        "race": "Monster",
+        "gender": "Female",
+        "mainHand": "Left",
+        "zodiac": "Dragon",
+        "intelligence": 50,
+        "equipment": {
+          "mainHand": "basic_rod_arcane",
+          "offHands": [
+            "basic_bead"
+          ],
+          "armor": "basic_robes",
+          "accessory1": "vial_paralysis_large",
+          "accessory2": ""
+        },
+        "level": 9,
+        "class": "Mage",
+        "classLevels": {
+          "Fighter": 0,
+          "Scout": 0,
+          "Cleric": 2,
+          "Knight": 0,
+          "Archer": 0,
+          "Mage": 7,
+          "Lancer": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Monk": 0,
+          "Astrophysicist": 0,
+          "Trainee": 0
+        },
+        "fatigue": 5,
+        "equippedFirstTree": "",
+        "equippedSecondTree": "Cleric",
+        "equippedPassives": [
+          "",
+          ""
+        ],
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f1"
+          ],
+          "Scout": [
+            "t1"
+          ],
+          "Mage": [
+            "m1",
+            "m2",
+            "m3_1",
+            "m3_2",
+            "m3_3",
+            "m3_4",
+            "m4_2"
+          ],
+          "Cleric": [
+            "c0",
+            "c1"
+          ],
+          "Lancer": [
+            "l0"
+          ],
+          "Knight": [
+            "k0"
+          ],
+          "Archer": [
+            "a0"
+          ],
+          "Astrophysicist": [
+            "p0"
+          ],
+          "MagicFencer": [
+            "mf0"
+          ],
+          "Sage": [
+            "sg0"
+          ],
+          "Shinobi": [
+            "sh0"
+          ],
+          "Monk": [
+            "mk0"
+          ],
+          "Bard": [
+            "bd0"
+          ],
+          "Itako": [
+            "it0"
+          ]
+        },
+        "baseStats": {
+          "patk": 8,
+          "pdef": 5,
+          "matk": 4,
+          "mdef": 5,
+          "speed": 6,
+          "vigor": 5,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "actionBar": 94.12,
+        "bonusSpeed": 1,
+        "weaponSizeSpeedMod": 0,
+        "buffCounters": {},
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "status": "healthy",
+        "statusEffects": [],
+        "facing": "S",
+        "x": 3,
+        "y": 0,
+        "skillPoints": {
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 1,
+          "Cleric": 1,
+          "Lancer": 0,
+          "Knight": 0,
+          "Archer": 0,
+          "Astrophysicist": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Monk": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Trainee": 0
+        },
+        "masteredClasses": {},
+        "hpMax": 108,
+        "hpCurrent": 108,
+        "mpMax": 44,
+        "mpCurrent": 44,
+        "z": 1,
+        "inspiredAura": null
+      },
+      {
+        "id": "enemy_smk4gry",
+        "name": "Scarlet Assassin",
+        "faction": "enemy",
+        "focusRole": "physical",
+        "race": "Monster",
+        "gender": "Female",
+        "mainHand": "Left",
+        "zodiac": "Rooster",
+        "intelligence": 50,
+        "equipment": {
+          "mainHand": "basic_spear",
+          "offHands": [
+            ""
+          ],
+          "armor": "basic_jacket",
+          "accessory1": "coating_paralysis_small",
+          "accessory2": "vial_paralysis_small"
+        },
+        "level": 9,
+        "class": "Lancer",
+        "classLevels": {
+          "Fighter": 2,
+          "Scout": 3,
+          "Cleric": 0,
+          "Knight": 2,
+          "Archer": 0,
+          "Mage": 0,
+          "Lancer": 2,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Monk": 0,
+          "Astrophysicist": 0,
+          "Trainee": 0
+        },
+        "fatigue": 5,
+        "equippedFirstTree": "",
+        "equippedSecondTree": "Knight",
+        "equippedPassives": [
+          "l1",
+          ""
+        ],
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f1",
+            "f2"
+          ],
+          "Scout": [
+            "t1",
+            "t2",
+            "t3"
+          ],
+          "Mage": [
+            "m1"
+          ],
+          "Cleric": [
+            "c0"
+          ],
+          "Lancer": [
+            "l0",
+            "l1",
+            "l2_1"
+          ],
+          "Knight": [
+            "k0",
+            "k1"
+          ],
+          "Archer": [
+            "a0"
+          ],
+          "Astrophysicist": [
+            "p0"
+          ],
+          "MagicFencer": [
+            "mf0"
+          ],
+          "Sage": [
+            "sg0"
+          ],
+          "Shinobi": [
+            "sh0"
+          ],
+          "Monk": [
+            "mk0"
+          ],
+          "Bard": [
+            "bd0"
+          ],
+          "Itako": [
+            "it0"
+          ]
+        },
+        "baseStats": {
+          "patk": 6,
+          "pdef": 6,
+          "matk": 8,
+          "mdef": 7,
+          "speed": 4,
+          "vigor": 7,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "actionBar": 35.29,
+        "bonusSpeed": 1,
+        "weaponSizeSpeedMod": 0,
+        "buffCounters": {},
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "status": "healthy",
+        "statusEffects": [],
+        "facing": "S",
+        "x": 2,
+        "y": 1,
+        "skillPoints": {
+          "Fighter": 1,
+          "Scout": 0,
+          "Mage": 0,
+          "Cleric": 0,
+          "Lancer": 0,
+          "Knight": 1,
+          "Archer": 0,
+          "Astrophysicist": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Monk": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Trainee": 0
+        },
+        "masteredClasses": {},
+        "hpMax": 114,
+        "hpCurrent": 114,
+        "mpMax": 36,
+        "mpCurrent": 36,
+        "z": 1,
+        "inspiredAura": null
+      },
+      {
+        "id": "enemy_ww7dqwd",
+        "name": "Ruby Warlock",
+        "faction": "enemy",
+        "focusRole": "magic",
+        "race": "Monster",
+        "gender": "Female",
+        "mainHand": "Right",
+        "zodiac": "Rat",
+        "intelligence": 50,
+        "equipment": {
+          "mainHand": "basic_bow",
+          "offHands": [
+            ""
+          ],
+          "armor": "basic_robes",
+          "accessory1": "",
+          "accessory2": ""
+        },
+        "level": 9,
+        "class": "Itako",
+        "classLevels": {
+          "Fighter": 3,
+          "Scout": 0,
+          "Cleric": 2,
+          "Knight": 0,
+          "Archer": 0,
+          "Mage": 2,
+          "Lancer": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Bard": 0,
+          "Itako": 2,
+          "Monk": 0,
+          "Astrophysicist": 0,
+          "Trainee": 0
+        },
+        "fatigue": 5,
+        "equippedFirstTree": "",
+        "equippedSecondTree": "Cleric",
+        "equippedPassives": [
+          "",
+          ""
+        ],
+        "spentNodes": {
+          "Trainee": [
+            "tr0"
+          ],
+          "Fighter": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "Scout": [
+            "t1"
+          ],
+          "Mage": [
+            "m1",
+            "m2",
+            "m3_3"
+          ],
+          "Cleric": [
+            "c0",
+            "c1"
+          ],
+          "Lancer": [
+            "l0"
+          ],
+          "Knight": [
+            "k0"
+          ],
+          "Archer": [
+            "a0"
+          ],
+          "Astrophysicist": [
+            "p0"
+          ],
+          "MagicFencer": [
+            "mf0"
+          ],
+          "Sage": [
+            "sg0"
+          ],
+          "Shinobi": [
+            "sh0"
+          ],
+          "Monk": [
+            "mk0"
+          ],
+          "Bard": [
+            "bd0"
+          ],
+          "Itako": [
+            "it0",
+            "it1",
+            "it2_3"
+          ]
+        },
+        "baseStats": {
+          "patk": 6,
+          "pdef": 6,
+          "matk": 8,
+          "mdef": 5,
+          "speed": 4,
+          "vigor": 8,
+          "hp": 60,
+          "mp": 20,
+          "move": 4,
+          "range": 1
+        },
+        "actionBar": 41.18,
+        "bonusSpeed": 1,
+        "weaponSizeSpeedMod": 0,
+        "buffCounters": {},
+        "isRemovedFromBattle": false,
+        "koTimer": null,
+        "status": "healthy",
+        "statusEffects": [
+          "blind"
+        ],
+        "facing": "S",
+        "x": 4,
+        "y": 0,
+        "skillPoints": {
+          "Fighter": 0,
+          "Scout": 0,
+          "Mage": 0,
+          "Cleric": 1,
+          "Lancer": 0,
+          "Knight": 0,
+          "Archer": 0,
+          "Astrophysicist": 0,
+          "MagicFencer": 0,
+          "Sage": 0,
+          "Shinobi": 0,
+          "Monk": 0,
+          "Bard": 0,
+          "Itako": 0,
+          "Trainee": 0
+        },
+        "masteredClasses": {},
+        "hpMax": 102,
+        "hpCurrent": 102,
+        "mpMax": 44,
+        "mpCurrent": 44,
+        "z": 2,
+        "inspiredAura": null
+      }
+    ],
+    "activeConsumableId": null,
+    "waterTiles": {
+      "3,3": 2,
+      "2,2": 1,
+      "3,2": 1,
+      "4,2": 1,
+      "2,3": 1,
+      "4,3": 1,
+      "2,4": 1,
+      "3,4": 1,
+      "4,4": 1
+    },
+    "columnTiles": {},
+    "activeActionData": {
+      "name": "Song of Bravery",
+      "type": "magic",
+      "elements": [
+        "song"
+      ],
+      "element": "song",
+      "mult": 1.5,
+      "minRange": 1,
+      "range": 2,
+      "direction": "diagonal",
+      "costMp": 6,
+      "hitChance": 100,
+      "rallySongMeta": {
+        "songId": "song_of_bravery",
+        "songName": "Song of Bravery",
+        "statKey": "crit",
+        "hpHealPctPerUnit": 0
+      },
+      "priority": 0,
+      "isBasic": false
+    },
+    "lastBattleSummary": [
+      {
+        "name": "Caelum Graves",
+        "activeClass": "Cleric",
+        "charExpGain": 118,
+        "prevCharLvl": 4,
+        "newCharLvl": 4,
+        "charLeveledUp": false,
+        "targetClass": "Cleric",
+        "classExpGain": 118,
+        "prevClassLvl": 2,
+        "newClassLvl": 2,
+        "classLeveledUp": false,
+        "spGained": 0,
+        "newlyUnlockedClasses": []
+      },
+      {
+        "name": "Doran Hawthorne",
+        "activeClass": "Fighter",
+        "charExpGain": 118,
+        "prevCharLvl": 3,
+        "newCharLvl": 4,
+        "charLeveledUp": true,
+        "targetClass": "Fighter",
+        "classExpGain": 118,
+        "prevClassLvl": 2,
+        "newClassLvl": 3,
+        "classLeveledUp": true,
+        "spGained": 1,
+        "newlyUnlockedClasses": []
+      },
+      {
+        "name": "Helena Ashford",
+        "activeClass": "Scout",
+        "charExpGain": 118,
+        "prevCharLvl": 3,
+        "newCharLvl": 4,
+        "charLeveledUp": true,
+        "targetClass": "Scout",
+        "classExpGain": 118,
+        "prevClassLvl": 2,
+        "newClassLvl": 3,
+        "classLeveledUp": true,
+        "spGained": 1,
+        "newlyUnlockedClasses": []
+      }
+    ],
+    "lastBattleLootDrops": [
+      {
+        "id": "gear_coupon_lv0",
+        "name": "Gear Coupon (Lv. 0)",
+        "fromItem": "Basic Bracer",
+        "fromEnemy": "Dark Scout"
+      },
+      {
+        "id": "gear_coupon_lv0",
+        "name": "Gear Coupon (Lv. 0)",
+        "fromItem": "Basic Jacket",
+        "fromEnemy": "Dark Scout"
+      },
+      {
+        "id": "gear_coupon_lv0",
+        "name": "Gear Coupon (Lv. 0)",
+        "fromItem": "Basic Bow",
+        "fromEnemy": "Skeleton Mage"
+      },
+      {
+        "id": "accessory_coupon_lv1",
+        "name": "Accessory Coupon (Lv. 1)",
+        "fromItem": "Paralysis Vial (Small)",
+        "fromEnemy": "Skeleton Mage"
+      }
+    ],
+    "unlockedShopGear": [],
+    "tileSlants": {},
+    "tileTextures": {
+      "0,0": "grass",
+      "1,0": "grass",
+      "2,0": "grass",
+      "3,0": "grass",
+      "4,0": "grass",
+      "5,0": "grass",
+      "6,0": "grass",
+      "0,1": "grass",
+      "1,1": "grass",
+      "2,1": "grass",
+      "3,1": "grass",
+      "4,1": "grass",
+      "5,1": "grass",
+      "6,1": "grass",
+      "0,2": "grass",
+      "1,2": "grass",
+      "5,2": "grass",
+      "6,2": "grass",
+      "0,3": "grass",
+      "1,3": "grass",
+      "5,3": "grass",
+      "6,3": "grass",
+      "0,4": "grass",
+      "1,4": "grass",
+      "5,4": "grass",
+      "6,4": "grass",
+      "0,5": "grass",
+      "1,5": "grass",
+      "2,5": "grass",
+      "3,5": "grass",
+      "4,5": "grass",
+      "5,5": "grass",
+      "6,5": "grass",
+      "0,6": "grass",
+      "1,6": "grass",
+      "2,6": "grass",
+      "3,6": "grass",
+      "4,6": "grass",
+      "5,6": "grass",
+      "6,6": "grass"
+    },
+    "lastBattleSoldDrops": [
+      {
+        "id": "basic_sword_2h",
+        "name": "Basic Greatsword",
+        "fromEnemy": "Goblin Guard",
+        "gold": 32
+      },
+      {
+        "id": "basic_armor",
+        "name": "Basic Armor",
+        "fromEnemy": "Goblin Guard",
+        "gold": 25
+      },
+      {
+        "id": "coating_paralysis_small",
+        "name": "Paralysis Coating (Small)",
+        "fromEnemy": "Goblin Guard",
+        "gold": 40
+      },
+      {
+        "id": "vial_paralysis_small",
+        "name": "Paralysis Vial (Small)",
+        "fromEnemy": "Goblin Guard",
+        "gold": 30
+      },
+      {
+        "id": "basic_dagger",
+        "name": "Basic Dagger",
+        "fromEnemy": "Dark Scout",
+        "gold": 15
+      },
+      {
+        "id": "coating_paralysis_small",
+        "name": "Paralysis Coating (Small)",
+        "fromEnemy": "Dark Scout",
+        "gold": 40
+      },
+      {
+        "id": "basic_jacket",
+        "name": "Basic Jacket",
+        "fromEnemy": "Skeleton Mage",
+        "gold": 25
+      }
+    ],
+    "lastBattleLootGold": 207,
+    "unlockedShopCoupons": [
+      "gear_coupon_lv0",
+      "gear_coupon_lv1",
+      "gear_coupon_lv2",
+      "gear_coupon_lv3",
+      "gear_coupon_lv4",
+      "gear_coupon_lv5",
+      "gear_coupon_lv6",
+      "gear_coupon_lv7",
+      "gear_coupon_lv8",
+      "gear_coupon_lv9",
+      "gear_coupon_lv10",
+      "accessory_coupon_lv0",
+      "accessory_coupon_lv1"
+    ],
+    "lavaTiles": {},
+    "aiTeamMinds": {
+      "south": {
+        "faction": "south",
+        "intelligence": 100,
+        "focusTargetId": "enemy_ww7dqwd",
+        "lastPlanSummary": ""
+      }
+    },
+    "marshTiles": {},
+    "obstacleTiles": {},
+    "liquidSheetHeights": {
+      "2,1": -1,
+      "0,4": -1,
+      "1,4": -1,
+      "2,4": -1,
+      "4,4": -1,
+      "8,4": -1,
+      "0,5": -1,
+      "1,5": -1,
+      "2,5": -1,
+      "3,5": -1,
+      "4,5": -1,
+      "5,5": -1,
+      "7,5": -1,
+      "0,6": -1,
+      "1,6": -1,
+      "2,6": -1,
+      "3,6": -1,
+      "4,6": -1,
+      "5,6": -1,
+      "6,6": -1,
+      "3,7": -1,
+      "4,7": -1,
+      "5,7": -1,
+      "6,7": -1,
+      "7,7": -1,
+      "8,7": -1,
+      "9,7": -1,
+      "10,7": -1,
+      "0,8": -1,
+      "1,8": -1,
+      "2,8": -1,
+      "6,8": -1,
+      "7,8": -1,
+      "8,8": -1,
+      "9,8": -1,
+      "10,8": -1,
+      "7,9": -1,
+      "8,9": -1,
+      "9,9": -1,
+      "10,9": -1,
+      "8,10": -1,
+      "9,10": -1,
+      "7,0": -1,
+      "9,0": -1,
+      "8,1": -1,
+      "9,1": -1,
+      "2,3": -1,
+      "7,3": -1,
+      "9,3": -1,
+      "6,4": -1,
+      "6,5": -1,
+      "8,5": -1,
+      "9,5": -1,
+      "10,5": -1,
+      "7,6": -1,
+      "8,6": -1,
+      "9,6": -1,
+      "10,6": -1,
+      "1,7": -1,
+      "2,7": -1,
+      "5,8": -1,
+      "1,9": -1,
+      "1,0": -1,
+      "2,2": -1,
+      "3,2": -1,
+      "3,4": -1,
+      "7,4": -1,
+      "9,4": -1,
+      "0,10": -1,
+      "3,0": -1,
+      "3,1": -1,
+      "8,2": -1,
+      "9,2": -1,
+      "8,3": -1,
+      "11,5": -1,
+      "11,6": -1,
+      "12,6": -1,
+      "0,7": -1,
+      "11,7": -1,
+      "12,7": -1,
+      "11,8": -1,
+      "12,8": -1,
+      "11,9": -1,
+      "10,10": -1,
+      "1,11": -1,
+      "10,11": -1,
+      "11,11": -1,
+      "12,12": -1,
+      "2,0": -1,
+      "13,0": -1,
+      "14,0": -1,
+      "4,1": -1,
+      "14,1": -1,
+      "1,2": -1,
+      "12,2": -1,
+      "0,3": -1,
+      "10,3": -1,
+      "12,3": -1,
+      "13,3": -1,
+      "10,4": -1,
+      "13,4": -1,
+      "13,7": -1,
+      "2,9": -1,
+      "3,9": -1,
+      "11,10": -1,
+      "7,11": -1,
+      "2,12": -1,
+      "10,12": -1,
+      "13,12": -1,
+      "0,13": -1,
+      "5,13": -1,
+      "10,14": -1,
+      "11,14": -1,
+      "4,2": -1,
+      "5,2": -1,
+      "1,3": -1,
+      "3,3": -1,
+      "4,3": -1,
+      "5,3": -1,
+      "5,4": -1,
+      "4,8": -1,
+      "13,8": -1,
+      "14,8": -1,
+      "4,9": -1,
+      "5,9": -1,
+      "6,9": -1,
+      "12,9": -1,
+      "13,9": -1,
+      "14,9": -1,
+      "4,10": -1,
+      "5,10": -1,
+      "6,10": -1,
+      "7,10": -1,
+      "12,10": -1,
+      "13,10": -1,
+      "14,10": -1,
+      "5,11": -1,
+      "6,11": -1,
+      "8,11": -1,
+      "9,11": -1,
+      "12,11": -1,
+      "13,11": -1,
+      "6,12": -1,
+      "7,12": -1,
+      "8,12": -1,
+      "9,12": -1,
+      "11,12": -1,
+      "7,13": -1,
+      "8,13": -1,
+      "9,13": -1,
+      "10,13": -1,
+      "11,13": -1,
+      "8,14": -1,
+      "9,14": -1
+    },
+    "cachedLowestTileZ": -3,
+    "bushTiles": {},
+    "rallySongSeq": 23,
+    "itakoSpirits": []
+  }
+}
