@@ -1,0 +1,77 @@
+{
+  "character": {
+    "id": "fb5a4de6-b92c-4549-94ac-c15ab1103553",
+    "name": "Idle",
+    "prompt": "A teenage guy dressed as a gaucho. He wears a white dress shirt with a red kerchief on his neck. He has a dagger and a lasso at his waist. He isn't buffed and is rendered in slightly anime style, looking like a final fantasy tactics character ",
+    "size": {
+      "width": 64,
+      "height": 64
+    },
+    "directions": 8,
+    "view": "low top-down"
+  },
+  "spritesheet": {
+    "path": "A_teenage_guy_dressed_as-Idle.png",
+    "cell_size": {
+      "width": 88,
+      "height": 88
+    },
+    "sheet_size": {
+      "width": 704,
+      "height": 440
+    },
+    "columns": 8,
+    "pivot": "cell-center",
+    "rows": [
+      {
+        "row": 0,
+        "type": "rotations",
+        "frame_count": 8,
+        "directions": [
+          "south",
+          "south-east",
+          "east",
+          "north-east",
+          "north",
+          "north-west",
+          "west",
+          "south-west"
+        ]
+      },
+      {
+        "row": 1,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "Walking",
+        "animation_group_id": "f3f8639d-76bb-4ea9-b309-6e78be6cccda",
+        "direction": "south-east"
+      },
+      {
+        "row": 2,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "Walking",
+        "animation_group_id": "f3f8639d-76bb-4ea9-b309-6e78be6cccda",
+        "direction": "north-east"
+      },
+      {
+        "row": 3,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "Walking",
+        "animation_group_id": "f3f8639d-76bb-4ea9-b309-6e78be6cccda",
+        "direction": "north-west"
+      },
+      {
+        "row": 4,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "Walking",
+        "animation_group_id": "f3f8639d-76bb-4ea9-b309-6e78be6cccda",
+        "direction": "south-west"
+      }
+    ]
+  },
+  "export_version": "1.0",
+  "export_date": "2026-12-16T23:51:12.046118+00:00"
+}
