@@ -953,6 +953,42 @@
         </div>
     </div>
 
+    <!-- Hire Hero Modal (3 Recruits: Fighter, Gaucho, Cleric) -->
+    <div id="hire-unit-modal" onclick="if(event.target===this)closeHireUnitModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="bg-[#121722] border border-[#2d3a52] rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-[#1e2637] bg-[#0c0f17] flex items-center justify-between gap-2 shrink-0">
+                <div>
+                    <h2 class="font-bold text-base text-amber-400 title-font">Hire Unit — Tavern Recruits</h2>
+                    <p id="hire-modal-subtitle" class="text-xs text-slate-400">Inspect the 3 available recruits and choose one to hire.</p>
+                </div>
+                <button type="button" onclick="closeHireUnitModal()" class="text-slate-400 hover:text-slate-200 text-lg font-bold px-2 py-1 transition">&times;</button>
+            </div>
+            <div id="hire-modal-candidates" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 bg-[#0e121b] grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+            <div class="px-5 py-3 border-t border-[#1e2637] bg-[#0c0f17] flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <span class="text-xs font-mono text-slate-300">Gold: <strong id="hire-modal-gold" class="text-amber-400">0</strong> G • Recruit: <strong id="hire-modal-cost" class="text-sky-300">50</strong> G</span>
+                <button type="button" onclick="closeHireUnitModal()" class="px-4 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg font-bold text-xs text-white transition">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Starter Equipment Loadout Modal -->
+    <div id="starter-loadout-modal" onclick="if(event.target===this)cancelStarterLoadoutModal()" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="bg-[#121722] border border-[#2d3a52] rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-[#1e2637] bg-[#0c0f17] flex items-center justify-between gap-2 shrink-0">
+                <div>
+                    <h2 id="loadout-modal-title" class="font-bold text-base text-amber-400 title-font">Choose Starter Equipment</h2>
+                    <p id="loadout-modal-subtitle" class="text-xs text-slate-400">Select a starting loadout to confirm recruitment.</p>
+                </div>
+                <button type="button" onclick="cancelStarterLoadoutModal()" class="text-slate-400 hover:text-slate-200 text-lg font-bold px-2 py-1 transition">&times;</button>
+            </div>
+            <div id="loadout-modal-choices" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 bg-[#0e121b] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+            <div class="px-5 py-3 border-t border-[#1e2637] bg-[#0c0f17] flex items-center justify-between gap-2 shrink-0">
+                <span class="text-xs font-mono text-slate-300">Gold: <strong id="loadout-modal-gold" class="text-amber-400">0</strong> G • Cost: <strong id="loadout-modal-cost" class="text-sky-300">50</strong> G</span>
+                <button type="button" onclick="cancelStarterLoadoutModal()" class="px-4 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg font-bold text-xs text-white transition">Cancel</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Generic Confirmation Modal (Sell Items / Reset Game) -->
     <div id="confirm-action-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-[#121722] border border-amber-600/50 rounded-xl p-5 max-w-sm w-full shadow-2xl text-center space-y-4">
@@ -1960,15 +1996,15 @@
                 primaryRole: 'magic',
                 secondaryRole: 'support',
                 tertiaryRole: 'Area',
-                classTier: 4,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['back'],
                 desc: 'A unit that has mastered the use of Black Holes.',
                 allowedWeapons: ['rod'],
                 allowedArmor: ['light'],
                 allowedOffHands: ['bead'],
                 requiresAll: [
-                    { class: 'Geomancer', level: 2 },
-                    { class: 'Itako', level: 2 }
+                    { class: 'Trainee', level: 10 }
                 ],
                 trait: {
                     id: 'trait_astrophysicist',
@@ -2007,7 +2043,8 @@
                 primaryRole: 'physical',
                 secondaryRole: 'physical',
                 tertiaryRole: 'Melee',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['front'],
                 desc: 'Feral melee shapeshifter.',
                 allowedWeapons: ['claw'],
@@ -2023,7 +2060,8 @@
                 primaryRole: 'support',
                 secondaryRole: 'support',
                 tertiaryRole: 'Long range',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['back'],
                 desc: 'Precision long-range marksman.',
                 allowedWeapons: ['pistol', 'crossbow', 'musket', 'bow'],
@@ -2039,7 +2077,8 @@
                 primaryRole: 'magic',
                 secondaryRole: 'support',
                 tertiaryRole: 'Healer',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['back', 'front'],
                 desc: 'Alchemical field physician and status specialist.',
                 allowedWeapons: ['dagger', 'rod'],
@@ -2055,7 +2094,8 @@
                 primaryRole: 'magic',
                 secondaryRole: 'magic',
                 tertiaryRole: 'Summoner',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['back'],
                 desc: 'Celestial summoner attuned to day and night.',
                 allowedWeapons: ['rod', 'staff'],
@@ -2071,7 +2111,8 @@
                 primaryRole: 'physical',
                 secondaryRole: 'physical',
                 tertiaryRole: 'Melee',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['front'],
                 desc: 'Masterless dual-blade swordsman.',
                 allowedWeapons: ['sword_1h', 'sword_2h'],
@@ -2087,7 +2128,8 @@
                 primaryRole: 'support',
                 secondaryRole: 'support',
                 tertiaryRole: 'Movement',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['front', 'back'],
                 desc: 'Low-gravity explorer specializing in spatial mobility.',
                 allowedWeapons: ['rod', 'wand', 'crossbow'],
@@ -2103,7 +2145,8 @@
                 primaryRole: 'support',
                 secondaryRole: 'magic',
                 tertiaryRole: 'Summoner',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['back'],
                 desc: 'Feline summoner commanding agile spirit cats.',
                 allowedWeapons: ['wand', 'staff'],
@@ -2119,7 +2162,8 @@
                 primaryRole: 'magic',
                 secondaryRole: 'magic',
                 tertiaryRole: 'Necromancer',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['back'],
                 desc: 'Spirit priest of the dead who draws power from the fallen.',
                 allowedWeapons: ['rod', 'staff'],
@@ -2135,7 +2179,8 @@
                 primaryRole: 'support',
                 secondaryRole: 'support',
                 tertiaryRole: 'Ranged Attack',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['back'],
                 desc: 'Heavy artillery specialist firing explosive powder cannons.',
                 allowedWeapons: ['cannon', 'pistol', 'crossbow', 'musket'],
@@ -2151,7 +2196,8 @@
                 primaryRole: 'magic',
                 secondaryRole: 'support',
                 tertiaryRole: 'Long range',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['back'],
                 desc: 'Celestial diviner reading star alignments for long-range astral magic and support.',
                 allowedWeapons: ['wand', 'rod', 'staff'],
@@ -2167,7 +2213,8 @@
                 primaryRole: 'physical',
                 secondaryRole: 'physical',
                 tertiaryRole: 'Holy Knight',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['front'],
                 desc: 'Sacred armored champion wielding consecrated steel and divine protection.',
                 allowedWeapons: ['sword_1h', 'sword_2h', 'spear'],
@@ -2183,7 +2230,8 @@
                 primaryRole: 'physical',
                 secondaryRole: 'physical',
                 tertiaryRole: 'summoner',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['front', 'back'],
                 desc: 'Whip-wielding beast handler commanding companions in battle.',
                 allowedWeapons: ['dagger', 'claw', 'spear'],
@@ -2199,7 +2247,8 @@
                 primaryRole: 'magic',
                 secondaryRole: 'magic',
                 tertiaryRole: 'summoner',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['back'],
                 desc: 'Sacred spiritual channeler summoning ancestral and spirit presences.',
                 allowedWeapons: ['rod', 'staff', 'wand'],
@@ -2238,7 +2287,8 @@
                 primaryRole: 'support',
                 secondaryRole: 'support',
                 tertiaryRole: 'Displacement',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['front', 'back'],
                 desc: 'A unit that fights with the power of water.',
                 allowedWeapons: ['spear', 'battle_axe', 'rod'],
@@ -2254,7 +2304,8 @@
                 primaryRole: 'physical',
                 secondaryRole: 'physical',
                 tertiaryRole: 'Defender',
-                classTier: 5,
+                classTier: 99,
+                isFutureClass: true,
                 row: ['front'],
                 desc: 'A unit that defends allies with a combination of spear and shield',
                 allowedWeapons: ['spear'],
@@ -2266,6 +2317,14 @@
                 mods: {}
             }
         };
+
+        const FUTURE_CLASS_TIER = 99;
+
+        function isFutureClass(classOrKey) {
+            const cDef = typeof classOrKey === 'string' ? CLASSES[classOrKey] : classOrKey;
+            if (!cDef) return false;
+            return Boolean(cDef.isFutureClass) || (cDef.classTier ?? 0) >= FUTURE_CLASS_TIER;
+        }
 
         const CLASS_ROLE_SORT_ORDER = {
             physical: 0,
@@ -12389,18 +12448,8 @@
         }
 
         function initNewGame() {
-            gameState.gold = 330;
+            gameState.gold = 500;
             gameState.stash = [
-                'basic_sword',
-                'basic_sword_2h',
-                'basic_dagger', 'basic_bow',
-                'basic_shield', 'basic_shield',
-                'basic_bead', 'basic_bead',
-                'basic_wand_arcane',
-                'basic_rod_arcane',
-                'basic_armor', 'basic_armor',
-                'basic_jacket', 'basic_jacket',
-                'basic_robes', 'basic_robes',
                 ...Object.keys(CONSUMABLE_ITEMS).flatMap(id => [id, id, id])
             ];
             initDefaultShopGearUnlocks();
@@ -13220,7 +13269,7 @@
             const normIntel = Math.max(0, Math.min(100, Number(intel ?? 50)));
             const isAiControlled = unit.faction === 'enemy' || unit.faction === 'south_ai';
             const allTreeKeys = Object.keys(SKILL_TREES_DEF).filter(tk =>
-                !isAiControlled || (CLASSES[tk]?.classTier ?? 0) < 5
+                !isAiControlled || !isFutureClass(tk)
             );
             const baseClassTree = SKILL_TREES_DEF[unit.class] ? unit.class : '';
 
@@ -14440,6 +14489,86 @@
             return actualGain;
         }
 
+        let pendingHireCandidates = [];
+        let hireCandidateDetailTabs = {};
+        let pendingLoadoutUnit = null;
+
+        const STARTER_CLASS_LOADOUTS = {
+            Fighter: [
+                {
+                    id: 'fighter_balanced',
+                    name: 'Loadout 1 (Balanced)',
+                    desc: 'Sword-and-shield frontline setup.',
+                    mainHand: 'basic_sword',
+                    offHands: ['basic_shield'],
+                    armor: 'basic_armor'
+                },
+                {
+                    id: 'fighter_offensive',
+                    name: 'Loadout 2 (Offensive)',
+                    desc: 'Two-handed greatsword offense.',
+                    mainHand: 'basic_sword_2h',
+                    offHands: [],
+                    armor: 'basic_armor'
+                }
+            ],
+            Gaucho: [
+                {
+                    id: 'gaucho_melee',
+                    name: 'Loadout 1 (Melee)',
+                    desc: 'Close-quarters dagger and bracer.',
+                    mainHand: 'basic_dagger',
+                    offHands: ['basic_bracer'],
+                    armor: 'basic_jacket'
+                },
+                {
+                    id: 'gaucho_ranged',
+                    name: 'Loadout 2 (Ranged)',
+                    desc: 'Long-range bow skirmisher.',
+                    mainHand: 'basic_bow',
+                    offHands: [],
+                    armor: 'basic_jacket'
+                }
+            ],
+            Cleric: [
+                {
+                    id: 'cleric_offensive',
+                    name: 'Loadout 1 (Offensive)',
+                    desc: 'Arcane casting rod with prayer beads.',
+                    mainHand: 'basic_rod_arcane',
+                    offHands: ['basic_bead'],
+                    armor: 'basic_robes'
+                },
+                {
+                    id: 'cleric_healing',
+                    name: 'Loadout 2 (Healing)',
+                    desc: 'Healing rod with prayer beads.',
+                    mainHand: 'basic_rod_heal',
+                    offHands: ['basic_bead'],
+                    armor: 'basic_robes'
+                }
+            ]
+        };
+
+        function generateHireCandidatePool() {
+            const archetypeSpecs = [
+                { classKey: 'Fighter', affinity: 'physical' },
+                { classKey: 'Gaucho',  affinity: 'support' },
+                { classKey: 'Cleric',  affinity: 'magic' }
+            ];
+
+            pendingHireCandidates = archetypeSpecs.map(spec => {
+                const candidate = rollCharacterWithClass(spec.classKey, spec.affinity);
+                candidate.focusRole = spec.affinity;
+                return {
+                    unit: candidate,
+                    classKey: spec.classKey,
+                    affinity: spec.affinity
+                };
+            });
+            hireCandidateDetailTabs = {};
+        }
+
         function rollNewCharacter() {
             if (gameState.roster.length >= MAX_ROSTER_SIZE) {
                 showModal("Notice", `Maximum roster capacity is ${MAX_ROSTER_SIZE} units.`);
@@ -14450,19 +14579,297 @@
                 showModal("Notice", `Not enough gold! Recruiting costs ${cost} Gold.`);
                 return;
             }
+
+            generateHireCandidatePool();
+            renderHireUnitModal();
+            const modalEl = document.getElementById('hire-unit-modal');
+            if (modalEl) modalEl.classList.remove('hidden');
+        }
+
+        const CLASS_ARCHETYPE_BIASES = {
+            Fighter: 'physical',
+            Gaucho: 'support',
+            Cleric: 'magic'
+        };
+
+        function rerollHireCandidate(index) {
+            const currentEntry = pendingHireCandidates[index];
+            if (!currentEntry) return;
+
+            const cost = getNextRecruitCost();
+            const rerollCost = Math.floor(cost / 2);
+            if (gameState.gold < rerollCost) {
+                showModal("Notice", `Not enough gold! Rerolling costs ${rerollCost} Gold.`);
+                return;
+            }
+
+            const classKey = currentEntry.classKey || currentEntry.unit?.class || 'Fighter';
+            const affinity = CLASS_ARCHETYPE_BIASES[classKey] || CLASSES[classKey]?.primaryRole || 'physical';
+
+            gameState.gold -= rerollCost;
+            const rerolledUnit = rollCharacterWithClass(classKey, affinity);
+            rerolledUnit.focusRole = affinity;
+
+            pendingHireCandidates[index] = {
+                unit: rerolledUnit,
+                classKey,
+                affinity
+            };
+            delete hireCandidateDetailTabs[index];
+
+            renderHireUnitModal();
+            refreshActivePrepTabViews();
+            logMessage(`Rerolled ${CLASSES[classKey]?.name || classKey} recruit for ${rerollCost}G.`);
+        }
+
+        function setHireCandidateTab(index, tabName) {
+            hireCandidateDetailTabs[index] = tabName;
+            renderHireUnitModal();
+        }
+
+        function closeHireUnitModal() {
+            pendingHireCandidates = [];
+            hireCandidateDetailTabs = {};
+            const modalEl = document.getElementById('hire-unit-modal');
+            if (modalEl) modalEl.classList.add('hidden');
+        }
+
+        function confirmHireCandidate(index) {
+            const picked = pendingHireCandidates[index];
+            if (!picked || !picked.unit) return;
+
+            if (gameState.roster.length >= MAX_ROSTER_SIZE) {
+                closeHireUnitModal();
+                showModal("Notice", `Maximum roster capacity is ${MAX_ROSTER_SIZE} units.`);
+                return;
+            }
+
+            const cost = getNextRecruitCost();
+            if (gameState.gold < cost) {
+                closeHireUnitModal();
+                showModal("Notice", `Not enough gold! Recruiting costs ${cost} Gold.`);
+                return;
+            }
+
+            const hireModalEl = document.getElementById('hire-unit-modal');
+            if (hireModalEl) hireModalEl.classList.add('hidden');
+            openStarterLoadoutModal(picked.unit);
+        }
+
+        function cancelStarterLoadoutModal() {
+            pendingLoadoutUnit = null;
+            const loadoutModalEl = document.getElementById('starter-loadout-modal');
+            if (loadoutModalEl) loadoutModalEl.classList.add('hidden');
+
+            if (Array.isArray(pendingHireCandidates) && pendingHireCandidates.length > 0) {
+                renderHireUnitModal();
+                const hireModalEl = document.getElementById('hire-unit-modal');
+                if (hireModalEl) hireModalEl.classList.remove('hidden');
+            }
+        }
+
+        function openStarterLoadoutModal(unit) {
+            if (!unit) return;
+            const loadouts = STARTER_CLASS_LOADOUTS[unit.class];
+            if (!Array.isArray(loadouts) || loadouts.length === 0) return;
+
+            pendingLoadoutUnit = unit;
+            const cost = getNextRecruitCost();
+            const titleEl = document.getElementById('loadout-modal-title');
+            const subEl = document.getElementById('loadout-modal-subtitle');
+            const goldEl = document.getElementById('loadout-modal-gold');
+            const costEl = document.getElementById('loadout-modal-cost');
+            const choicesEl = document.getElementById('loadout-modal-choices');
+            const modalEl = document.getElementById('starter-loadout-modal');
+
+            if (titleEl) titleEl.innerText = `Starter Equipment — ${unit.name}`;
+            if (subEl) subEl.innerText = `Choose a starter loadout to recruit ${unit.name} (${CLASSES[unit.class]?.name || unit.class}) for ${cost}G.`;
+            if (goldEl) goldEl.innerText = gameState.gold;
+            if (costEl) costEl.innerText = cost;
+
+            if (choicesEl) {
+                choicesEl.innerHTML = loadouts.map((ld, idx) => {
+                    const itemIds = [ld.mainHand, ...(ld.offHands || []), ld.armor].filter(Boolean);
+                    const itemsListHtml = itemIds.map(id => {
+                        const itemObj = EQUIPMENT_ITEMS[id];
+                        if (!itemObj) return '';
+                        return `
+                            <div class="bg-[#121722] border border-[#1e2637] rounded-lg px-2.5 py-1.5 space-y-0.5">
+                                <div class="font-bold text-slate-100 text-[11px]">${itemObj.name}</div>
+                                <div class="text-[10px] text-slate-400">${itemObj.desc || ''}</div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="bg-[#18202e] border border-[#2d3a52] hover:border-amber-500/60 rounded-xl p-3.5 flex flex-col justify-between space-y-3 shadow-md transition">
+                            <div class="space-y-2">
+                                <div class="border-b border-[#2d3a52] pb-1.5">
+                                    <div class="font-bold text-amber-400 text-sm title-font">${ld.name}</div>
+                                    <div class="text-[11px] text-slate-400">${ld.desc}</div>
+                                </div>
+                                <div class="space-y-1.5">
+                                    ${itemsListHtml}
+                                </div>
+                            </div>
+                            <button type="button" onclick="applyStarterLoadout(${idx})" class="w-full py-2 px-3 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg shadow border border-emerald-500/40 transition">
+                                Equip ${ld.name}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (modalEl) modalEl.classList.remove('hidden');
+        }
+
+        function applyStarterLoadout(loadoutIdx) {
+            const unit = pendingLoadoutUnit;
+            if (!unit) return;
+            const loadouts = STARTER_CLASS_LOADOUTS[unit.class] || [];
+            const chosen = loadouts[loadoutIdx];
+            if (!chosen) return;
+
+            if (gameState.roster.length >= MAX_ROSTER_SIZE) {
+                pendingLoadoutUnit = null;
+                document.getElementById('starter-loadout-modal')?.classList.add('hidden');
+                closeHireUnitModal();
+                showModal("Notice", `Maximum roster capacity is ${MAX_ROSTER_SIZE} units.`);
+                return;
+            }
+
+            const cost = getNextRecruitCost();
+            if (gameState.gold < cost) {
+                pendingLoadoutUnit = null;
+                document.getElementById('starter-loadout-modal')?.classList.add('hidden');
+                closeHireUnitModal();
+                showModal("Notice", `Not enough gold! Recruiting costs ${cost} Gold.`);
+                return;
+            }
+
             gameState.gold -= cost;
 
-            // Pull from the guaranteed starter queue first; otherwise pick randomly
-            const affinities = ['physical', 'support', 'magic'];
-            const affinity = (gameState.recruitAffinityQueue && gameState.recruitAffinityQueue.length > 0)
-                ? gameState.recruitAffinityQueue.shift()
-                : affinities[Math.floor(Math.random() * affinities.length)];
+            const eq = ensureCharacterEquipment(unit);
+            eq.mainHand = chosen.mainHand || '';
+            eq.armor = chosen.armor || '';
+            if (Array.isArray(eq.offHands)) {
+                eq.offHands = eq.offHands.map((_, i) => (chosen.offHands && chosen.offHands[i]) ? chosen.offHands[i] : '');
+            }
 
-            const newChar = rollCharacterWithClass('Trainee', affinity);
-            gameState.roster.push(newChar);
+            if (typeof invalidateCharacterStatsCache === 'function') {
+                invalidateCharacterStatsCache(unit.id);
+            }
+            const updatedStats = computeCharacterStats(unit);
+            unit.hpCurrent = updatedStats.hp;
+            unit.mpCurrent = updatedStats.mp;
+            unit.isDeployed = gameState.roster.filter(c => c.isDeployed).length < MAX_DEPLOY_SIZE;
+            gameState.roster.push(unit);
+
+            pendingLoadoutUnit = null;
+            const modalEl = document.getElementById('starter-loadout-modal');
+            if (modalEl) modalEl.classList.add('hidden');
+            closeHireUnitModal();
+
             autoSavePrepState('recruit');
-            renderRoster();
-            logMessage(`Successfully recruited ${newChar.name} (Trainee) for ${cost}G!`);
+            refreshActivePrepTabViews();
+            logMessage(`Successfully recruited ${unit.name} (${CLASSES[unit.class]?.name || unit.class}) with ${chosen.name} for ${cost}G!`);
+        }
+
+        function renderHireUnitModal() {
+            const listEl = document.getElementById('hire-modal-candidates');
+            const goldEl = document.getElementById('hire-modal-gold');
+            const costEl = document.getElementById('hire-modal-cost');
+            const subEl = document.getElementById('hire-modal-subtitle');
+            if (!listEl) return;
+
+            const cost = getNextRecruitCost();
+            const rerollCost = Math.floor(cost / 2);
+            const canAffordRecruit = gameState.gold >= cost && gameState.roster.length < MAX_ROSTER_SIZE;
+            const canAffordReroll = gameState.gold >= rerollCost;
+
+            if (goldEl) goldEl.innerText = gameState.gold;
+            if (costEl) costEl.innerText = cost;
+            if (subEl) subEl.innerText = `Inspect each candidate's stats, trait, and background, then choose one to recruit (${cost}G).`;
+
+            listEl.innerHTML = pendingHireCandidates.map((entry, idx) => {
+                const u = entry.unit;
+                const clsDef = CLASSES[u.class] || {};
+                const stats = computeCharacterStats(u);
+                const activeTab = hireCandidateDetailTabs[idx] || 'overview';
+                const traitFlavor = getTraitFlavorText(u.class);
+
+                const tabBtnClass = (tabKey) => activeTab === tabKey
+                    ? 'flex-1 py-1 rounded-lg text-[11px] font-bold bg-amber-600 text-white border border-amber-400/50 transition'
+                    : 'flex-1 py-1 rounded-lg text-[11px] font-semibold bg-[#121722] text-slate-400 hover:text-slate-200 border border-[#1e2637] transition';
+
+                const bodyHtml = activeTab === 'stats'
+                    ? `
+                        <div class="space-y-2 font-mono text-[11px]">
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <div class="bg-[#121722] px-2 py-1 rounded-lg border border-[#1e2637] flex justify-between"><span class="text-slate-400">HP</span><span class="text-emerald-300 font-bold">${stats.hp}</span></div>
+                                <div class="bg-[#121722] px-2 py-1 rounded-lg border border-[#1e2637] flex justify-between"><span class="text-slate-400">MP</span><span class="text-cyan-300 font-bold">${stats.mp}</span></div>
+                                <div class="bg-[#121722] px-2 py-1 rounded-lg border border-[#1e2637] flex justify-between"><span class="text-slate-400">P.Atk</span>${renderStatValueWithDelta(u, stats, 'patk', '', 'text-slate-100')}</div>
+                                <div class="bg-[#121722] px-2 py-1 rounded-lg border border-[#1e2637] flex justify-between"><span class="text-slate-400">P.Def</span>${renderStatValueWithDelta(u, stats, 'pdef', '', 'text-slate-100')}</div>
+                                <div class="bg-[#121722] px-2 py-1 rounded-lg border border-[#1e2637] flex justify-between"><span class="text-slate-400">M.Atk</span>${renderStatValueWithDelta(u, stats, 'matk', '', 'text-slate-100')}</div>
+                                <div class="bg-[#121722] px-2 py-1 rounded-lg border border-[#1e2637] flex justify-between"><span class="text-slate-400">M.Def</span>${renderStatValueWithDelta(u, stats, 'mdef', '', 'text-slate-100')}</div>
+                                <div class="bg-[#121722] px-2 py-1 rounded-lg border border-[#1e2637] flex justify-between"><span class="text-slate-400">Speed</span>${renderStatValueWithDelta(u, stats, 'speed', '', 'text-slate-100')}</div>
+                                <div class="bg-[#121722] px-2 py-1 rounded-lg border border-[#1e2637] flex justify-between"><span class="text-slate-400">Move</span>${renderStatValueWithDelta(u, stats, 'move', '', 'text-slate-100')}</div>
+                                <div class="bg-[#121722] px-2 py-1 rounded-lg border border-[#1e2637] flex justify-between"><span class="text-slate-400">Hit%</span>${renderStatValueWithDelta(u, stats, 'hit', '%', 'text-slate-100')}</div>
+                                <div class="bg-[#121722] px-2 py-1 rounded-lg border border-[#1e2637] flex justify-between"><span class="text-slate-400">Evade%</span>${renderStatValueWithDelta(u, stats, 'evade', '%', 'text-slate-100')}</div>
+                                <div class="bg-[#121722] px-2 py-1 rounded-lg border border-[#1e2637] flex justify-between"><span class="text-slate-400">Crit%</span>${renderStatValueWithDelta(u, stats, 'crit', '%', 'text-slate-100')}</div>
+                                <div class="bg-[#121722] px-2 py-1 rounded-lg border border-[#1e2637] flex justify-between"><span class="text-slate-400">Resist%</span>${renderStatValueWithDelta(u, stats, 'resist', '%', 'text-slate-100')}</div>
+                            </div>
+                        </div>
+                    `
+                    : `
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center gap-1 text-[11px]">
+                                ${renderCharacteristicTagsHtml(u)}
+                            </div>
+                            ${clsDef.trait ? `
+                                <div class="bg-[#121722] px-2.5 py-2 rounded-lg border border-amber-500/25 text-[11px] leading-snug">
+                                    <span class="font-bold text-amber-300">${clsDef.trait.name}:</span>
+                                    <span class="text-slate-300">${traitFlavor || clsDef.trait.desc}</span>
+                                </div>
+                            ` : ''}
+                            <div class="bg-[#121722] px-2.5 py-2 rounded-lg border border-[#1e2637] text-[11px] text-slate-300 leading-relaxed">
+                                ${u.background || ''}
+                            </div>
+                        </div>
+                    `;
+
+                return `
+                    <div class="bg-[#18202e] border border-[#2d3a52] hover:border-amber-500/60 rounded-xl p-3.5 flex flex-col justify-between space-y-3 shadow-md transition">
+                        <div class="space-y-2.5">
+                            <div class="flex items-start justify-between gap-2 border-b border-[#2d3a52] pb-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    ${renderClassSymbolIcon(u.class, { className: 'w-8 h-8 rounded-lg bg-[#121722] border border-[#2d3a52] p-1' })}
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-amber-400 text-sm title-font truncate">${u.name}</div>
+                                        <div class="text-[11px] text-slate-300 font-semibold">${clsDef.name || u.class} • ${u.race}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" onclick="setHireCandidateTab(${idx}, 'overview')" class="${tabBtnClass('overview')}">Overview</button>
+                                <button type="button" onclick="setHireCandidateTab(${idx}, 'stats')" class="${tabBtnClass('stats')}">Stats</button>
+                            </div>
+
+                            ${bodyHtml}
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="confirmHireCandidate(${idx})" ${!canAffordRecruit ? 'disabled' : ''} class="flex-1 py-2 px-3 bg-[#1e3a8a] hover:bg-blue-600 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg shadow border border-blue-500/40 transition">
+                                Recruit (${cost}G)
+                            </button>
+                            <button type="button" onclick="rerollHireCandidate(${idx})" ${!canAffordReroll ? 'disabled' : ''} title="Reroll ${clsDef.name || u.class}" class="py-2 px-2.5 bg-amber-700 hover:bg-amber-600 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg shadow border border-amber-500/40 transition shrink-0">
+                                Reroll (${rerollCost}G)
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function rollCharacterWithClass(className, affinity = 'physical', options = {}) {
@@ -25864,11 +26271,11 @@
             })();
 
             const buildBalancedAiTeam = (namesList, unitLvl, unitHasSecond, intelRng, factionName, extraOptions = {}) => {
-                const tierCap = typeof extraOptions?.maxClassTier === 'number' ? Math.min(4, extraOptions.maxClassTier) : 4;
+                const tierCap = typeof extraOptions?.maxClassTier === 'number' ? Math.min(5, extraOptions.maxClassTier) : 5;
                 const viableClasses = Object.keys(CLASSES).filter(k => {
-                    if (k === 'Trainee') return false;
+                    if (k === 'Trainee' || isFutureClass(k)) return false;
                     const cTier = CLASSES[k]?.classTier ?? 0;
-                    if (cTier >= 5 || cTier > tierCap) return false;
+                    if (cTier > tierCap) return false;
                     return isClassPrerequisiteChainViable(k, unitLvl);
                 });
                 const pool = viableClasses.length > 0 ? viableClasses : ['Fighter', 'Gaucho', 'Mage'];
@@ -26345,16 +26752,16 @@
         function createEnemy(name, lvl, _spentCount, hasSecond, x, y, intelRange = { min: 0, max: 100 }, faction = 'enemy', options = {}) {
             const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
             const randStat = () => Math.floor(Math.random() * 5) + 4;
-            const maxAllowedTier = typeof options?.maxClassTier === 'number' ? Math.min(4, options.maxClassTier) : 4;
+            const maxAllowedTier = typeof options?.maxClassTier === 'number' ? Math.min(5, options.maxClassTier) : 5;
 
             const candidatePool = Object.keys(CLASSES).filter(k => {
-                if (k === 'Trainee') return false;
+                if (k === 'Trainee' || isFutureClass(k)) return false;
                 const cTier = CLASSES[k]?.classTier ?? 0;
-                if (cTier >= 5 || cTier > maxAllowedTier) return false;
+                if (cTier > maxAllowedTier) return false;
                 return isClassPrerequisiteChainViable(k, lvl);
             });
 
-            const forcedClass = options?.forcedClass && CLASSES[options.forcedClass] && (CLASSES[options.forcedClass]?.classTier ?? 0) < 5
+            const forcedClass = options?.forcedClass && CLASSES[options.forcedClass] && !isFutureClass(options.forcedClass)
                 ? options.forcedClass
                 : null;
             const assigned = forcedClass || (candidatePool.length > 0 ? pick(candidatePool) : 'Fighter');
@@ -26366,7 +26773,7 @@
 
             const otherTreeKeys = [
                 'Items',
-                ...Object.keys(SKILL_TREES_DEF).filter(tk => tk !== 'Trainee' && tk !== primaryTree && (CLASSES[tk]?.classTier ?? 0) < 5)
+                ...Object.keys(SKILL_TREES_DEF).filter(tk => tk !== 'Trainee' && tk !== primaryTree && !isFutureClass(tk))
             ];
             const second = (hasSecond && otherTreeKeys.length > 0)
                 ? pick(otherTreeKeys)
@@ -41763,7 +42170,7 @@
             let regularPathsHtml = '';
             let highlightedPathsHtml = '';
             Object.keys(CLASSES).forEach(targetKey => {
-                if ((CLASSES[targetKey]?.classTier ?? 0) === 5) return;
+                if (isFutureClass(targetKey)) return;
                 const reqs = getClassRequirementEntries(targetKey);
                 const toEl = stage.querySelector(`[data-flowchart-class="${targetKey}"]`);
                 if (!toEl || reqs.length === 0) return;
@@ -41899,13 +42306,18 @@
                 { key: 'magic',    label: 'Magic',    headerClass: 'text-sky-300' }
             ];
 
+            const hasActiveTier5 = Object.keys(CLASSES).some(k =>
+                k !== 'Trainee' && raceAllowedSet.has(k) && (CLASSES[k]?.classTier ?? 0) === 5
+            );
+
             const tierRows = [
                 { showHeader: false, cols: { physical: '', support: renderClassCard('Trainee'), magic: '' } },
                 { showHeader: false, tier: 1 },
                 { showHeader: false, tier: 2 },
                 { showHeader: false, tier: 3 },
                 { showHeader: false, tier: 4 },
-                { showHeader: true, title: 'Future classes', tier: 5 }
+                ...(hasActiveTier5 ? [{ showHeader: false, tier: 5 }] : []),
+                { showHeader: true, title: 'Future classes', tier: FUTURE_CLASS_TIER }
             ];
 
             const colHeaderHtml = '';
