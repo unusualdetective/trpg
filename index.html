@@ -2312,21 +2312,37 @@
 
         const classIconCanvasCache = new Map();
 
-        // =====================================================================
-        // === UNIFORM SPRITE DEFINITIONS (ADD NEW SPRITES IN ONE PLACE)     ===
-        // =====================================================================
+        // =========================================================================
+        // === SECTION 1G: SPRITE SIZE CONFIG, CATALOG & RENDERING PIPELINE      ===
+        // =========================================================================
+
+        // 1. GLOBAL SPRITE SIZE & SCALE TUNING CONSTANTS (Edit these to test sizes quickly)
+        const SPRITE_SIZE_CONFIG = {
+            BASE_TILE_HEIGHT_RATIO: 0.72,  // Base fraction of isometric tile width (maxTileW) for a 2-tile tall sprite
+            DEFAULT_HEIGHT_IN_TILES: 2.0,  // Default logical/visual sprite stature in tiles (1 tile = 1m)
+            MIN_HEIGHT_IN_TILES: 1.25,     // Lower clamp for per-sheet heightInTiles overrides
+            MAX_HEIGHT_IN_TILES: 2.25,     // Upper clamp for per-sheet heightInTiles overrides
+            GLOBAL_SIZE_BOOST: 1.45,       // Global scale multiplier applied on top of tile-based height
+            MIN_DRAW_HEIGHT_PX: 28,        // Minimum rendered sprite height in pixels at low zoom
+            DEFAULT_CELL_W: 88,            // Default sprite frame width in pixels
+            DEFAULT_CELL_H: 88,            // Default sprite frame height in pixels
+            TEAM_OUTLINE_PX: 1.5,          // Pixel thickness of the team-colored silhouette outline
+            MAX_OUTLINE_CACHE_ENTRIES: 160 // Max cached outlined frame canvases before clearing
+        };
+
+        // 2. SPRITE SHEET DEFAULTS & ASSET DIRECTORY
         const SPRITE_ASSET_BASE_DIR = './trpg/sprite/';
 
         const DEFAULT_SPRITE_DEFAULTS = {
-
-            cellW: 92,
-            cellH: 92,
+            cellW: SPRITE_SIZE_CONFIG.DEFAULT_CELL_W,
+            cellH: SPRITE_SIZE_CONFIG.DEFAULT_CELL_H,
             columns: 8,
             frameDurationMs: 115,
-            scaleMult: 1.4,           // Height multiplier relative to tile height (maxTileH)
-            minDrawH: 16,           // Minimum rendered sprite height in px
+            heightInTiles: SPRITE_SIZE_CONFIG.DEFAULT_HEIGHT_IN_TILES,
+            spriteSizeBoost: SPRITE_SIZE_CONFIG.GLOBAL_SIZE_BOOST,
+            minDrawH: SPRITE_SIZE_CONFIG.MIN_DRAW_HEIGHT_PX,
             centerOffsetX: 0,       // Horizontal offset from tile center (in tile widths)
-            centerOffsetY: -0.25,   // Vertical offset from tile center (in tile heights; negative = up, positive = down)
+            centerOffsetY: 0,       // Vertical offset from ground anchor (in tile heights)
             anchorOffsetX: 0,
             anchorOffsetY: 0,
             antiSlideX: 0,
@@ -2350,41 +2366,55 @@
             frameOffsets: {}
         };
 
-        // Uniform catalog: each entry only specifies what differs from DEFAULT_SPRITE_DEFAULTS.
-        // For gendered classes, define `male` and `female` (used for both female and gender-neutral units).
-        // For single-sheet classes, define the object directly under the class key.
+        // 3. MANUAL SPRITE REGISTRY (Add new classes/genders here — only specify overrides)
+        // - Gendered class:   ClassName: { male: { path: 'file_m.png', cellW: 92, cellH: 88 }, female: { path: 'file_f.png' } }
+        // - Single-sheet:     ClassName: { path: 'file.png', cellW: 88, cellH: 88 }
+        // - Optional per-entry size overrides: heightInTiles, spriteSizeBoost, minDrawH, centerOffsetX, centerOffsetY
         const SPRITE_CATALOG_DEFS = {
             Fighter: {
                 male: {
                     path: 'fighter_m.png',
                     cellW: 92,
-                    cellH: 92
+                    cellH: 88
                 },
                 female: {
                     path: 'fighter_f.png',
                     cellW: 88,
                     cellH: 88
                 }
+            },
+            Gaucho: {
+                male: {
+                    path: 'gaucho_m.png',
+                    cellW: 88,
+                    cellH: 88
+                },
+                female: {
+                    path: 'gaucho_m.png',
+                    cellW: 88,
+                    cellH: 88
+                }
             }
-            // Example for future classes:
+            // Add new sprites below:
             // Cleric: {
-            //     male: { path: 'cleric_m.png', cellW: 92, cellH: 92 },
-            //     female: { path: 'cleric_f.png', cellW: 92, cellH: 92 }
+            //     male:   { path: 'cleric_m.png', cellW: 88, cellH: 88 },
+            //     female: { path: 'cleric_f.png', cellW: 88, cellH: 88 }
             // },
-            // Mage: { path: 'mage.png', cellW: 92, cellH: 92, centerOffsetY: -0.2 }
+            // Mage: { path: 'mage.png', cellW: 88, cellH: 88, spriteSizeBoost: 1.5 }
         };
 
         function resolveSpriteAssetPath(rawPath) {
-            if (!rawPath) return '';
-            if (rawPath.startsWith('data:') || rawPath.startsWith('./') || rawPath.startsWith('../') || rawPath.startsWith('/')) {
-                return rawPath;
+            if (!rawPath || typeof rawPath !== 'string') return '';
+            const trimmed = rawPath.trim();
+            if (!trimmed) return '';
+            if (trimmed.startsWith('data:') || trimmed.startsWith('./') || trimmed.startsWith('../') || trimmed.startsWith('/') || /^https?:\/\//i.test(trimmed)) {
+                return trimmed;
             }
-            return `${SPRITE_ASSET_BASE_DIR}${rawPath}`;
+            return `${SPRITE_ASSET_BASE_DIR}${trimmed}`;
         }
 
         function normalizeSpriteSheetSpec(specOrJson) {
             if (!specOrJson) return null;
-            // Supports both compact specs ({ path, cellW, cellH, ... }) and raw exported JSONs
             if (specOrJson.spritesheet) {
                 const s = specOrJson.spritesheet;
                 const rotRow = (s.rows || []).find(r => r.type === 'rotations') || { row: 0, directions: [] };
@@ -2442,39 +2472,65 @@
             })
         );
 
-        function resolveSpriteAssetPath(rawPath, classKey = null, variantKey = null) {
-            const mappedPath = classKey && SPRITE_SHEET_PATHS[classKey]
-                ? (typeof SPRITE_SHEET_PATHS[classKey] === 'string'
-                    ? SPRITE_SHEET_PATHS[classKey]
-                    : (SPRITE_SHEET_PATHS[classKey][variantKey] || SPRITE_SHEET_PATHS[classKey].female || SPRITE_SHEET_PATHS[classKey].male || ''))
-                : '';
-            const chosenPath = mappedPath || rawPath || '';
-            if (!chosenPath) return '';
-            if (chosenPath.startsWith('data:') || chosenPath.startsWith('./') || chosenPath.startsWith('../') || chosenPath.startsWith('/')) {
-                return chosenPath;
-            }
-            return `${SPRITE_ASSET_BASE_DIR}${chosenPath}`;
-        }
-
         function resolveUnitSpriteGender(unit) {
             const raw = String(unit?.gender || unit?.sex || '').trim().toLowerCase();
             if (raw === 'male' || raw === 'm' || raw === 'man' || raw === 'trans man' || raw === 'masculine') {
                 return 'male';
             }
-            // Female and gender-neutral / unspecified units use the female sprite set
             return 'female';
         }
 
         const characterSpriteImageCache = new Map();
         const characterSpriteOutlineCanvasCache = new Map();
+        const characterSpriteFrameBoundsCache = new Map();
 
-        function getTeamOutlinedSpriteCanvas(sourceImg, sx, sy, sw, sh, drawW, drawH, teamColor, outlinePx = 1.5) {
+        function getSpriteFrameOpaqueBounds(sourceImg, sx, sy, sw, sh) {
+            if (!sourceImg || typeof document === 'undefined') return null;
+            const key = `${sourceImg.src || 'sprite'}|${sx}|${sy}|${sw}|${sh}`;
+            if (characterSpriteFrameBoundsCache.has(key)) {
+                return characterSpriteFrameBoundsCache.get(key);
+            }
+            const probe = document.createElement('canvas');
+            probe.width = sw;
+            probe.height = sh;
+            const pCtx = probe.getContext('2d', { willReadFrequently: true });
+            if (!pCtx) return null;
+            pCtx.drawImage(sourceImg, sx, sy, sw, sh, 0, 0, sw, sh);
+            let data;
+            try {
+                data = pCtx.getImageData(0, 0, sw, sh).data;
+            } catch (_e) {
+                return null;
+            }
+            let minX = sw, maxX = -1, minY = sh, maxY = -1;
+            for (let y = 0; y < sh; y++) {
+                for (let x = 0; x < sw; x++) {
+                    if (data[(y * sw + x) * 4 + 3] > 16) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+            const bounds = maxX >= minX && maxY >= minY
+                ? {
+                    centerNormX: ((minX + maxX + 1) * 0.5) / sw - 0.5,
+                    bottomNormY: (maxY + 1) / sh,
+                    midNormY: ((minY + maxY + 1) * 0.5) / sh
+                }
+                : { centerNormX: 0, bottomNormY: 0.88, midNormY: 0.5 };
+            characterSpriteFrameBoundsCache.set(key, bounds);
+            return bounds;
+        }
+
+        function getTeamOutlinedSpriteCanvas(sourceImg, sx, sy, sw, sh, drawW, drawH, teamColor, outlinePx = SPRITE_SIZE_CONFIG.TEAM_OUTLINE_PX) {
             if (!sourceImg || typeof document === 'undefined') return null;
             const cacheKey = `${sourceImg.src || 'sprite'}|${sx}|${sy}|${sw}|${sh}|${Math.round(drawW)}|${Math.round(drawH)}|${teamColor}|${outlinePx}`;
             if (characterSpriteOutlineCanvasCache.has(cacheKey)) {
                 return characterSpriteOutlineCanvasCache.get(cacheKey);
             }
-            if (characterSpriteOutlineCanvasCache.size > 160) {
+            if (characterSpriteOutlineCanvasCache.size > SPRITE_SIZE_CONFIG.MAX_OUTLINE_CACHE_ENTRIES) {
                 characterSpriteOutlineCanvasCache.clear();
             }
 
@@ -2526,46 +2582,57 @@
 
         function getCharacterSpriteSheet(classKey, unit = null) {
             if (!isCharacterSpritesEnabled() || !classKey) return null;
-            const resolvedKey = classKey === 'Fighter' ? 'Fighter' : (CLASSES[classKey]?.name === 'Fighter' ? 'Fighter' : classKey);
+            const resolvedKey = CHARACTER_SPRITE_SHEETS[classKey]
+                ? classKey
+                : (CLASSES[classKey]?.name && CHARACTER_SPRITE_SHEETS[CLASSES[classKey].name] ? CLASSES[classKey].name : classKey);
             const entry = CHARACTER_SPRITE_SHEETS[resolvedKey] || null;
             if (!entry) return null;
 
             if (entry.male || entry.female) {
                 const genderKey = resolveUnitSpriteGender(unit) || 'female';
                 const chosen = entry[genderKey] || entry.female || entry.male || null;
-                if (!chosen || !chosen.src) return null;
-                return chosen;
+                return (chosen && chosen.src) ? chosen : null;
             }
 
-            if (!entry.src) return null;
-            return entry;
+            return entry.src ? entry : null;
         }
 
-        function getCachedSpriteImage(src) {
-            if (!src || typeof Image === 'undefined') return null;
+        function getCachedSpriteImage(src, fallbackClassKey = null) {
+            if (!src || typeof Image === 'undefined') {
+                if (fallbackClassKey && typeof getRasterizedClassIcon === 'function') {
+                    getRasterizedClassIcon(fallbackClassKey);
+                }
+                return null;
+            }
             if (characterSpriteImageCache.has(src)) {
-                return characterSpriteImageCache.get(src);
+                const existing = characterSpriteImageCache.get(src);
+                if (existing.failed && fallbackClassKey && typeof getRasterizedClassIcon === 'function') {
+                    getRasterizedClassIcon(fallbackClassKey);
+                }
+                return existing;
             }
             const entry = { img: new Image(), loaded: false, failed: false };
             entry.img.onload = () => {
-                entry.loaded = true;
+                if (entry.img.naturalWidth > 0 && entry.img.naturalHeight > 0) {
+                    entry.loaded = true;
+                } else {
+                    entry.failed = true;
+                    if (fallbackClassKey && typeof getRasterizedClassIcon === 'function') {
+                        getRasterizedClassIcon(fallbackClassKey);
+                    }
+                }
             };
             entry.img.onerror = () => {
                 entry.failed = true;
+                if (fallbackClassKey && typeof getRasterizedClassIcon === 'function') {
+                    getRasterizedClassIcon(fallbackClassKey);
+                }
             };
             entry.img.src = src;
             characterSpriteImageCache.set(src, entry);
             return entry;
         }
 
-        /**
-         * Maps the unit's screen-rotated isometric facing ('N', 'E', 'S', 'W') to the 8-way sprite sheet direction:
-         * On the isometric diamond:
-         *   N = top-right    -> 'north-east'
-         *   E = bottom-right -> 'south-east'
-         *   S = bottom-left  -> 'south-west'
-         *   W = top-left     -> 'north-west'
-         */
         function resolveIsoSpriteDirection(rotatedFacing) {
             switch (rotatedFacing) {
                 case 'N': return 'north-east';
@@ -2577,84 +2644,138 @@
         }
 
         /**
-         * Draws a continuously walking sprite frame positioned slightly below the tile center
-         * and scaled larger while preserving aspect ratio.
+         * Shared size and anchor calculator used by both sprite rendering and VFX targeting.
+         */
+        function computeSpriteRenderMetrics(sheet, sourceImg, sx, sy, centerX, centerY, maxTileW, maxTileH, col = 0, row = 0) {
+            const sw = Math.max(1, Number(sheet.cellW) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_W);
+            const sh = Math.max(1, Number(sheet.cellH) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_H);
+            const cols = Math.max(1, Number(sheet.columns) || 8);
+            const aspect = sw / sh;
+
+            const clampedTilesHigh = Math.min(
+                SPRITE_SIZE_CONFIG.MAX_HEIGHT_IN_TILES,
+                Math.max(SPRITE_SIZE_CONFIG.MIN_HEIGHT_IN_TILES, Number(sheet.heightInTiles) || SPRITE_SIZE_CONFIG.DEFAULT_HEIGHT_IN_TILES)
+            );
+            const sizeBoost = Number(sheet.spriteSizeBoost) || SPRITE_SIZE_CONFIG.GLOBAL_SIZE_BOOST;
+            const minDrawH = Number(sheet.minDrawH) || SPRITE_SIZE_CONFIG.MIN_DRAW_HEIGHT_PX;
+            const baseScale = SPRITE_SIZE_CONFIG.BASE_TILE_HEIGHT_RATIO * (clampedTilesHigh / SPRITE_SIZE_CONFIG.DEFAULT_HEIGHT_IN_TILES) * sizeBoost;
+
+            const drawH = Math.max(minDrawH, maxTileW * baseScale);
+            const drawW = drawH * aspect;
+
+            const frameKey = `${row}:${col}`;
+            const perFrame = (sheet.frameOffsets && sheet.frameOffsets[frameKey]) || {};
+            const frameProgress = cols > 1 ? (col / (cols - 1)) - 0.5 : 0;
+            const slideCounterX = row > 0 ? (Number(sheet.antiSlideX) || 0) * frameProgress * maxTileW : 0;
+            const sheetDriftX = ((Number(sheet.anchorOffsetX) || 0) + (Number(perFrame.x) || 0)) * maxTileW + slideCounterX;
+            const sheetDriftY = ((Number(sheet.anchorOffsetY) || 0) + (Number(perFrame.y) || 0)) * maxTileH;
+            const spritePosOffsetX = (Number(sheet.centerOffsetX) || 0) * maxTileW + sheetDriftX;
+            const spritePosOffsetY = (Number(sheet.centerOffsetY) || 0) * maxTileH + sheetDriftY;
+
+            const frameBounds = getSpriteFrameOpaqueBounds(sourceImg, sx, sy, sw, sh);
+            const trimShiftX = frameBounds ? -frameBounds.centerNormX * drawW : 0;
+            const footNormY = frameBounds ? frameBounds.bottomNormY : 0.86;
+            const midNormY = frameBounds ? frameBounds.midNormY : 0.5;
+
+            const zoomVal = gameState?.zoom || 1.0;
+            const zStepPx = BASE_TILE_Z_STEP * zoomVal;
+            const tileCenterY = centerY + zStepPx;
+            const footY = tileCenterY + spritePosOffsetY;
+            const drawCenterX = centerX + spritePosOffsetX + trimShiftX;
+            const drawCenterY = footY - footNormY * drawH + drawH / 2;
+            const topY = drawCenterY - drawH / 2;
+
+            return {
+                sw,
+                sh,
+                drawW,
+                drawH,
+                drawCenterX,
+                drawCenterY,
+                topY,
+                visualMidY: topY + midNormY * drawH
+            };
+        }
+
+        /**
+         * Draws a sprite frame anchored to the tile surface.
+         * Returns false if the sprite is disabled, unconfigured, still loading, or failed to load,
+         * triggering the caller's class-icon token failsafe.
          */
         function drawClampedCharacterSprite(ctx, unit, centerX, centerY, maxTileW, maxTileH, animState = 'walk', rotatedFacing = 'S', nowMs = Date.now(), teamColor = '#3b82f6') {
             if (!ctx || !unit) return false;
             const sheet = getCharacterSpriteSheet(unit.class, unit);
-            if (!sheet) return false;
+            if (!sheet) {
+                getRasterizedClassIcon(unit.class);
+                return false;
+            }
 
-            const cached = getCachedSpriteImage(sheet.src);
-            if (!cached || cached.failed || !cached.loaded || !cached.img.naturalWidth) return false;
+            const cached = getCachedSpriteImage(sheet.src, unit.class);
+            if (!cached || cached.failed || !cached.loaded || !cached.img.naturalWidth) {
+                // Failsafe: ensure class icon is pre-rasterized and return false so render() draws the class icon
+                getRasterizedClassIcon(unit.class);
+                return false;
+            }
 
-            const sw = Math.max(1, Number(sheet.cellW) || 92);
-            const sh = Math.max(1, Number(sheet.cellH) || 92);
             const cols = Math.max(1, Number(sheet.columns) || 8);
             const isoDir = resolveIsoSpriteDirection(rotatedFacing);
 
             let row = sheet.idleRotationRow ?? 0;
             let col = sheet.idleDirectionCol?.[isoDir] ?? 0;
 
-            // Constant walking animation across all directional rows
             if (sheet.walkRowsByDirection && sheet.walkRowsByDirection[isoDir] !== undefined) {
                 row = sheet.walkRowsByDirection[isoDir];
                 const frameDuration = Math.max(40, Number(sheet.frameDurationMs) || 115);
                 col = Math.floor(nowMs / frameDuration) % cols;
             }
 
+            const sw = Math.max(1, Number(sheet.cellW) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_W);
+            const sh = Math.max(1, Number(sheet.cellH) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_H);
             const sx = col * sw;
             const sy = row * sh;
 
-            const aspect = sw / sh;
-            const frameKey = `${row}:${col}`;
-            const perFrame = (sheet.frameOffsets && sheet.frameOffsets[frameKey]) || {};
-            const frameProgress = cols > 1 ? (col / (cols - 1)) - 0.5 : 0;
-            const slideCounterX = row > 0 ? (Number(sheet.antiSlideX) || 0) * frameProgress * maxTileW : 0;
-            const spriteScaleMult = Number(sheet.scaleMult) || 2;
-            const minDrawH = Number(sheet.minDrawH) || 16;
-            const sheetDriftX = ((Number(sheet.anchorOffsetX) || 0) + (Number(perFrame.x) || 0)) * maxTileW + slideCounterX;
-            const sheetDriftY = ((Number(sheet.anchorOffsetY) || 0) + (Number(perFrame.y) || 0)) * maxTileH;
-            const spritePosOffsetX = (Number(sheet.centerOffsetX) || 0) * maxTileW + sheetDriftX;
-            const spritePosOffsetY = (Number(sheet.centerOffsetY) ?? -0.25) * maxTileH + sheetDriftY;
-
-            const drawH = Math.max(minDrawH, maxTileH * spriteScaleMult);
-            const drawW = drawH * aspect;
-            const drawCenterX = centerX + spritePosOffsetX;
-            const drawCenterY = centerY + spritePosOffsetY;
+            const metrics = computeSpriteRenderMetrics(sheet, cached.img, sx, sy, centerX, centerY, maxTileW, maxTileH, col, row);
 
             ctx.save();
             ctx.imageSmoothingEnabled = false;
-            const outlined = typeof getTeamOutlinedSpriteCanvas === 'function'
-                ? getTeamOutlinedSpriteCanvas(cached.img, sx, sy, sw, sh, drawW, drawH, teamColor, 1.5)
-                : null;
+            const outlined = getTeamOutlinedSpriteCanvas(
+                cached.img,
+                sx,
+                sy,
+                metrics.sw,
+                metrics.sh,
+                metrics.drawW,
+                metrics.drawH,
+                teamColor,
+                SPRITE_SIZE_CONFIG.TEAM_OUTLINE_PX
+            );
             if (outlined && outlined.canvas) {
                 ctx.drawImage(
                     outlined.canvas,
-                    drawCenterX - drawW / 2 - outlined.pad,
-                    drawCenterY - drawH / 2 - outlined.pad
+                    metrics.drawCenterX - metrics.drawW / 2 - outlined.pad,
+                    metrics.drawCenterY - metrics.drawH / 2 - outlined.pad
                 );
             } else {
                 ctx.drawImage(
                     cached.img,
                     sx,
                     sy,
-                    sw,
-                    sh,
-                    drawCenterX - drawW / 2,
-                    drawCenterY - drawH / 2,
-                    drawW,
-                    drawH
+                    metrics.sw,
+                    metrics.sh,
+                    metrics.drawCenterX - metrics.drawW / 2,
+                    metrics.drawCenterY - metrics.drawH / 2,
+                    metrics.drawW,
+                    metrics.drawH
                 );
             }
             ctx.restore();
             return {
                 drawn: true,
-                centerX: drawCenterX,
-                centerY: drawCenterY,
-                width: drawW,
-                height: drawH,
-                topY: drawCenterY - drawH / 2
+                centerX: metrics.drawCenterX,
+                centerY: metrics.drawCenterY,
+                width: metrics.drawW,
+                height: metrics.drawH,
+                topY: metrics.topY
             };
         }
 
@@ -3833,6 +3954,32 @@
         function getUnitDensity(unit) {
             if (!unit) return 1;
             return typeof unit.density === 'number' && Number.isFinite(unit.density) ? unit.density : 1;
+        }
+
+        function getAllBattleUnits() {
+            const south = typeof getSouthTeamUnits === 'function'
+                ? getSouthTeamUnits()
+                : (gameState?.roster || []);
+            const north = gameState?.enemies || [];
+            return [...south, ...north].filter(u => u && typeof isUnitInBattle === 'function' && isUnitInBattle(u) && !isUnitUnconscious(u));
+        }
+
+        function isTileOccupiedByAnotherUnit(x, y, movingUnitId = null) {
+            const tx = Math.round(Number(x));
+            const ty = Math.round(Number(y));
+            if (!Number.isFinite(tx) || !Number.isFinite(ty)) return false;
+            return getAllBattleUnits().some(u =>
+                u &&
+                u.id !== movingUnitId &&
+                Math.round(Number(u.x)) === tx &&
+                Math.round(Number(u.y)) === ty
+            );
+        }
+
+        function canUnitMoveToTile(unit, x, y, options = {}) {
+            if (!unit) return false;
+            if (options.allowOccupied) return true;
+            return !isTileOccupiedByAnotherUnit(x, y, unit.id);
         }
 
         function formatSizeLabel(sizeVal) {
@@ -11403,8 +11550,12 @@
         let mapTiltPitch = 1.0;   // 0.55 (shallow) to 1.45 (steep top-down)
         let hasDragged = false;
 
+        const BASE_TILE_WIDTH = 44;
+        const BASE_TILE_HEIGHT = 22;
+        const BASE_TILE_Z_STEP = 11;
+
         function getEffectiveTileHeight(zoom = gameState?.zoom || 1.0) {
-            return 32 * zoom * (mapTiltPitch || 1.0);
+            return BASE_TILE_HEIGHT * zoom * (mapTiltPitch || 1.0);
         }
         let flashUnitIds = [];
         let turnFlashStartTime = 0;
@@ -11495,6 +11646,50 @@
             return null;
         }
 
+        function getUnitSpriteVisualCenter(unit, centerX, centerY, tw, th, zStepPx, rotSteps) {
+            const maxIdx = GRID_SIZE - 1;
+            const isMovingUnit = activeMoveAnim && activeMoveAnim.unitId === unit.id;
+            const rawX = isMovingUnit ? activeMoveAnim.renderX : unit.x;
+            const rawY = isMovingUnit ? activeMoveAnim.renderY : unit.y;
+            let vx = rawX;
+            let vy = rawY;
+            const steps = ((rotSteps % 4) + 4) % 4;
+            if (steps === 1) { vx = maxIdx - rawY; vy = rawX; }
+            else if (steps === 2) { vx = maxIdx - rawX; vy = maxIdx - rawY; }
+            else if (steps === 3) { vx = rawY; vy = maxIdx - rawX; }
+
+            const tileX = Math.round(rawX);
+            const tileY = Math.round(rawY);
+            const liquidSurfaceZ = (typeof hasWaterWalkingPassive === 'function' && hasWaterWalkingPassive(unit) && typeof getLiquidSheetHeightAt === 'function')
+                ? getLiquidSheetHeightAt(tileX, tileY)
+                : null;
+            const groundZ = liquidSurfaceZ !== null
+                ? liquidSurfaceZ
+                : (typeof getTileGroundZ === 'function' ? getTileGroundZ(tileX, tileY) : 0);
+            const jumpArcZ = (isMovingUnit && activeMoveAnim.jumpArc) ? Math.sin(activeMoveAnim.jumpProgress * Math.PI) * 2.5 : 0;
+            const midZ = clampZCoord(groundZ + jumpArcZ + 1);
+
+            const sx = centerX + (vx - vy) * (tw / 2);
+            const baseMidSy = centerY + (vx + vy) * (th / 2) + th / 2 - (midZ * zStepPx);
+
+            // If this unit is rendered with a sprite sheet, align exactly to the middle of the drawn sprite
+            const sheet = getCharacterSpriteSheet(unit.class, unit);
+            if (sheet) {
+                const cached = getCachedSpriteImage(sheet.src, unit.class);
+                if (cached && cached.loaded && !cached.failed && cached.img?.naturalWidth) {
+                    const metrics = computeSpriteRenderMetrics(sheet, cached.img, 0, 0, sx, baseMidSy, tw, th, 0, 0);
+                    return {
+                        x: metrics.drawCenterX,
+                        y: metrics.visualMidY,
+                        hasSprite: true,
+                        drawH: metrics.drawH
+                    };
+                }
+            }
+
+            return { x: sx, y: baseMidSy, hasSprite: false, drawH: zStepPx * UNIT_HEIGHT };
+        }
+
         function animateBladeSlash(originUnit, targetPos, elementId = null, onComplete = null) {
             if (!originUnit || !targetPos) {
                 if (typeof onComplete === 'function') onComplete();
@@ -11510,7 +11705,7 @@
 
             const wType = typeof getUnitMainWeaponType === 'function' ? getUnitMainWeaponType(originUnit) : null;
             const bladeKind = wType?.id || 'sword_1h';
-            const durationMs = bladeKind === 'sword_2h' ? 300 : (bladeKind === 'dagger' ? 210 : 250);
+            const durationMs = bladeKind === 'sword_2h' ? 290 : (bladeKind === 'dagger' ? 200 : 240);
             const startTime = performance.now();
             const animId = startTime + Math.random();
 
@@ -11520,8 +11715,10 @@
                 originY: originUnit.y,
                 targetX: targetPos.x,
                 targetY: targetPos.y,
+                targetUnitId: targetPos.id || null,
                 dir,
                 bladeKind,
+                slashDirection: 'downward',
                 elementId: elementId || null,
                 palette: getEffectPalette(elementId),
                 progress: 0,
@@ -34720,7 +34917,7 @@
                 return;
             }
             if (isBladeSlashWeapon(attacker, actionData)) {
-                animateBladeSlash(attacker, { x: targetUnit.x, y: targetUnit.y }, resolvedEl, doneCb);
+                animateBladeSlash(attacker, targetUnit, resolvedEl, doneCb);
                 return;
             }
             triggerUnitsFlash([targetUnit.id]);
@@ -34768,7 +34965,7 @@
                         return;
                     }
                     if (isBladeSlashWeapon(counterUnit, null)) {
-                        animateBladeSlash(counterUnit, { x: attackerUnit.x, y: attackerUnit.y }, counterEl, runStep6);
+                        animateBladeSlash(counterUnit, attackerUnit, counterEl, runStep6);
                         return;
                     }
                 }
@@ -35023,9 +35220,7 @@
                     gameState.phase = 'defeat';
                 }
             }
-        }
-
-         
+        }     
 
         // =========================================================================
         // === SECTION 7: ISOMETRIC TERRAIN, CANVAS RENDERER, INPUT & FLOWCHARTS ===
@@ -35371,7 +35566,7 @@
             const clickX = e.clientX - rect.left;
             const clickY = e.clientY - rect.top;
 
-            const tileWidth = 64 * gameState.zoom;
+            const tileWidth = BASE_TILE_WIDTH * gameState.zoom;
             const tileHeight = getEffectiveTileHeight(gameState.zoom);
             const centerX = canvas.width / 2 + cameraX;
             const centerY = (canvas.height / 2) - ((GRID_SIZE * tileHeight) / 2) + cameraY;
@@ -35384,7 +35579,7 @@
                 ...gameState.enemies
             ];
             const rotSteps = getMapRotationSteps();
-            const zStepPx = 8 * gameState.zoom;
+            const zStepPx = BASE_TILE_Z_STEP * gameState.zoom;
             for (const u of allActiveUnits) {
                 const rotPos = rotateGridCoords(u.x, u.y, rotSteps);
                 const groundZ = typeof getTileGroundZ === 'function' ? getTileGroundZ(u.x, u.y) : 0;
@@ -35471,6 +35666,16 @@
                                 unit.y,
                                 movedZ,
                                 () => {
+                                    if (typeof canUnitMoveToTile === 'function' && !canUnitMoveToTile(unit, unit.x, unit.y)) {
+                                        unit.x = prevX;
+                                        unit.y = prevY;
+                                        unit.facing = prevFacing;
+                                        unit.hasMoved = false;
+                                        syncUnitZ(unit);
+                                        syncSurroundedStatuses();
+                                        updateCommandsTab();
+                                        return;
+                                    }
                                     spendUnitTp(unit, 1);
                                     unit.movesUsedThisTurn = (unit.movesUsedThisTurn || 0) + 1;
                                     unit.hasMoved = unit.movesUsedThisTurn >= maxMovesAllowed;
@@ -36448,7 +36653,7 @@
                         e.preventDefault();
                         const currentDist = getTouchDistance(e.touches[0], e.touches[1]);
                         const scaleRatio = currentDist / initialPinchDist;
-                        const nextZoom = Math.min(2.0, Math.max(0.6, initialPinchZoom * scaleRatio));
+                        const nextZoom = Math.min(2.5, Math.max(0.6, initialPinchZoom * scaleRatio));
                         gameState.zoom = Math.round(nextZoom * 100) / 100;
                         const zoomLabel = document.getElementById('zoom-level-label');
                         if (zoomLabel) zoomLabel.innerText = gameState.zoom.toFixed(1) + 'x';
@@ -36541,7 +36746,7 @@
             const hoverX = e.clientX - rect.left;
             const hoverY = e.clientY - rect.top;
 
-            const tileWidth = 64 * gameState.zoom;
+            const tileWidth = BASE_TILE_WIDTH * gameState.zoom;
             const tileHeight = getEffectiveTileHeight(gameState.zoom);
             const centerX = canvas.width / 2 + cameraX;
             const centerY = (canvas.height / 2) - ((GRID_SIZE * tileHeight) / 2) + cameraY;
@@ -36765,12 +36970,13 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             drawBattleBackground();
             ctx.save();
-            const tw = 64 * gameState.zoom;
+            const tw = BASE_TILE_WIDTH * gameState.zoom;
             const th = getEffectiveTileHeight(gameState.zoom);
             const centerX = canvas.width / 2 + cameraX;
             const centerY = (canvas.height / 2) - ((GRID_SIZE * th) / 2) + cameraY;
 
-            const zStepPx = 8 * gameState.zoom;
+            // 1m x 1m x 1m isometric tile scale (compact 44x22 tiles with 11px elevation steps)
+            const zStepPx = BASE_TILE_Z_STEP * gameState.zoom;
             const rotSteps = getMapRotationSteps();
             const terrainSnap = getRenderTerrainSnapshot();
             const minBoardZ = terrainSnap.minBoardZ;
@@ -38498,6 +38704,14 @@
                                 iconDrawSize,
                                 iconDrawSize
                             );
+                        } else {
+                            // Immediate text failsafe while SVG rasterizes or if class icon is missing
+                            ctx.fillStyle = '#fbbf24';
+                            ctx.font = 'bold 11px Cinzel, serif';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            const fallbackGlyph = (CLASSES[u.class]?.name || u.class || u.name || '?').slice(0, 2).toUpperCase();
+                            ctx.fillText(fallbackGlyph, sx, sy + 0.5);
                         }
                         ctx.restore();
 
@@ -38588,78 +38802,103 @@
                     ctx.restore();
                 });
 
-                // Render Blade Slash animation (Swords, Greatswords & Daggers: default + main elements, Light, Dark & Arcane)
-                if (activeMeleeSlashAnim) {
-                    const rotSteps = typeof getMapRotationSteps === 'function' ? getMapRotationSteps() : 0;
-                    const maxIdx = GRID_SIZE - 1;
-                    const zStepPx = 8 * gameState.zoom;
-                    const projectTileCenter = (gx, gy) => {
-                        let vx = gx, vy = gy;
-                        const steps = ((rotSteps % 4) + 4) % 4;
-                        if (steps === 1) { vx = maxIdx - gy; vy = gx; }
-                        else if (steps === 2) { vx = maxIdx - gx; vy = maxIdx - gy; }
-                        else if (steps === 3) { vx = gy; vy = maxIdx - gx; }
-                        const gz = typeof getTileGroundZ === 'function' ? getTileGroundZ(Math.round(gx), Math.round(gy)) : 0;
-                        const zMid = clampZCoord(gz + 1);
-                        return {
-                            x: centerX + (vx - vy) * (tw / 2),
-                            y: centerY + (vx + vy) * (th / 2) + th / 2 - (zMid * zStepPx)
-                        };
+                // Helper: resolves the visual center of a unit's sprite (or +1 midpoint when no sprite is active)
+                const projectCoordOrUnitCenter = (gx, gy, preferredUnitId = null) => {
+                    const rx = Math.round(gx);
+                    const ry = Math.round(gy);
+                    const matchedUnit = (preferredUnitId && allUnits.find(u => u.id === preferredUnitId))
+                        || allUnits.find(u => !isUnitUnconscious(u) && Math.round(u.x) === rx && Math.round(u.y) === ry);
+                    if (matchedUnit) {
+                        return getUnitSpriteVisualCenter(matchedUnit, centerX, centerY, tw, th, zStepPx, rotSteps);
+                    }
+                    let vx = gx, vy = gy;
+                    const steps = ((rotSteps % 4) + 4) % 4;
+                    if (steps === 1) { vx = GRID_SIZE - 1 - gy; vy = gx; }
+                    else if (steps === 2) { vx = GRID_SIZE - 1 - gx; vy = GRID_SIZE - 1 - gy; }
+                    else if (steps === 3) { vx = gy; vy = GRID_SIZE - 1 - gx; }
+                    const gz = typeof getTileGroundZ === 'function' ? getTileGroundZ(rx, ry) : 0;
+                    const zMid = clampZCoord(gz + 1);
+                    return {
+                        x: centerX + (vx - vy) * (tw / 2),
+                        y: centerY + (vx + vy) * (th / 2) + th / 2 - (zMid * zStepPx),
+                        hasSprite: false
                     };
+                };
 
-                    const originPt = projectTileCenter(activeMeleeSlashAnim.originX, activeMeleeSlashAnim.originY);
-                    const targetPt = projectTileCenter(activeMeleeSlashAnim.targetX, activeMeleeSlashAnim.targetY);
-                    const slashPt = {
-                        x: originPt.x * 0.25 + targetPt.x * 0.75,
-                        y: originPt.y * 0.25 + targetPt.y * 0.75
-                    };
-                    const facingAngle = Math.atan2(targetPt.y - originPt.y, targetPt.x - originPt.x);
+                // Render Downward Cutting Blade Slash animation centered directly on the target sprite's middle
+                if (activeMeleeSlashAnim) {
+                    const originPt = projectCoordOrUnitCenter(activeMeleeSlashAnim.originX, activeMeleeSlashAnim.originY);
+                    const targetPt = projectCoordOrUnitCenter(
+                        activeMeleeSlashAnim.targetX,
+                        activeMeleeSlashAnim.targetY,
+                        activeMeleeSlashAnim.targetUnitId
+                    );
                     const p = activeMeleeSlashAnim.progress;
+                    const ease = 1 - Math.pow(1 - p, 2);
                     const alpha = Math.sin(p * Math.PI);
                     const pal = activeMeleeSlashAnim.palette || getEffectPalette(null);
                     const isGreatsword = activeMeleeSlashAnim.bladeKind === 'sword_2h';
                     const isDagger = activeMeleeSlashAnim.bladeKind === 'dagger';
-                    const arcSpan = isGreatsword ? Math.PI * 0.92 : (isDagger ? Math.PI * 0.52 : Math.PI * 0.72);
-                    const radius = (isGreatsword ? 26 : (isDagger ? 17 : 22)) * gameState.zoom;
-                    const sweepStart = facingAngle - arcSpan * 0.5;
-                    const sweepCur = sweepStart + arcSpan * Math.min(1, p * 1.25);
+
+                    // Downward vertical cut sweeping top-to-bottom across the middle of the target sprite
+                    const horizontalSign = targetPt.x >= originPt.x ? 1 : -1;
+                    const cutHalfHeight = (isGreatsword ? 24 : (isDagger ? 14 : 19)) * gameState.zoom;
+                    const cutHalfWidth = (isGreatsword ? 12 : (isDagger ? 6 : 9)) * gameState.zoom * horizontalSign;
+
+                    const startX = targetPt.x - cutHalfWidth;
+                    const startY = targetPt.y - cutHalfHeight;
+                    const endX = targetPt.x + cutHalfWidth;
+                    const endY = targetPt.y + cutHalfHeight;
+
+                    const curEndX = startX + (endX - startX) * ease;
+                    const curEndY = startY + (endY - startY) * ease;
+                    const trailT = Math.max(0, ease - 0.55);
+                    const curStartX = startX + (endX - startX) * trailT;
+                    const curStartY = startY + (endY - startY) * trailT;
+
+                    // Slight forward curve for a crisp downward cleave
+                    const ctrlX = (curStartX + curEndX) * 0.5 + horizontalSign * (5 * gameState.zoom);
+                    const ctrlY = (curStartY + curEndY) * 0.5;
 
                     ctx.save();
                     ctx.globalAlpha = Math.max(0.08, alpha);
-                    ctx.translate(slashPt.x, slashPt.y);
                     ctx.lineCap = 'round';
 
-                    // Outer elemental / steel glow arc
+                    // Outer elemental / steel glow trail
                     ctx.beginPath();
-                    ctx.arc(0, 0, radius, sweepStart, sweepCur);
+                    ctx.moveTo(curStartX, curStartY);
+                    ctx.quadraticCurveTo(ctrlX, ctrlY, curEndX, curEndY);
                     ctx.strokeStyle = pal.glow;
                     ctx.lineWidth = (isGreatsword ? 12 : (isDagger ? 6 : 9)) * gameState.zoom;
                     ctx.stroke();
 
-                    // Mid slash wave
+                    // Mid downward slash wave
                     ctx.beginPath();
-                    ctx.arc(0, 0, radius * 0.92, sweepStart, sweepCur);
+                    ctx.moveTo(curStartX, curStartY);
+                    ctx.quadraticCurveTo(ctrlX, ctrlY, curEndX, curEndY);
                     ctx.strokeStyle = pal.mid;
                     ctx.lineWidth = (isGreatsword ? 6 : (isDagger ? 3 : 4.5)) * gameState.zoom;
                     ctx.stroke();
 
                     // Bright inner cutting edge
                     ctx.beginPath();
-                    ctx.arc(0, 0, radius * 0.85, Math.max(sweepStart, sweepCur - arcSpan * 0.55), sweepCur);
+                    ctx.moveTo(curStartX, curStartY);
+                    ctx.quadraticCurveTo(ctrlX, ctrlY, curEndX, curEndY);
                     ctx.strokeStyle = pal.core;
                     ctx.lineWidth = (isGreatsword ? 2.8 : 1.8) * gameState.zoom;
                     ctx.stroke();
 
-                    // Dagger quick cross-glint
-                    if (isDagger && p > 0.35) {
-                        const glintR = 7 * gameState.zoom;
+                    // Impact flash at the middle of the sprite as the downward cut passes through center
+                    if (p >= 0.3 && p <= 0.85) {
+                        const hitPulse = Math.sin(((p - 0.3) / 0.55) * Math.PI);
+                        const sparkR = (isGreatsword ? 11 : 7) * gameState.zoom * hitPulse;
                         ctx.beginPath();
-                        ctx.moveTo(-glintR, -glintR * 0.5);
-                        ctx.lineTo(glintR, glintR * 0.5);
-                        ctx.moveTo(-glintR * 0.5, glintR);
-                        ctx.lineTo(glintR * 0.5, -glintR);
+                        ctx.moveTo(targetPt.x - sparkR, targetPt.y);
+                        ctx.lineTo(targetPt.x + sparkR, targetPt.y);
+                        ctx.moveTo(targetPt.x, targetPt.y - sparkR * 0.7);
+                        ctx.lineTo(targetPt.x, targetPt.y + sparkR * 0.7);
                         ctx.strokeStyle = pal.core;
-                        ctx.lineWidth = 1.6 * gameState.zoom;
+                        ctx.lineWidth = 1.8 * gameState.zoom;
                         ctx.stroke();
                     }
                     ctx.restore();
@@ -38693,9 +38932,9 @@
 
                     const tipGridX = activePierce.x + activePierce.dx * activePierce.reach;
                     const tipGridY = activePierce.y + activePierce.dy * activePierce.reach;
-                    const tipView = toRotatedViewCoords(tipGridX, tipGridY);
-                    const tipSx = centerX + (tipView.x - tipView.y) * (tw / 2);
-                    const tipSy = centerY + (tipView.x + tipView.y) * (th / 2) + th / 2 - (drawZ * zStepPx);
+                    const tipTargetPt = projectCoordOrUnitCenter(tipGridX, tipGridY);
+                    const tipSx = tipTargetPt.x;
+                    const tipSy = tipTargetPt.y;
                     const pal = activePierce.palette || getEffectPalette(activePierce.elementId || null);
                     const hasElement = Boolean(activePierce.elementId);
 
@@ -38772,7 +39011,13 @@
                         return { x: sx, y: sy };
                     };
 
-                    const tipPt = projectToScreen(activeArrowAnim.renderX, activeArrowAnim.renderY, activeArrowAnim.arcLiftPx || 0);
+                    const endSpriteCenter = projectCoordOrUnitCenter(activeArrowAnim.endX, activeArrowAnim.endY);
+                    const rawEndPt = projectToScreen(activeArrowAnim.endX, activeArrowAnim.endY, 0);
+                    const rawTipPt = projectToScreen(activeArrowAnim.renderX, activeArrowAnim.renderY, activeArrowAnim.arcLiftPx || 0);
+                    const tipPt = {
+                        x: rawTipPt.x + (endSpriteCenter.x - rawEndPt.x),
+                        y: rawTipPt.y + (endSpriteCenter.y - rawEndPt.y)
+                    };
                     const tailPt = projectToScreen(activeArrowAnim.prevX, activeArrowAnim.prevY, activeArrowAnim.arcLiftPx || 0);
                     let angle = Math.atan2(tipPt.y - tailPt.y, tipPt.x - tailPt.x);
                     if (Math.hypot(tipPt.x - tailPt.x, tipPt.y - tailPt.y) < 0.5) {
@@ -38846,8 +39091,8 @@
                         };
                     };
 
-                    const startPt = projectBeamPt(activeBeamAnim.startX, activeBeamAnim.startY);
-                    const endPt = projectBeamPt(activeBeamAnim.endX, activeBeamAnim.endY);
+                    const startPt = projectCoordOrUnitCenter(activeBeamAnim.startX, activeBeamAnim.startY);
+                    const endPt = projectCoordOrUnitCenter(activeBeamAnim.endX, activeBeamAnim.endY);
                     const elapsed = frameNowMs - activeBeamAnim.startTime;
                     const t = Math.min(1, Math.max(0, elapsed / activeBeamAnim.durationMs));
 
@@ -38919,8 +39164,17 @@
                         : (typeof getTileGroundZ === 'function'
                             ? clampZCoord(getTileGroundZ(Math.round(activeProjectileAnim.renderX), Math.round(activeProjectileAnim.renderY)) + 1)
                             : 1);
-                    const px = centerX + (viewX - viewY) * (tw / 2);
-                    const py = centerY + (viewX + viewY) * (th / 2) + th / 2 - (boltZ * zStepPx);
+                    const endProjPt = projectCoordOrUnitCenter(activeProjectileAnim.endX, activeProjectileAnim.endY);
+                    const endGridPt = projectCoordOrUnitCenter(activeProjectileAnim.endX, activeProjectileAnim.endY, '__none__');
+                    const projProgress = Math.hypot(
+                        activeProjectileAnim.endX - activeProjectileAnim.startX,
+                        activeProjectileAnim.endY - activeProjectileAnim.startY
+                    ) > 0
+                        ? Math.min(1, Math.hypot(activeProjectileAnim.renderX - activeProjectileAnim.startX, activeProjectileAnim.renderY - activeProjectileAnim.startY) /
+                            Math.hypot(activeProjectileAnim.endX - activeProjectileAnim.startX, activeProjectileAnim.endY - activeProjectileAnim.startY))
+                        : 1;
+                    const px = centerX + (viewX - viewY) * (tw / 2) + (endProjPt.x - endGridPt.x) * projProgress;
+                    const py = centerY + (viewX + viewY) * (th / 2) + th / 2 - (boltZ * zStepPx) + (endProjPt.y - endGridPt.y) * projProgress;
 
                     ctx.beginPath();
                     ctx.arc(px, py, 10 * gameState.zoom, 0, Math.PI * 2);
@@ -38959,8 +39213,14 @@
                         ? getTileGroundZ(Math.round(activeSlashAnim.renderX), Math.round(activeSlashAnim.renderY))
                         : 0;
                     const slashZ = clampZCoord(gz + 1);
-                    const px = centerX + (viewX - viewY) * (tw / 2);
-                    const py = centerY + (viewX + viewY) * (th / 2) + th / 2 - (slashZ * zStepPx);
+                    const endSlashTargetPt = projectCoordOrUnitCenter(activeSlashAnim.endX, activeSlashAnim.endY);
+                    const endSlashGridPt = projectCoordOrUnitCenter(activeSlashAnim.endX, activeSlashAnim.endY, '__none__');
+                    const slashT = Math.hypot(activeSlashAnim.endX - activeSlashAnim.startX, activeSlashAnim.endY - activeSlashAnim.startY) > 0
+                        ? Math.min(1, Math.hypot(activeSlashAnim.renderX - activeSlashAnim.startX, activeSlashAnim.renderY - activeSlashAnim.startY) /
+                            Math.hypot(activeSlashAnim.endX - activeSlashAnim.startX, activeSlashAnim.endY - activeSlashAnim.startY))
+                        : 1;
+                    const px = centerX + (viewX - viewY) * (tw / 2) + (endSlashTargetPt.x - endSlashGridPt.x) * slashT;
+                    const py = centerY + (viewX + viewY) * (th / 2) + th / 2 - (slashZ * zStepPx) + (endSlashTargetPt.y - endSlashGridPt.y) * slashT;
 
                     const viewDir = rotateFacingDir(activeSlashAnim.dir || 'E', rotSteps);
                     const dirAngles = {
@@ -39883,15 +40143,13 @@
             setFloatingCameraMenuOpen(!isFloatingCameraMenuOpen);
         }
 
-         
-
         function rotateMap(deltaSteps) {
             mapRotationSteps = (((mapRotationSteps + deltaSteps) % 4) + 4) % 4;
             syncCompassRotation();
         }
 
         function changeZoom(delta) {
-            gameState.zoom = Math.min(2.0, Math.max(0.6, gameState.zoom + delta));
+            gameState.zoom = Math.min(2.5, Math.max(0.6, gameState.zoom + delta));
             const zoomLabel = document.getElementById('zoom-level-label');
             if (zoomLabel) zoomLabel.innerText = gameState.zoom.toFixed(1) + 'x';
         }
