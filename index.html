@@ -235,6 +235,7 @@
 
                     <div id="confirm-potential-damage" class="col-span-2 text-center font-mono text-[11px] text-emerald-300"></div>
                     <div id="confirm-hit-chance" class="col-span-2 text-center font-mono text-[11px] text-sky-300"></div>
+                    <div id="confirm-elemental-affinity" class="col-span-4 text-center font-mono text-[10px] text-cyan-200 hidden"></div>
                 </div>
 
                 <!-- Alert Message Container with 4-column inner grid (Move Mode) -->
@@ -16341,33 +16342,31 @@
                     '<strong>Equipment Slots:</strong> Each unit has one main hand slot, one off hand slot, one armor slot and 2 accessory slots to use equipment. Some units with more hands may get extra off hands.',
                     '<strong>Equipment Tiers (Levels 0–10):</strong> Each equipment has a level that goes from 0 to 10. Units can equip gear from levels equal or less than their Trainee class level. Units can only equip accessories with level equal or lower their current class level.',
                     '<strong>Tier names:</strong> Basic, Iron, Bronze, Steel, Mithril, Adamant, Cobalt, Orichalcum, Astral, Celestial, Divine.',
-                    '<strong>Unlocking equipment:</strong> All level 0 equipment starts the game unlocked in the shop. To get higher level gear, players must win coupons in battle. Coupons can be exchanged for gear of specific levels. Redeeming a locked equipment will unlock it in the shop as well',
-                    '<strong>Coupon types:</strong> There are 2 types of coupons: Gear Coupons and Accessory Coupons. They can be exchanged at the stash tab at the rate of 2 coupons of one type for one of the other type.',
-                    '<strong>High level coupons:</strong> Coupons can be exchanged for higher level coupons at stash at the rate of 2:1. Higher level coupons can be exhcnanged for lower level ones at the rate of 1:2.',
+                    '<strong>Unlocking equipment:</strong> Level 0 standard weapons, armor, and off-hands start unlocked in the shop. Higher-level gear and accessories are obtained or unlocked by redeeming <strong>Gear Coupons</strong> won in battle.',
+                    '<strong>Gear Coupons (Lv. 0–10):</strong> Redeemable in Stash for any Lv. 0–10 weapon, off-hand, armor, or accessory. Redeeming a locked item also unlocks that item (and its matching tier variants) in the Shop.',
+                    '<strong>Coupon Upgrades &amp; Splits:</strong> In Stash, <strong>2</strong> lower-level Gear Coupons can be exchanged for <strong>1</strong> coupon of the next level up (2:1), or <strong>1</strong> higher-level coupon can be split into <strong>2</strong> coupons of one level lower (1:2).',
                 ]
             },
             {
                 id: 'gear_coupons_shop_unlocks',
-                title: 'Shop Categories, Gear & Accessory Coupons (Lv. 0–10)',
-                summary: 'Shop/Stash sections, coupons, exchanges, dynamic unlocks, and redemption.',
+                title: 'Shop Categories & Gear Coupons (Lv. 0–10)',
+                summary: 'Shop/Stash sections, coupon exchanges, dynamic unlocks, and redemption.',
                 bullets: [
-                    '<strong>Shop &amp; Stash Sections:</strong> Organized into <strong>Consumables</strong>, <strong>Others</strong>, <strong>Weapons</strong>, <strong>Off Hands</strong>, <strong>Armor</strong>, and <strong>Accessories</strong> (with <strong>Vials</strong>, <strong>Coating</strong>, and <strong>Gemstones</strong> subsections).',
+                    '<strong>Shop &amp; Stash Sections:</strong> Organized into <strong>Consumables</strong>, <strong>Others</strong> (Gear Coupons), <strong>Weapons</strong>, <strong>Off Hands</strong>, <strong>Armor</strong>, and <strong>Accessories</strong> (with <strong>Vials</strong>, <strong>Coating</strong>, <strong>Gemstones</strong>, <strong>Boots</strong>, <strong>Rings</strong>, and <strong>Amulets</strong> subsections).',
+                    '<strong>PvE Coupon Guarantee &amp; Leader Removal:</strong> Every PvE victory awards at least <strong>1 Gear Coupon</strong>. If an enemy party loses because its Party Leader was removed from the field, coupon rolls are skipped only for enemy units that were still alive at that moment.'
                 ]
             },
             {
                 id: 'weapons_guide',
                 title: 'Weapons & Weapon Types (Physical, Magic & Enchanted)',
-                summary: 'Levels 0–10 tiers, handedness, ranges, Arcane/Heal variants, and Physical/Magic/Enchanted rules.',
+                summary: 'Levels 0–10 tiers, handedness, ranges, weapon sizes, and Physical/Magic/Enchanted rules.',
                 bullets: [
                     '<strong>Gear Tiers (Levels 0–10):</strong> Weapons, armor, off hands, accessories, and coupons scale across levels <strong>0 to 10</strong> (Basic, Iron, Bronze, Steel, Mithril, Adamant, Cobalt, Orichalcum, Astral, Celestial, Divine).',
                     '<strong>Weapon Types (Physical, Magic &amp; Enchanted):</strong> <strong>Physical</strong> uses P.Atk vs. P.Def and rolls Block %; <strong>Magic</strong> uses M.Atk vs. M.Def and rolls Resist %; <strong>Enchanted</strong> uses P.Atk while dealing magic damage vs. M.Def and rolling Block %.',
-                    '<strong>Sword (1H, Range 1, Diagonal, Size 2) &amp; Greatsword (2H, Range 1, Diagonal, Size 2):</strong> Physical blades across levels 0–10.',
-                    '<strong>Battle Axe (2H, Range 1–1, Diagonal, Size 3 / Large, −1 Evade%):</strong> Heavy two-handed axe across levels 0–10.',
-                    '<strong>Spear (2H, Range 1–2, Line, Pierce 2, Size 2):</strong> Thrusts in a straight line hitting up to 2 targets with falloff.',
-                    '<strong>Dagger (1H, Range 1, Diagonal, Size 1) &amp; Claw (2H, Range 1, Diagonal, Size 1):</strong> Light close-quarters weapons with crit/evade scaling.',
-                    '<strong>Wand (1H, Range 1–3, Line, Magic, Size 2):</strong> Arcane wands across levels 0–10.',
-                    '<strong>Rod (1H, Range 1–2, Diagonal, Magic, Size 2):</strong> Arcane 🔮 and Heal 💚 rods across levels 0–10.',
-                    '<strong>Musket (2H, Range 1–3, Line, Physical, Size 2) &amp; Bow (2H, Range 3–4, Diagonal, Physical, Size 2):</strong> Ranged physical weapons across levels 0–10.'
+                    '<strong>Weapon Size &amp; TP Cost:</strong> Basic attacks and physical skills cost <code>1 + Weapon Size − Unit Size</code> TP (min 1; Light weapons grant +1 Speed grad; Heavy weapons deal +50% damage per extra TP).',
+                    '<strong>Close Physical Weapons:</strong> <strong>Sword</strong> (1H, Range 1, Size 2), <strong>Greatsword</strong> (2H, Range 1, Size 2), <strong>Battle Axe</strong> (2H, Range 1, Size 3, −2 Evade% grads), <strong>Spear</strong> (2H, Range 1–2, Line, Pierce 2, Size 2), <strong>Dagger</strong> (1H, Range 1, Size 1, +1 Crit%), and <strong>Claw</strong> (2H, Range 1, Size 1, +1 Evade%).',
+                    '<strong>Ranged Physical Weapons:</strong> <strong>Bow</strong> (2H, Range 3–4, Diagonal, Size 2), <strong>Pistol</strong> (1H, Range 1–3, Diagonal, Firearm, cannot Crit, Size 2), <strong>Crossbow</strong> (2H, Range 1–3, Line, Size 2), <strong>Musket</strong> (2H, Range 1–3, Line, Firearm, cannot Crit, Size 2), <strong>Rifle</strong> (2H, Range 1–4, Line, Firearm, can Crit, +1 extra TP cost, Size 2), and <strong>Cannon</strong> (2H, Range 4–5, Bomb Spread 1, Size 3, −1 Speed, −1 Move).',
+                    '<strong>Magic Weapons:</strong> <strong>Staff</strong> (2H, Range 1–2, Diagonal, +1 Block%, Size 2), <strong>Rod</strong> (1H, Range 1–2, Diagonal, Arcane 🔮 / Heal 💚, Size 2), <strong>Wand</strong> (1H, Range 1–3, Line, Arcane 🔮, Size 2), and <strong>Harp</strong> (2H, Range 1–2, Self-Aura, 🎶 Song element, Size 1).'
                 ]
             },
             {
@@ -16460,7 +16459,7 @@
                 summary: 'Main vs. Secondary elements, Gemstone weapon/command conversion, and Zodiac/terrain modifiers.',
                 bullets: [
                     '<strong>Main Elements:</strong> 🔥 Fire, 💦 Water, ⛰️ Earth, and 🌪️ Wind.',
-                    '<strong>Secondary Elements:</strong> 🔮 Arcane, ✨ Elemental, 💚 Heal, ✨ Light (deals increased damage to <em>Undead</em>), and ⚫ Dark (heals <em>Undead</em> instead of damaging).',
+                    '<strong>Secondary Elements:</strong> 🔮 Arcane, ✨ Elemental, 💚 Heal, 🎶 Song (triggers <em>Bard</em> <em>Rally</em> auras; deals Arcane damage when used alone or defers to its paired element), ✨ Light (deals <code>1.5×</code> damage to <em>Undead</em>), and ⚫ Dark (heals <em>Undead</em> instead of damaging).',
                     '<strong>Elemental Commands &amp; Skills:</strong> Commands/skills with the <strong>Elemental</strong> element check the unit\'s equipped <strong>Gemstone</strong> (Ruby = Fire, Topaz = Water, Peridot = Earth, Emerald = Wind, Opal = Light, Obsidian = Dark) and adopt its element, or default to 🔮 <strong>Arcane</strong> if no Gemstone is equipped.',
                     '<strong>Gemstones on Weapons:</strong> An equipped Gemstone also grants its element to the unit\'s main weapon, turning physical weapons into <strong>Enchanted</strong> weapons (using P.Atk against target M.Def and rolling Block %).',
                     '<strong>Zodiac &amp; Terrain Modifiers:</strong> Elemental attacks apply <code>+1 gradP</code> against weaknesses, <code>−1 gradP</code> against resistances, and any applicable liquid/gear gradation modifiers.'
@@ -16515,7 +16514,9 @@
                     '<strong>Unconscious (K.O.):</strong> applied when an unit\'s HP drops to 0. Can be removed by items or skills that revive dead units.',
                     '<strong>Underflow:</strong> Negative conditional status effect active while TP &lt; 0. Inflicts <strong>−1 Speed grad</strong>.',
                     '<strong>Undead:</strong> Take <strong>2× damage</strong> instead of healing from 💚 <em>Heal</em> attacks, spells, and Health/Mana potions, and are knocked out by <em>Raise</em>/<em>Revive</em> (cured by <em>Vitamin</em>).',
-                    '<strong>Wu Xing (type):</strong> When active, <em>Creation</em> halves elemental weaknesses (rounded up), doubles elemental resistances. <em>Destruction</em> doubles elemental weaknesses, halves elemental resistances (rounded up).'
+                    '<strong>Cover (1 / 2):</strong> Ending a turn in a bush grants <strong>Cover (1)</strong> (+2 Evade% grads) if <code>Unit Size − Bush Height = 1</code>, or <strong>Cover (2)</strong> (+4 Evade% grads and concealment) if <code>Unit Size ≤ Bush Height</code>. Clears when leaving the bush or taking damage.',
+                    '<strong>Fury (1–5):</strong> <em>Berserkr</em> stacks gained from <em>Hamask</em>, <em>Galdr</em>, or end-of-turn Overflow; grants <code>+1 P.Atk</code>, <code>+1 Speed</code>, <code>−1 P.Def</code>, and <code>−1 M.Def</code> grads per stack while in <em>Berserk</em>, ticking down by 1 at turn end.',
+                    '<strong>Wu Xing (Creation / Destruction):</strong> Regulates the <em>Yuxia</em> trait using <code>X = ceil(0.75^Overflow)</code> and <code>Y = 1.5^Overflow</code>: <em>Creation</em> multiplies elemental weaknesses by <code>X</code> and resistances by <code>Y</code> (plus <code>+1 + Overflow</code> Resist% grads at turn end); <em>Destruction</em> multiplies weaknesses by <code>Y</code> and resistances by <code>X</code> (plus <code>+1 + Overflow</code> Crit% grads at turn start).'
                 ]
             },
             {
@@ -19182,6 +19183,56 @@
                 ? turnIconHtml
                 : (primaryTarget ? renderTeamClassIcon(primaryTarget) : '<span class="text-slate-600 text-xs">—</span>');
 
+            let affinityText = '';
+            if (primaryTarget) {
+                const effWeapon = typeof getEffectiveMagicFencerWeapon === 'function'
+                    ? getEffectiveMagicFencerWeapon(attacker, actionSnapshot)
+                    : (typeof getUnitMainWeaponItem === 'function' ? getUnitMainWeaponItem(attacker) : null);
+                const dmgElList = typeof getEffectiveDamageElementList === 'function' ? getEffectiveDamageElementList(attacker, actionSnapshot) : [];
+                const atkElObj = dmgElList[0] || (typeof getAttackElement === 'function' ? getAttackElement(attacker, actionSnapshot) : null);
+                const resolvedElId = (atkElObj && atkElObj.id)
+                    || (actionSnapshot?.element === 'elemental' ? getEquippedWeaponElementForCommand(attacker, actionSnapshot) : null)
+                    || (actionSnapshot?.element && actionSnapshot.element !== 'elemental' ? actionSnapshot.element : null)
+                    || (effWeapon && effWeapon.element && effWeapon.element !== 'heal' ? effWeapon.element : null);
+
+                if (resolvedElId && resolvedElId !== 'heal' && ELEMENTS[resolvedElId]) {
+                    const elDef = ELEMENTS[resolvedElId];
+                    const parts = [];
+                    const rawZodiacAndAmulet = getRawUnitElementAffinityGrad(primaryTarget, resolvedElId);
+                    const wuxingModes = getActiveWuXingModesInCombat(attacker, primaryTarget);
+                    const scaledAffinity = getZodiacAndAmuletElementGrad(primaryTarget, resolvedElId, attacker);
+
+                    if (rawZodiacAndAmulet !== 0) {
+                        const sign = rawZodiacAndAmulet > 0 ? `+${rawZodiacAndAmulet}` : `${rawZodiacAndAmulet}`;
+                        parts.push(`Zodiac/Amulet ${sign}`);
+                    }
+                    if (wuxingModes.length > 0 && scaledAffinity !== rawZodiacAndAmulet) {
+                        const wxLabels = wuxingModes.map(w => `Wu Xing (${w.mode})`).join(' + ');
+                        const effSign = scaledAffinity > 0 ? `+${scaledAffinity}` : `${scaledAffinity}`;
+                        parts.push(`${wxLabels} → ${effSign}`);
+                    }
+
+                    const attSubDelta = getHalfSubmergedElementGradDelta(attacker, resolvedElId, true);
+                    const defSubDelta = getHalfSubmergedElementGradDelta(primaryTarget, resolvedElId, false);
+                    if (attSubDelta !== 0 || defSubDelta !== 0) {
+                        const subSum = attSubDelta + defSubDelta;
+                        parts.push(`Submerged ${subSum > 0 ? `+${subSum}` : subSum}`);
+                    }
+
+                    let netGrad = scaledAffinity + attSubDelta + defSubDelta;
+                    if (hasInvertedCycleStatus(primaryTarget) && netGrad !== 0) {
+                        netGrad = -netGrad;
+                        parts.push(`Inverted Cycle`);
+                    }
+
+                    const netPct = Math.round(netGrad * 10);
+                    const netLabel = netGrad === 0
+                        ? 'Neutral (0%)'
+                        : `${netGrad > 0 ? `Weak +${netPct}%` : `Resist ${netPct}%`} (${netGrad > 0 ? `+${netGrad}` : netGrad} grad)`;
+                    affinityText = `${elDef.icon} ${elDef.name}: ${netLabel}${parts.length > 0 ? ` [${parts.join(' • ')}]` : ''}`;
+                }
+            }
+
             const dmgSuffix = rangeText ? ` • ${rangeText}` : '';
             const targetLabel = primaryTarget ? primaryTarget.name : `(${clickedTile.x}, ${clickedTile.y})`;
             const textFallback = `${actionLabel} on ${targetLabel} with ${hitPct}% chance${dmgSuffix}.`;
@@ -19193,7 +19244,8 @@
                     actionName: actionLabel,
                     targetIconHtml,
                     potentialDamage: rangeText || 'No DMG/Heal',
-                    hitChance: `Hit: ${hitPct}%`
+                    hitChance: `Hit: ${hitPct}%`,
+                    affinityText
                 }
             };
         }
@@ -19230,12 +19282,17 @@
             const targetIconEl = document.getElementById('confirm-target-unit-icon');
             const dmgEl = document.getElementById('confirm-potential-damage');
             const hitEl = document.getElementById('confirm-hit-chance');
+            const affEl = document.getElementById('confirm-elemental-affinity');
 
             if (turnIconEl) turnIconEl.innerHTML = meta.turnIconHtml || '';
             if (actionNameEl) actionNameEl.innerText = meta.actionName || summaryText;
             if (targetIconEl) targetIconEl.innerHTML = meta.targetIconHtml || '';
             if (dmgEl) dmgEl.innerText = meta.potentialDamage || '';
             if (hitEl) hitEl.innerText = meta.hitChance || '';
+            if (affEl) {
+                affEl.innerText = meta.affinityText || '';
+                affEl.classList.toggle('hidden', !meta.affinityText);
+            }
 
             banner.classList.remove('hidden');
         }
@@ -21406,10 +21463,16 @@
                 const stDef = STATUS_EFFECTS[stId];
                 if (!stDef) return;
                 let label = stDef.tag || stDef.name || stId;
+                let statusTooltip = stDef.desc || '';
                 if (stId === 'wu_xing') {
                     const wxType = getUnitWuXingType(unit);
                     if (!wxType) return;
+                    const { x, y, overflowPts } = getWuXingOverflowMultipliers(unit);
+                    const wxDetail = wxType === 'Creation'
+                        ? `Creation (Overflow ${overflowPts}): Elemental weaknesses ×${x} (ceil(0.75^${overflowPts})), resistances ×${y.toFixed(2).replace(/\.00$/, '')} (1.5^${overflowPts}); grants +${1 + overflowPts} Resist% grad at turn end.`
+                        : `Destruction (Overflow ${overflowPts}): Elemental weaknesses ×${y.toFixed(2).replace(/\.00$/, '')} (1.5^${overflowPts}), resistances ×${x} (ceil(0.75^${overflowPts})); grants +${1 + overflowPts} Crit% grad at turn start.`;
                     label = `Wu Xing (${wxType})`;
+                    statusTooltip = wxDetail;
                 } else if (stId === 'possessed') {
                     const spiritName = getUnitPossessedSpirit(unit);
                     if (!spiritName) return;
@@ -21458,9 +21521,13 @@
                     rightMeta = `${unit.statusTurnCounters[stId]}t`;
                 }
                 const isNeg = stDef.type === 'negative';
-                buffRows.push(`<div class="bg-[#121722] px-2.5 py-1.5 rounded-lg border border-[#1e2637] flex justify-between items-center gap-2">
-                    <span class="${isNeg ? 'text-rose-300' : 'text-emerald-300'} font-bold">${label}</span>
-                    <span class="text-slate-400">${rightMeta}</span>
+                const safeTitleAttr = statusTooltip ? ` title="${statusTooltip.replace(/"/g, '&quot;')}"` : '';
+                buffRows.push(`<div${safeTitleAttr} class="bg-[#121722] px-2.5 py-1.5 rounded-lg border border-[#1e2637] space-y-0.5">
+                    <div class="flex justify-between items-center gap-2">
+                        <span class="${isNeg ? 'text-rose-300' : 'text-emerald-300'} font-bold">${label}</span>
+                        <span class="text-slate-400">${rightMeta}</span>
+                    </div>
+                    ${stId === 'wu_xing' ? `<div class="text-[10px] text-teal-200/90 leading-snug font-sans">${statusTooltip}</div>` : ''}
                 </div>`);
             });
 
@@ -28225,7 +28292,10 @@
                             const outcomeText = executeWerewolfOminousHowling(caster, actionData);
                             markActionDone();
                             return outcomeText;
-                        }
+                        },
+                        null,
+                        null,
+                        inRangeUnits.length > 0 ? inRangeUnits : [caster]
                     );
                 });
                 return;
@@ -28279,7 +28349,10 @@
                             const outcomeText = executeBerserkrGaldr(caster, actionData);
                             markActionDone();
                             return outcomeText;
-                        }
+                        },
+                        null,
+                        null,
+                        [caster, ...inRangeUnits]
                     );
                 });
                 return;
@@ -28435,7 +28508,10 @@
                             };
                             setTimeout(done, 550);
                         },
-                        () => executeMagicFencerCircularControl(caster, resolvedTuuxing)
+                        () => executeMagicFencerCircularControl(caster, resolvedTuuxing),
+                        null,
+                        null,
+                        ringTargets.length > 0 ? ringTargets : [caster]
                     );
                 });
                 return;
@@ -28781,7 +28857,10 @@
                             }
                             markActionDone();
                             return outcomeText;
-                        }
+                        },
+                        null,
+                        null,
+                        targets.length > 0 ? targets : [originActor]
                     );
                 });
                 return;
@@ -29077,15 +29156,17 @@
 
             gameState.highlightedUnitId = null;
 
-            // Enter facing selection mode instead of ending immediately
-            gameState.selectedAction = 'facing';
-            gameState.activeActionData = null;
-            gameState.activeConsumableId = null;
-            reachableTiles = [];
-            attackableTiles = [];
-            itemTargetTiles = [];
-            bombPreviewTiles = [];
-            updateCommandsTab();
+            // Center camera on the active unit right before choosing which direction to face
+            centerCameraOnUnit(current.unit, false, () => {
+                gameState.selectedAction = 'facing';
+                gameState.activeActionData = null;
+                gameState.activeConsumableId = null;
+                reachableTiles = [];
+                attackableTiles = [];
+                itemTargetTiles = [];
+                bombPreviewTiles = [];
+                updateCommandsTab();
+            });
         }
 
 
@@ -32494,6 +32575,22 @@
                     }
 
                     const aiStep1Title = (actionArg && !actionArg.isBasic) ? (actionArg.name || 'Skill') : 'Basic Attack';
+                    const aiFocusTargets = (() => {
+                        if (actionArg?.pattern === 'bomb') {
+                            const cTile = { x: bestPlan.target.x, y: bestPlan.target.y };
+                            const bTiles = getBombAffectedTiles(cTile, actionArg.spreadRange ?? 1);
+                            const caught = bTiles.map(bt => allBattleLiving.find(u => u.x === bt.x && u.y === bt.y)).filter(Boolean);
+                            return caught.length > 0 ? caught : [cTile];
+                        }
+                        if (actionArg?.pattern === 'self_aura') {
+                            const minR = actionArg.minRange ?? 1;
+                            const maxR = actionArg.range ?? 2;
+                            const dir = actionArg.direction || 'circle';
+                            const aUnits = allBattleLiving.filter(u => u.id !== enemy.id && getSelfAuraDistance(enemy, u, dir) >= minR && getSelfAuraDistance(enemy, u, dir) <= maxR);
+                            return aUnits.length > 0 ? aUnits : [enemy];
+                        }
+                        return bestPlan.target ? [bestPlan.target] : [enemy];
+                    })();
                     previewAiAttackRangeThenAttack(enemy, actionArg, () => {
                         runCenteredActionSequence(
                             enemy,
@@ -32648,7 +32745,8 @@
                                 return outcomeText;
                             },
                             aiAfterToast,
-                            aiStep1Title
+                            aiStep1Title,
+                            aiFocusTargets
                         );
                     });
                 };
@@ -34860,10 +34958,12 @@
             unit.leaderIconRemoved = true;
             setUnitStatus(unit, 'unconscious');
 
+            const aliveWhenLeaderRemovedIds = [];
             losingTeam.forEach(member => {
                 if (!member) return;
                 member.isRemovedFromField = true;
                 if (!isUnitUnconscious(member)) {
+                    aliveWhenLeaderRemovedIds.push(member.id);
                     member.hpCurrent = 0;
                     setUnitProtectStacks(member, 0);
                     setUnitStatus(member, 'unconscious');
@@ -34874,7 +34974,7 @@
                 losingFaction: isEnemyTeam ? 'enemy' : 'player',
                 leaderName: unit.name,
                 leaderId: unit.id,
-                skipCouponRoll: true
+                skipCouponRollForAliveIds: aliveWhenLeaderRemovedIds
             };
 
             const teamLabel = isEnemyTeam ? 'Enemy Team' : 'Player Team';
@@ -35146,50 +35246,100 @@
                     const soldItems = [];
                     let totalSoldGold = 0;
                     const stash = ensureGameStash();
-                    const skipCouponRoll = Boolean(gameState.leaderDefeatReason?.skipCouponRoll);
+                    const leaderRemovedAliveSet = new Set(
+                        gameState.leaderDefeatReason?.losingFaction === 'enemy' &&
+                        Array.isArray(gameState.leaderDefeatReason?.skipCouponRollForAliveIds)
+                            ? gameState.leaderDefeatReason.skipCouponRollForAliveIds
+                            : []
+                    );
 
-                    if (skipCouponRoll) {
-                        appendBattleLog('Equipment coupon rolls skipped because the enemy team lost due to Party Leader icon removal.');
-                    } else {
-                        defeatedEnemies.forEach(enemy => {
-                            const eq = enemy?.equipment || {};
-                            const equippedIds = [
-                                eq.mainHand,
-                                ...(Array.isArray(eq.offHands) ? eq.offHands : []),
-                                eq.armor,
-                                eq.accessory1,
-                                eq.accessory2
-                            ].filter(Boolean);
+                    if (leaderRemovedAliveSet.size > 0) {
+                        appendBattleLog('Party Leader removed: skipping coupon rolls only for enemy units that were still alive.');
+                    }
 
-                            equippedIds.forEach(itemId => {
-                                const itemObj = getCatalogItem(itemId);
-                                const itemName = itemObj ? itemObj.name : itemId;
-                                if (Math.random() < lootPassProb) {
-                                    const couponId = getCouponIdForItem(itemObj);
-                                    const couponObj = getCatalogItem(couponId);
-                                    const couponName = couponObj ? couponObj.name : couponId;
-                                    stash.push(couponId);
-                                    droppedItems.push({
-                                        id: couponId,
-                                        name: couponName,
-                                        fromItem: itemName,
-                                        fromEnemy: enemy.name
-                                    });
-                                } else {
-                                    const sellGold = typeof getItemSellPrice === 'function'
-                                        ? getItemSellPrice(itemObj)
-                                        : Math.max(1, Math.floor(((itemObj && itemObj.cost) || 0) * 0.5));
-                                    gameState.gold += sellGold;
-                                    totalSoldGold += sellGold;
-                                    soldItems.push({
-                                        id: itemId,
-                                        name: itemName,
-                                        fromEnemy: enemy.name,
-                                        gold: sellGold
-                                    });
-                                }
-                            });
+                    const eligibleCouponCandidates = [];
+                    defeatedEnemies.forEach(enemy => {
+                        const skipCouponForThisEnemy = leaderRemovedAliveSet.has(enemy.id);
+                        const eq = enemy?.equipment || {};
+                        const equippedIds = [
+                            eq.mainHand,
+                            ...(Array.isArray(eq.offHands) ? eq.offHands : []),
+                            eq.armor,
+                            eq.accessory1,
+                            eq.accessory2
+                        ].filter(Boolean);
+
+                        equippedIds.forEach(itemId => {
+                            const itemObj = getCatalogItem(itemId);
+                            const itemName = itemObj ? itemObj.name : itemId;
+                            if (!skipCouponForThisEnemy) {
+                                eligibleCouponCandidates.push({ itemId, itemObj, itemName, enemyName: enemy.name });
+                            }
+                            if (!skipCouponForThisEnemy && Math.random() < lootPassProb) {
+                                const couponId = getCouponIdForItem(itemObj);
+                                const couponObj = getCatalogItem(couponId);
+                                const couponName = couponObj ? couponObj.name : couponId;
+                                stash.push(couponId);
+                                droppedItems.push({
+                                    id: couponId,
+                                    name: couponName,
+                                    fromItem: itemName,
+                                    fromEnemy: enemy.name
+                                });
+                            } else {
+                                const sellGold = typeof getItemSellPrice === 'function'
+                                    ? getItemSellPrice(itemObj)
+                                    : Math.max(1, Math.floor(((itemObj && itemObj.cost) || 0) * 0.5));
+                                gameState.gold += sellGold;
+                                totalSoldGold += sellGold;
+                                soldItems.push({
+                                    id: itemId,
+                                    name: itemName,
+                                    fromEnemy: enemy.name,
+                                    gold: sellGold
+                                });
+                            }
                         });
+                    });
+
+                    // Guarantee every PvE victory awards at least one coupon
+                    if (droppedItems.length === 0) {
+                        const fallbackPool = eligibleCouponCandidates.length > 0
+                            ? eligibleCouponCandidates
+                            : defeatedEnemies.flatMap(enemy => {
+                                const eq = enemy?.equipment || {};
+                                return [eq.mainHand, ...(Array.isArray(eq.offHands) ? eq.offHands : []), eq.armor, eq.accessory1, eq.accessory2]
+                                    .filter(Boolean)
+                                    .map(id => {
+                                        const obj = getCatalogItem(id);
+                                        return { itemId: id, itemObj: obj, itemName: obj ? obj.name : id, enemyName: enemy.name };
+                                    });
+                            });
+
+                        if (fallbackPool.length > 0) {
+                            const picked = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+                            const couponId = getCouponIdForItem(picked.itemObj);
+                            const couponObj = getCatalogItem(couponId);
+                            const couponName = couponObj ? couponObj.name : couponId;
+                            stash.push(couponId);
+                            droppedItems.push({
+                                id: couponId,
+                                name: couponName,
+                                fromItem: picked.itemName,
+                                fromEnemy: picked.enemyName
+                            });
+                        } else {
+                            const minEnemyLvl = Math.max(0, Math.min(10, Math.min(...defeatedEnemies.map(e => e.level ?? 0))));
+                            const fallbackCouponId = getGearCouponIdForLevel(minEnemyLvl);
+                            const fallbackCoupon = getCatalogItem(fallbackCouponId);
+                            stash.push(fallbackCouponId);
+                            droppedItems.push({
+                                id: fallbackCouponId,
+                                name: fallbackCoupon ? fallbackCoupon.name : `Gear Coupon (Lv. ${minEnemyLvl})`,
+                                fromItem: 'Victory Reward',
+                                fromEnemy: 'Battle'
+                            });
+                        }
                     }
 
                     gameState.lastBattleLootDrops = droppedItems;
@@ -35431,8 +35581,10 @@
             unit.z = clampZCoord(getTileGroundZ(unit.x ?? 0, unit.y ?? 0) + UNIT_HEIGHT);
             return unit.z;
         }
-        function runCenteredActionSequence(unit, playAnimationFn, computeResultFn, afterToastFn = null, preActionLabel = null) {
+        function runCenteredActionSequence(unit, playAnimationFn, computeResultFn, afterToastFn = null, preActionLabel = null, actionTargets = null) {
             const MAX_WAIT_MS = 3000;
+            const focusTargets = (Array.isArray(actionTargets) ? actionTargets : (actionTargets ? [actionTargets] : [])).filter(Boolean);
+            const cameraSubject = focusTargets.length > 0 ? focusTargets : unit;
 
             if (!unit) {
                 const res = typeof computeResultFn === 'function' ? computeResultFn() : '';
@@ -35548,7 +35700,7 @@
             };
 
             const cameraTimeoutId = setTimeout(() => onCameraCentered(), MAX_WAIT_MS);
-            centerCameraOnUnit(unit, false, onCameraCentered);
+            centerCameraOnTargets(cameraSubject, false, onCameraCentered);
         }
 
         function onCanvasClick(e) {
@@ -35688,8 +35840,9 @@
                                         summonerUnit.attackedBeforeMove = false;
                                     }
                                     isTurnTransitioning = false;
-                                    recordTurnEvent(`Moved to (${unit.x}, ${unit.y}, Z:${movedZ}) (-1 TP)`);
-                                    updateCommandsTab();
+                                        recordTurnEvent(`Moved to (${unit.x}, ${unit.y}, Z:${movedZ}) (-1 TP)`);
+                                        centerCameraOnUnit(unit, false);
+                                        updateCommandsTab();
                                 },
                                 () => {
                                     unit.x = prevX;
@@ -35863,14 +36016,23 @@
                                 },
                                 () => {
                                     const outcomeText = (bombData.subType === 'mf_xui_xeng_bomb' || bombData.subType === 'mf_jinxing_xeng_bomb')
-                                        ? executeMagicFencerXuiXeng(unit, clickedTile, bombData)
-                                        : (bombData.type === 'aoe_loud_cracker'
-                                            ? executeLoudCrackerAoE(unit, clickedTile, bombData)
-                                            : executeBombAoE(unit, clickedTile, bombData));
-                                    unit.hasAttacked = true;
-                                    return outcomeText;
-                                }
-                            );
+                                    ? executeMagicFencerXuiXeng(unit, clickedTile, bombData)
+                                    : (bombData.type === 'aoe_loud_cracker'
+                                        ? executeLoudCrackerAoE(unit, clickedTile, bombData)
+                                        : executeBombAoE(unit, clickedTile, bombData));
+                                unit.hasAttacked = true;
+                                return outcomeText;
+                            },
+                            null,
+                            null,
+                            (() => {
+                                const bTiles = getBombAffectedTiles(clickedTile, spread);
+                                const caught = bTiles
+                                    .map(bt => getAllLivingBattleUnits().find(u => u.x === bt.x && u.y === bt.y))
+                                    .filter(Boolean);
+                                return caught.length > 0 ? caught : [clickedTile];
+                            })()
+                        );
                         });
                     });
                     return;
@@ -36126,7 +36288,10 @@
                                 const outcomeText = executePierceAttack(unit, clickedTile, pierceCount, pierceAction);
                                 unit.hasAttacked = true;
                                 return outcomeText;
-                            }
+                            },
+                            null,
+                            null,
+                            targets
                         );
                     });
                     return;
@@ -36239,7 +36404,13 @@
                                 unit.hasAttacked = true;
                                 gameState.activeActionData = null;
                                 return outcomeText;
-                            }
+                            },
+                            null,
+                            null,
+                            (() => {
+                                const { hitUnits } = resolveRayTargets(unit, clickedTile, minRange, maxRange);
+                                return hitUnits.length > 0 ? hitUnits : [clickedTile];
+                            })()
                         );
                     });
                     return;
@@ -36448,7 +36619,8 @@
                                         return outcomeText;
                                     },
                                     null,
-                                    step1ActionTitle
+                                    step1ActionTitle,
+                                    [targetUnit]
                                 );
                             }
                         });
@@ -36522,7 +36694,10 @@
                                         unit.hasAttacked = true;
                                     }
                                     return res;
-                                }
+                                },
+                                null,
+                                null,
+                                [targetUnit]
                             );
                         });
                     });
@@ -38621,61 +38796,80 @@
                         ? '#facc15'
                         : (isActive ? '#ffffff' : null);
 
-                    // Draw Facing Direction Pointer Arrow rotated with the map view
                     const dir = rotateFacingDir(u.facing || (u.faction === 'enemy' ? 'S' : 'N'), rotSteps);
-                    const isoAngles = {
-                        N: Math.atan2(-th, tw),
-                        E: Math.atan2(th, tw),
-                        S: Math.atan2(th, -tw),
-                        W: Math.atan2(-th, -tw)
-                    };
-
-                    const angle = isoAngles[dir] ?? isoAngles.S;
                     const tokenRadius = 13;
-                    const arrowTipDist = tokenRadius + 10;
-                    const arrowBaseDist = tokenRadius + 2;
-                    const arrowSpread = 0.52;
 
-                    ctx.beginPath();
-                    ctx.moveTo(sx + Math.cos(angle) * arrowTipDist, sy + Math.sin(angle) * arrowTipDist);
-                    ctx.lineTo(sx + Math.cos(angle - arrowSpread) * arrowBaseDist, sy + Math.sin(angle - arrowSpread) * arrowBaseDist);
-                    ctx.lineTo(sx + Math.cos(angle + arrowSpread) * arrowBaseDist, sy + Math.sin(angle + arrowSpread) * arrowBaseDist);
-                    ctx.closePath();
-                    ctx.fillStyle = outerBorderColor || teamColor;
-                    ctx.fill();
-                    ctx.strokeStyle = '#0f172a';
-                    ctx.lineWidth = 1.25;
-                    ctx.stroke();
+                    // Check up-front if this unit has a ready sprite sheet so we know whether to draw the tile ring or token arrow
+                    const unitSheet = !isKO && typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(u.class, u) : null;
+                    const unitCachedImg = unitSheet && typeof getCachedSpriteImage === 'function' ? getCachedSpriteImage(unitSheet.src, u.class) : null;
+                    const hasReadySprite = Boolean(unitSheet && unitCachedImg && unitCachedImg.loaded && !unitCachedImg.failed && unitCachedImg.img?.naturalWidth);
 
-                    // Draw Unit 2-unit height column: Bottom half (0 to +1) & Top half (+1 to +2)
-                    ctx.save();
-                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(sx, bottomSy);
-                    ctx.lineTo(sx, topSy);
-                    ctx.stroke();
-
-                    // Midpoint marker (+1 above ground) separating bottom half (0..1) and top half (1..2)
-                    ctx.beginPath();
-                    ctx.moveTo(sx - 5, midSy);
-                    ctx.lineTo(sx + 5, midSy);
-                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
-                    ctx.lineWidth = 1.25;
-                    ctx.stroke();
-                    ctx.restore();
-
-                    // Outer border ring (white for active turn unit, gold for selected unit)
-                    if (outerBorderColor) {
+                    if (hasReadySprite) {
+                        // Circular ring projected flat/perpendicular onto the tile the unit stands on (yellow when active/highlighted, white otherwise)
+                        ctx.save();
+                        const tileRingRx = tw * 0.34;
+                        const tileRingRy = th * 0.34;
                         ctx.beginPath();
-                        ctx.arc(sx, sy, tokenRadius + 3, 0, Math.PI * 2);
-                        ctx.strokeStyle = outerBorderColor;
-                        ctx.lineWidth = 2.5;
+                        ctx.ellipse(sx, bottomSy, tileRingRx, tileRingRy, 0, 0, Math.PI * 2);
+                        ctx.strokeStyle = (isActive || isHighlighted) ? '#facc15' : 'rgba(255, 255, 255, 0.92)';
+                        ctx.lineWidth = (isActive || isHighlighted) ? 2.4 : 1.75;
                         ctx.stroke();
+                        ctx.restore();
+                    } else {
+                        // Draw Facing Direction Pointer Arrow rotated with the map view (non-sprite units only)
+                        const isoAngles = {
+                            N: Math.atan2(-th, tw),
+                            E: Math.atan2(th, tw),
+                            S: Math.atan2(th, -tw),
+                            W: Math.atan2(-th, -tw)
+                        };
+
+                        const angle = isoAngles[dir] ?? isoAngles.S;
+                        const arrowTipDist = tokenRadius + 10;
+                        const arrowBaseDist = tokenRadius + 2;
+                        const arrowSpread = 0.52;
+
+                        ctx.beginPath();
+                        ctx.moveTo(sx + Math.cos(angle) * arrowTipDist, sy + Math.sin(angle) * arrowTipDist);
+                        ctx.lineTo(sx + Math.cos(angle - arrowSpread) * arrowBaseDist, sy + Math.sin(angle - arrowSpread) * arrowBaseDist);
+                        ctx.lineTo(sx + Math.cos(angle + arrowSpread) * arrowBaseDist, sy + Math.sin(angle + arrowSpread) * arrowBaseDist);
+                        ctx.closePath();
+                        ctx.fillStyle = outerBorderColor || teamColor;
+                        ctx.fill();
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.lineWidth = 1.25;
+                        ctx.stroke();
+
+                        // Draw Unit 2-unit height column: Bottom half (0 to +1) & Top half (+1 to +2)
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(sx, bottomSy);
+                        ctx.lineTo(sx, topSy);
+                        ctx.stroke();
+
+                        // Midpoint marker (+1 above ground) separating bottom half (0..1) and top half (1..2)
+                        ctx.beginPath();
+                        ctx.moveTo(sx - 5, midSy);
+                        ctx.lineTo(sx + 5, midSy);
+                        ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+                        ctx.lineWidth = 1.25;
+                        ctx.stroke();
+                        ctx.restore();
+
+                        // Outer border ring (white for active turn unit, gold for selected unit)
+                        if (outerBorderColor) {
+                            ctx.beginPath();
+                            ctx.arc(sx, sy, tokenRadius + 3, 0, Math.PI * 2);
+                            ctx.strokeStyle = outerBorderColor;
+                            ctx.lineWidth = 2.5;
+                            ctx.stroke();
+                        }
                     }
 
                     const spriteAnimState = isMovingUnit ? 'walk' : 'idle';
-                    const rawSpriteResult = !isKO && typeof drawClampedCharacterSprite === 'function'
+                    const rawSpriteResult = hasReadySprite && typeof drawClampedCharacterSprite === 'function'
                         ? drawClampedCharacterSprite(ctx, u, sx, sy, tw, th, spriteAnimState, dir, frameNowMs, teamColor)
                         : false;
                     const spriteBounds = (rawSpriteResult && typeof rawSpriteResult === 'object')
@@ -39923,9 +40117,39 @@
         let cameraAnimFrameId = null;
         let cameraSafetyTimeoutId = null;
 
-        function centerCameraOnUnit(unit, instant = false, onComplete = null) {
+        function computeCameraFocusForPoints(points) {
+            const list = (Array.isArray(points) ? points : [points]).filter(p => p && typeof p.x === 'number' && typeof p.y === 'number');
+            if (list.length === 0) return { x: cameraX, y: cameraY };
+
+            const tw = BASE_TILE_WIDTH * (gameState.zoom || 1.0);
+            const th = getEffectiveTileHeight(gameState.zoom || 1.0);
+            const zStepPx = BASE_TILE_Z_STEP * (gameState.zoom || 1.0);
+            const rotSteps = getMapRotationSteps();
+
+            let sumIsoX = 0;
+            let sumIsoY = 0;
+            list.forEach(pt => {
+                const rotPt = typeof rotateGridCoords === 'function'
+                    ? rotateGridCoords(pt.x, pt.y, rotSteps)
+                    : { x: pt.x, y: pt.y };
+                const groundZ = typeof getTileGroundZ === 'function'
+                    ? getTileGroundZ(Math.round(pt.x), Math.round(pt.y))
+                    : 0;
+                const midZ = typeof clampZCoord === 'function' ? clampZCoord(groundZ + 1) : (groundZ + 1);
+                sumIsoX += (rotPt.x - rotPt.y) * (tw / 2);
+                sumIsoY += -((GRID_SIZE * th) / 2) + (rotPt.x + rotPt.y) * (th / 2) + (th / 2) - (midZ * zStepPx);
+            });
+
+            return {
+                x: -(sumIsoX / list.length),
+                y: -(sumIsoY / list.length)
+            };
+        }
+
+        function centerCameraOnTargets(targets, instant = false, onComplete = null) {
             const MAX_CAMERA_WAIT_MS = 3000;
             let completed = false;
+            const targetList = (Array.isArray(targets) ? targets : [targets]).filter(Boolean);
 
             if (cameraAnimFrameId) {
                 cancelAnimationFrame(cameraAnimFrameId);
@@ -39947,48 +40171,20 @@
                     clearTimeout(cameraSafetyTimeoutId);
                     cameraSafetyTimeoutId = null;
                 }
-                const computeUnitTargetCamera = (targetUnit) => {
-                    const tw = 64 * (gameState.zoom || 1.0);
-                    const th = getEffectiveTileHeight(gameState.zoom || 1.0);
-                    const zStepPx = 8 * (gameState.zoom || 1.0);
-                    const rotPt = typeof rotateGridCoords === 'function'
-                        ? rotateGridCoords(targetUnit.x, targetUnit.y, getMapRotationSteps())
-                        : { x: targetUnit.x, y: targetUnit.y };
-                    const groundZ = typeof getTileGroundZ === 'function'
-                        ? getTileGroundZ(targetUnit.x, targetUnit.y)
-                        : 0;
-                    const midZ = typeof clampZCoord === 'function' ? clampZCoord(groundZ + 1) : (groundZ + 1);
-                    return {
-                        x: -((rotPt.x - rotPt.y) * (tw / 2)),
-                        y: -(-((GRID_SIZE * th) / 2) + (rotPt.x + rotPt.y) * (th / 2) + (th / 2) - (midZ * zStepPx))
-                    };
-                };
-
-                if (snapToTarget && unit) {
-                    const snapped = computeUnitTargetCamera(unit);
+                if (snapToTarget && targetList.length > 0) {
+                    const snapped = computeCameraFocusForPoints(targetList);
                     cameraX = snapped.x;
                     cameraY = snapped.y;
                 }
                 if (typeof onComplete === 'function') onComplete();
             };
 
-            if (!unit || !canvas) {
+            if (targetList.length === 0 || !canvas) {
                 finishCamera(false);
                 return;
             }
 
-            const tw = 64 * (gameState.zoom || 1.0);
-            const th = getEffectiveTileHeight(gameState.zoom || 1.0);
-            const zStepPx = 8 * (gameState.zoom || 1.0);
-            const rotPt = typeof rotateGridCoords === 'function'
-                ? rotateGridCoords(unit.x, unit.y, getMapRotationSteps())
-                : { x: unit.x, y: unit.y };
-            const groundZ = typeof getTileGroundZ === 'function'
-                ? getTileGroundZ(unit.x, unit.y)
-                : 0;
-            const midZ = typeof clampZCoord === 'function' ? clampZCoord(groundZ + 1) : (groundZ + 1);
-            const targetX = -((rotPt.x - rotPt.y) * (tw / 2));
-            const targetY = -(-((GRID_SIZE * th) / 2) + (rotPt.x + rotPt.y) * (th / 2) + (th / 2) - (midZ * zStepPx));
+            const { x: targetX, y: targetY } = computeCameraFocusForPoints(targetList);
 
             if (instant) {
                 cameraX = targetX;
@@ -40020,6 +40216,10 @@
             };
 
             cameraAnimFrameId = requestAnimationFrame(animateCam);
+        }
+
+        function centerCameraOnUnit(unit, instant = false, onComplete = null) {
+            return centerCameraOnTargets(unit, instant, onComplete);
         }
 
         function hasActiveBattleAnimation() {
