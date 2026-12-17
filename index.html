@@ -739,9 +739,12 @@
                     </div>
 
                     <div class="bg-[#121722] p-4 rounded-xl border border-[#1e2637] space-y-3 max-w-md mx-auto shadow-md">
-                        <h3 class="font-bold text-sm text-amber-400 title-font">Changelog &amp; Updates</h3>
-                        <p class="text-xs text-slate-400">View recent patches, balance adjustments, and system updates.</p>
-                        <button type="button" id="btn-opt-open-changelog" onclick="openChangelogModal()" class="px-4 py-2 bg-[#1e3a8a] hover:bg-blue-600 text-xs font-bold rounded-lg shadow transition border border-blue-500/40 text-white">View Changelog</button>
+                        <h3 class="font-bold text-sm text-amber-400 title-font">Changelog &amp; FAQ</h3>
+                        <p class="text-xs text-slate-400">View recent patches, balance adjustments, or read answers to common gameplay questions.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="btn-opt-open-changelog" onclick="openChangelogModal()" class="px-4 py-2 bg-[#1e3a8a] hover:bg-blue-600 text-xs font-bold rounded-lg shadow transition border border-blue-500/40 text-white">View Changelog</button>
+                            <button type="button" id="btn-opt-open-faq" onclick="openFaqModal()" class="px-4 py-2 bg-amber-700 hover:bg-amber-600 text-xs font-bold rounded-lg shadow transition border border-amber-500/40 text-white">View FAQ</button>
+                        </div>
                     </div>
 
                     <div class="bg-[#121722] p-4 rounded-xl border border-[#1e2637] space-y-3 max-w-md mx-auto shadow-md">
@@ -1116,6 +1119,23 @@
                 </div>
             </div>
             <div id="changelog-modal-body" class="flex-1 min-h-0 overflow-y-auto p-4 bg-[#0e121b] text-xs space-y-2.5 text-slate-200 select-text"></div>
+        </div>
+    </div>
+
+    <!-- FAQ Modal -->
+    <div id="faq-modal" onclick="if(event.target===this)closeFaqModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="bg-[#121722] border border-[#2d3a52] rounded-2xl w-full max-w-2xl h-[82vh] max-h-[82vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3 border-b border-[#1e2637] bg-[#0c0f17] flex items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                    <h2 class="font-bold text-base text-amber-400 title-font">Frequently Asked Questions (FAQ)</h2>
+                    <p id="faq-source-label" class="text-[11px] font-mono text-slate-400 truncate">Source: ./trpg/FAQ.md</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="loadFaqContent(true)" class="px-2.5 py-1 bg-[#18202e] hover:bg-[#253043] text-amber-300 border border-[#2d3a52] rounded-lg text-xs font-semibold transition">Refresh</button>
+                    <button type="button" onclick="closeFaqModal()" class="px-3 py-1 bg-rose-950/90 hover:bg-rose-900 text-rose-200 border border-rose-500/60 rounded-lg text-xs font-bold transition">Close</button>
+                </div>
+            </div>
+            <div id="faq-modal-body" class="flex-1 min-h-0 overflow-y-auto p-4 bg-[#0e121b] text-xs space-y-2.5 text-slate-200 select-text"></div>
         </div>
     </div>
 
@@ -2362,7 +2382,7 @@
             cellW: SPRITE_SIZE_CONFIG.DEFAULT_CELL_W,
             cellH: SPRITE_SIZE_CONFIG.DEFAULT_CELL_H,
             columns: 8,
-            frameDurationMs: 115,
+            frameDurationMs: 190,
             heightInTiles: SPRITE_SIZE_CONFIG.DEFAULT_HEIGHT_IN_TILES,
             spriteSizeBoost: SPRITE_SIZE_CONFIG.GLOBAL_SIZE_BOOST,
             minDrawH: SPRITE_SIZE_CONFIG.MIN_DRAW_HEIGHT_PX,
@@ -2400,7 +2420,7 @@
                 male: {
                     path: 'fighter_m.png',
                     cellW: 92,
-                    cellH: 88
+                    cellH: 92
                 },
                 female: {
                     path: 'fighter_f.png',
@@ -2415,10 +2435,22 @@
                     cellH: 88
                 },
                 female: {
-                    path: 'gaucho_m.png',
+                    path: 'gaucho_f.png',
                     cellW: 88,
                     cellH: 88
-                }
+                }   
+            },
+            Cleric: {
+                male: {
+                    path: 'cleric_f.png',
+                    cellW: 92,
+                    cellH: 92
+                },
+                female: {
+                    path: 'cleric_f.png',
+                    cellW: 92,
+                    cellH: 92
+                }   
             }
             // Add new sprites below:
             // Cleric: {
@@ -2750,7 +2782,20 @@
 
             if (sheet.walkRowsByDirection && sheet.walkRowsByDirection[isoDir] !== undefined) {
                 row = sheet.walkRowsByDirection[isoDir];
-                const frameDuration = Math.max(40, Number(sheet.frameDurationMs) || 115);
+                const baseDuration = Math.max(90, Number(sheet.frameDurationMs) || 190);
+                let bonusSpeedGrads = 0;
+                if (typeof getBuffDebuffStatContribution === 'function') {
+                    bonusSpeedGrads += getBuffDebuffStatContribution(unit, 'speed').gradDelta || 0;
+                }
+                if (typeof unit.weaponSizeSpeedMod === 'number') {
+                    bonusSpeedGrads += unit.weaponSizeSpeedMod;
+                }
+                let animSpeedMult = Math.max(0.45, Math.min(2.25, 1 + (bonusSpeedGrads * 0.12)));
+                if (typeof hasUnitStatus === 'function') {
+                    if (hasUnitStatus(unit, 'haste')) animSpeedMult *= 1.35;
+                    if (hasUnitStatus(unit, 'slow')) animSpeedMult *= 0.65;
+                }
+                const frameDuration = Math.max(55, Math.min(450, baseDuration / animSpeedMult));
                 col = Math.floor(nowMs / frameDuration) % cols;
             }
 
@@ -24901,16 +24946,13 @@
         let isFloatingOptionsModalOpen = false;
         let isChangelogModalOpen = false;
         let cachedChangelogMarkdown = null;
+        let isFaqModalOpen = false;
+        let cachedFaqMarkdown = null;
 
         const CHANGELOG_DOC_PATH = './trpg/CHANGELOG.md';
-        const FALLBACK_CHANGELOG_MD = `# Tactical RPG — Changelog
-
-## Latest Updates
-- **Changelog Viewer:** Added an in-game Changelog modal that reads \`./trpg/CHANGELOG.md\` directly from your GitHub Pages deployment (with offline fallback).
-- **Isometric Depth Sorting:** Fixed rendering order so units on further tiles or behind elevated terrain/obstacles render properly behind foreground tiles, walls, and closer units.
-- **Gaucho — Steadfast Rework:** Grants **Move +1**, and at the end of the turn grants **+1 Speed grad** per **Overflow** point for each adjacent enemy unit with **Surrounded**.
-- **Sprite Tile Ring Indicator:** Replaced the facing arrow on sprite units with a circular ring projected onto their tile (white by default, yellow when active).
-- **Camera Centering & PvE Rewards:** Centered camera on turn start, post-move, pre-facing, and action targets; guaranteed at least 1 Gear Coupon per PvE win and skipped coupon rolls only for enemies still alive when their Party Leader is removed.`;
+        const FAQ_DOC_PATH = './trpg/FAQ.md';
+        const FALLBACK_FAQ_MD = `Couldn't load FAQ`;
+        const FALLBACK_CHANGELOG_MD = `Couldn't load changelog`;
 
         function escapeChangelogHtml(str) {
             return String(str ?? '')
@@ -25018,6 +25060,56 @@
             resumeBetweenTurnsIfUnblocked();
         }
 
+        async function loadFaqContent(forceRefresh = false) {
+            const bodyEl = document.getElementById('faq-modal-body');
+            const labelEl = document.getElementById('faq-source-label');
+            if (!bodyEl) return;
+
+            if (!forceRefresh && cachedFaqMarkdown) {
+                bodyEl.innerHTML = renderChangelogMarkdownHtml(cachedFaqMarkdown);
+                return;
+            }
+
+            bodyEl.innerHTML = '<div class="text-slate-400 italic py-6 text-center">Loading FAQ from ./trpg/FAQ.md...</div>';
+            try {
+                const resp = await fetch(`${FAQ_DOC_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const text = await resp.text();
+                if (!text || !text.trim()) throw new Error('Empty FAQ file');
+                cachedFaqMarkdown = text;
+                if (labelEl) labelEl.innerText = `Source: ${FAQ_DOC_PATH} (Live)`;
+                bodyEl.innerHTML = renderChangelogMarkdownHtml(text);
+            } catch (_err) {
+                if (labelEl) labelEl.innerText = `Source: Built-in FAQ (${FAQ_DOC_PATH} not found or offline)`;
+                bodyEl.innerHTML = renderChangelogMarkdownHtml(FALLBACK_FAQ_MD);
+            }
+        }
+
+        function openFaqModal() {
+            closeHeaderGearMenu();
+            if (isFloatingOptionsModalOpen) {
+                closeFloatingOptionsModal();
+            }
+            isFaqModalOpen = true;
+            const modal = document.getElementById('faq-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
+            loadFaqContent(false);
+            if (gameState.phase === 'battle') updateCommandsTab();
+        }
+
+        function closeFaqModal() {
+            isFaqModalOpen = false;
+            const modal = document.getElementById('faq-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }
+            resumeBetweenTurnsIfUnblocked();
+        }
+
         function isBattleBetweenTurnsPaused() {
             if (!gameState || gameState.phase !== 'battle') return false;
             return Boolean(
@@ -25026,7 +25118,8 @@
                 isInspectingTerrain ||
                 isFloatingCombatLogModalOpen ||
                 isFloatingOptionsModalOpen ||
-                isChangelogModalOpen
+                isChangelogModalOpen ||
+                isFaqModalOpen
             );
         }
 
@@ -31943,10 +32036,12 @@
                 otherAllies.forEach(ally => {
                     const distToAlly = Math.abs(tile.x - ally.x) + Math.abs(tile.y - ally.y);
                     const allyIsLeader = Boolean(ally.isPartyLeader);
+                    const allyMaxHp = Math.max(1, ally.hpMax || getCachedStats(ally).hp || 60);
+                    const allyMissingRatio = Math.max(0, 1 - ((ally.hpCurrent ?? allyMaxHp) / allyMaxHp));
                     if ((fragileAllyIds.has(ally.id) || allyIsLeader) && distToAlly === 1) {
-                        teamBoardBonus += allyIsLeader ? 240 : 120;
+                        teamBoardBonus += allyIsLeader ? Math.round(420 + allyMissingRatio * 300) : 120;
                     } else if (distToAlly >= 2 && distToAlly <= 4) {
-                        teamBoardBonus += allyIsLeader ? 90 : 45;
+                        teamBoardBonus += allyIsLeader ? Math.round(150 + allyMissingRatio * 120) : 45;
                     }
                 });
 
@@ -32143,8 +32238,9 @@
                             if (!targetIsAlly || !tInfo.isKO || target.id === enemy.id) return;
                             if (!isTargetInActionRange(tile, target.x, target.y, atkMaxR, atkDir, atkMinR)) return;
                             const skillPriorityBonus = getSkillPriority(atk) * 600;
+                            const leaderRaiseBonus = target.isPartyLeader ? 950 : 0;
                             const tacticalAdj = getClassTacticalPlanAdjustment(actingEntity, tile, target, atk, false, false, false, surroundedTargetsAtTile, selfSurroundedAtTile);
-                            const raiseScore = 3400 + skillPriorityBonus + tacticalAdj - moveDist + terrainEval.delta * 0.5 + teamBoardBonus;
+                            const raiseScore = 3400 + leaderRaiseBonus + skillPriorityBonus + tacticalAdj - moveDist + terrainEval.delta * 0.5 + teamBoardBonus;
                             allPlans.push({ tile, target, flank: { hitGrads: 0 }, atk, score: raiseScore, avoidsCollateral: true, specialActionTile: null });
                             return;
                         }
@@ -32177,8 +32273,9 @@
                             if (!isTargetInActionRange(tile, target.x, target.y, atkMaxR, atkDir, atkMinR)) return;
                             const skillPriorityBonus = getSkillPriority(atk) * 600;
                             const selfDiscount = target.id === enemy.id ? -120 : 140;
+                            const leaderBuffBonus = target.isPartyLeader ? 520 : 0;
                             const tacticalAdj = getClassTacticalPlanAdjustment(actingEntity, tile, target, atk, false, false, false, surroundedTargetsAtTile, selfSurroundedAtTile);
-                            const buffScore = 840 + selfDiscount + skillPriorityBonus + tacticalAdj - moveDist + terrainEval.delta * 0.5 + teamBoardBonus;
+                            const buffScore = 840 + selfDiscount + leaderBuffBonus + skillPriorityBonus + tacticalAdj - moveDist + terrainEval.delta * 0.5 + teamBoardBonus;
                             allPlans.push({ tile, target, flank: { hitGrads: 0 }, atk, score: buffScore, avoidsCollateral: true, specialActionTile: null });
                             return;
                         }
@@ -32313,10 +32410,13 @@
                         let score = 0;
                         if (isHealAction) {
                             const koReviveBonus = (isShougatsuSkill && targetIsAlly && tInfo.isKO) ? 2600 : 0;
-                            score = (1 - hpRatio) * 3000 + koReviveBonus + skillPriorityBonus - moveDist + terrainEval.delta * 0.5 + teamBoardBonus;
+                            const leaderHealBonus = (targetIsAlly && target.isPartyLeader)
+                                ? Math.round(750 + (1 - hpRatio) * 650)
+                                : 0;
+                            score = (1 - hpRatio) * 3000 + koReviveBonus + leaderHealBonus + skillPriorityBonus - moveDist + terrainEval.delta * 0.5 + teamBoardBonus;
                         } else {
                             const leaderTargetBonus = target.isPartyLeader
-                                ? Math.round(550 * (0.35 + (intel / 100) * 0.65))
+                                ? Math.round(900 * (0.45 + (intel / 100) * 0.55) + (1 - hpRatio) * 350)
                                 : 0;
                             score = (1 - hpRatio) * 2000 +
                                 (200 - (targetStats.pdef + targetStats.mdef)) +
@@ -32350,8 +32450,54 @@
                             enemyHealFringeAdjust = -1400;
                         }
 
+                        const curOvPts = typeof getUnitTpOverflow === 'function' ? getUnitTpOverflow(actingEntity) : 0;
+                        const curTpVal = typeof getUnitCurrentTp === 'function' ? getUnitCurrentTp(actingEntity) : 0;
+                        const actionTpCost = typeof getEffectiveActionTpCost === 'function'
+                            ? getEffectiveActionTpCost(actingEntity, atk.isBasic ? null : atk)
+                            : 1;
+                        const totalPlanTpSpend = (requiresStepMove ? 1 : 0) + actionTpCost;
+                        const projectedEndTp = curTpVal - totalPlanTpSpend;
+                        let overflowPlanAdj = 0;
+
+                        if (curOvPts > 0) {
+                            const clsName = actingEntity.class || '';
+                            if ((clsName === 'Fighter' || clsName === 'Monk') && !isHealAction) {
+                                overflowPlanAdj += curOvPts * 280;
+                            } else if (clsName === 'Cleric' && isHealAction) {
+                                overflowPlanAdj += curOvPts * 340;
+                            } else if (clsName === 'Mage' && !isHealAction && atk.type === 'magic') {
+                                overflowPlanAdj += curOvPts * 260;
+                            } else if (clsName === 'Bard' && typeof actionHasSongElement === 'function' && actionHasSongElement(atk)) {
+                                overflowPlanAdj += curOvPts * 300;
+                            } else if (clsName === 'MagicFencer' && typeof getUnitWuXingType === 'function' && getUnitWuXingType(actingEntity)) {
+                                overflowPlanAdj += curOvPts * 240;
+                            } else if (clsName === 'Itako' && (atk.isBasic || isItakoSkillAction(atk))) {
+                                overflowPlanAdj += curOvPts * 220;
+                            } else if (clsName === 'Cangaceiro' && !isHealAction) {
+                                overflowPlanAdj += curOvPts * 220;
+                            }
+                        }
+
+                        // Avoid dipping into Underflow (TP < 0, -1 Speed grad) unless executing a high-value strike/heal
+                        if (projectedEndTp < 0) {
+                            const isHighValueFinish = (target && !targetIsAlly && tInfo.hpPct <= 0.35) || (isHealAction && targetIsAlly && tInfo.hpPct <= 0.35);
+                            if (!isHighValueFinish) {
+                                overflowPlanAdj -= Math.abs(projectedEndTp) * 420;
+                            }
+                        }
+
+                        // Classes with end-of-turn Overflow conversion traits value keeping TP/Overflow when holding back
+                        if (curOvPts > 0 && projectedEndTp >= 1) {
+                            const clsName = actingEntity.class || '';
+                            if (clsName === 'Knight' || clsName === 'Berserker') {
+                                overflowPlanAdj += curOvPts * 180;
+                            } else if (clsName === 'Gaucho' && Array.isArray(surroundedTargetsAtTile) && surroundedTargetsAtTile.length > 0) {
+                                overflowPlanAdj += curOvPts * surroundedTargetsAtTile.length * 220;
+                            }
+                        }
+
                         score -= adjustedCollateralPenalty;
-                        score += enemyHealFringeAdjust;
+                        score += enemyHealFringeAdjust + overflowPlanAdj;
                         score += getClassTacticalPlanAdjustment(actingEntity, tile, target, atk, isHealAction, false, false, surroundedTargetsAtTile, selfSurroundedAtTile);
 
                         allPlans.push({ tile, target, flank, atk, score, avoidsCollateral: adjustedCollateralPenalty === 0, specialActionTile });
@@ -32958,8 +33104,9 @@
                     const pStats = getCachedStats(p);
                     const pRatio = (p.hpCurrent ?? (pStats.hp || 60)) / Math.max(1, p.hpMax || pStats.hp || 60);
                     const focusDiscount = p.id === teamMind.focusTargetId ? -3 : 0;
+                    const leaderDiscount = p.isPartyLeader ? -4.5 : 0;
                     const centerBias = (Math.abs(p.x - centerTile.x) + Math.abs(p.y - centerTile.y)) * 0.4;
-                    const pursuitScore = Math.abs(p.x - enemy.x) + Math.abs(p.y - enemy.y) + (pRatio * 10) + focusDiscount + centerBias;
+                    const pursuitScore = Math.abs(p.x - enemy.x) + Math.abs(p.y - enemy.y) + (pRatio * 10) + focusDiscount + leaderDiscount + centerBias;
                     if (pursuitScore < minScore) {
                         minScore = pursuitScore;
                         bestTarget = p;
@@ -32998,7 +33145,24 @@
                     const approachWeight = stepVanguard ? 280 : (stepFrontRow ? 225 : 155);
                     const centerWeight = stepVanguard ? 140 : (stepFrontRow ? 235 : 175);
 
-                    let stepScore = (currentDist - d) * approachWeight + (centerGainStep * centerWeight) + terrainEval.delta + lakeDetourBonus + bushAdvanceBonus;
+                    const stepOvPts = typeof getUnitTpOverflow === 'function' ? getUnitTpOverflow(enemy) : 0;
+                    const stepCurTp = typeof getUnitCurrentTp === 'function' ? getUnitCurrentTp(enemy) : 0;
+                    let stepOverflowBias = 0;
+                    if (stepCurTp - 1 < 0) {
+                        stepOverflowBias -= 320;
+                    }
+                    if (stepOvPts > 0 && d >= currentDist) {
+                        if (enemy.class === 'Knight' || enemy.class === 'Berserker') {
+                            stepOverflowBias -= stepOvPts * 160;
+                        } else if (enemy.class === 'Geomancer') {
+                            const gMaxMp = Math.max(1, enemy.mpMax || getCachedStats(enemy).mp || 20);
+                            if ((enemy.mpCurrent ?? gMaxMp) / gMaxMp < 0.5) {
+                                stepOverflowBias -= stepOvPts * 180;
+                            }
+                        }
+                    }
+
+                    let stepScore = (currentDist - d) * approachWeight + (centerGainStep * centerWeight) + terrainEval.delta + lakeDetourBonus + bushAdvanceBonus + stepOverflowBias;
                     if (trapsPlayer) stepScore += 350;
                     if (selfTrapped) stepScore -= 250;
 
@@ -33083,15 +33247,26 @@
                         stepScore += (currentDist - d) * 200;
                     }
 
-                    // Defensive units screen and protect an allied Cleric to keep the formation intact
-                    if (['Knight', 'Fighter', 'Lancer', 'Monk'].includes(enemy.class) && partyClerics.length > 0) {
-                        const alliedCleric = partyClerics.find(c => c.id !== enemy.id);
-                        if (alliedCleric) {
-                            const clericToThreat = Math.abs(bestTarget.x - alliedCleric.x) + Math.abs(bestTarget.y - alliedCleric.y);
+                    // Defensive units screen and protect their Party Leader & allied Cleric
+                    if (['Knight', 'Fighter', 'Lancer', 'Monk'].includes(enemy.class)) {
+                        const alliedLeader = otherAllies.find(a => a && a.isPartyLeader && !isUnitUnconscious(a));
+                        if (alliedLeader) {
+                            const leaderToThreat = Math.abs(bestTarget.x - alliedLeader.x) + Math.abs(bestTarget.y - alliedLeader.y);
                             const tileToThreat = Math.abs(bestTarget.x - tile.x) + Math.abs(bestTarget.y - tile.y);
-                            const tileToCleric = Math.abs(alliedCleric.x - tile.x) + Math.abs(alliedCleric.y - tile.y);
-                            if (tileToThreat < clericToThreat && tileToCleric >= 1 && tileToCleric <= 3) {
-                                stepScore += 320;
+                            const tileToLeader = Math.abs(alliedLeader.x - tile.x) + Math.abs(alliedLeader.y - tile.y);
+                            if (tileToThreat < leaderToThreat && tileToLeader >= 1 && tileToLeader <= 3) {
+                                stepScore += 460;
+                            }
+                        }
+                        if (partyClerics.length > 0) {
+                            const alliedCleric = partyClerics.find(c => c.id !== enemy.id);
+                            if (alliedCleric) {
+                                const clericToThreat = Math.abs(bestTarget.x - alliedCleric.x) + Math.abs(bestTarget.y - alliedCleric.y);
+                                const tileToThreat = Math.abs(bestTarget.x - tile.x) + Math.abs(bestTarget.y - tile.y);
+                                const tileToCleric = Math.abs(alliedCleric.x - tile.x) + Math.abs(alliedCleric.y - tile.y);
+                                if (tileToThreat < clericToThreat && tileToCleric >= 1 && tileToCleric <= 3) {
+                                    stepScore += 320;
+                                }
                             }
                         }
                     }
@@ -37442,6 +37617,24 @@
                     const tileRingRy = th * 0.34;
                     ctx.beginPath();
                     ctx.ellipse(sx, bottomSy, tileRingRx, tileRingRy, 0, 0, Math.PI * 2);
+
+                    const rasterIcon = typeof getRasterizedClassIcon === 'function' ? getRasterizedClassIcon(u.class) : null;
+                    if (rasterIcon && rasterIcon.loaded && rasterIcon.canvas) {
+                        ctx.save();
+                        ctx.clip();
+                        ctx.globalAlpha = ctx.globalAlpha * 0.38;
+                        const iconW = tileRingRx * 1.45;
+                        const iconH = tileRingRy * 1.45;
+                        ctx.drawImage(
+                            rasterIcon.canvas,
+                            sx - iconW / 2,
+                            bottomSy - iconH / 2,
+                            iconW,
+                            iconH
+                        );
+                        ctx.restore();
+                    }
+
                     ctx.strokeStyle = (isActive || isHighlighted) ? '#facc15' : 'rgba(255, 255, 255, 0.92)';
                     ctx.lineWidth = (isActive || isHighlighted) ? 2.4 : 1.75;
                     ctx.stroke();
