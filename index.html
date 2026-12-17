@@ -739,6 +739,12 @@
                     </div>
 
                     <div class="bg-[#121722] p-4 rounded-xl border border-[#1e2637] space-y-3 max-w-md mx-auto shadow-md">
+                        <h3 class="font-bold text-sm text-amber-400 title-font">Changelog &amp; Updates</h3>
+                        <p class="text-xs text-slate-400">View recent patches, balance adjustments, and system updates.</p>
+                        <button type="button" id="btn-opt-open-changelog" onclick="openChangelogModal()" class="px-4 py-2 bg-[#1e3a8a] hover:bg-blue-600 text-xs font-bold rounded-lg shadow transition border border-blue-500/40 text-white">View Changelog</button>
+                    </div>
+
+                    <div class="bg-[#121722] p-4 rounded-xl border border-[#1e2637] space-y-3 max-w-md mx-auto shadow-md">
                         <h3 class="font-bold text-sm text-amber-400 title-font">Game Controls & Reset</h3>
                         <p class="text-xs text-slate-400">Resetting the game will clear all progress and start fresh with starting gold.</p>
                         <button type="button" onclick="promptResetGameData()" class="px-4 py-2 bg-[#991b1b] hover:bg-red-700 text-xs font-bold rounded-lg shadow transition border border-red-500/40 text-white">Reset Entire Game</button>
@@ -1093,6 +1099,23 @@
                 <button type="button" onclick="closeFloatingOptionsModal()" class="px-3 py-1 bg-rose-950/90 hover:bg-rose-900 text-rose-200 border border-rose-500/60 rounded-lg text-xs font-bold transition">Close</button>
             </div>
             <div id="floating-options-modal-body" class="flex-1 min-h-0 overflow-y-auto p-4 bg-[#0e121b] space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- Changelog Modal -->
+    <div id="changelog-modal" onclick="if(event.target===this)closeChangelogModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="bg-[#121722] border border-[#2d3a52] rounded-2xl w-full max-w-2xl h-[82vh] max-h-[82vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3 border-b border-[#1e2637] bg-[#0c0f17] flex items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                    <h2 class="font-bold text-base text-amber-400 title-font">Changelog</h2>
+                    <p id="changelog-source-label" class="text-[11px] font-mono text-slate-400 truncate">Source: ./trpg/CHANGELOG.md</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="loadChangelogContent(true)" class="px-2.5 py-1 bg-[#18202e] hover:bg-[#253043] text-amber-300 border border-[#2d3a52] rounded-lg text-xs font-semibold transition">Refresh</button>
+                    <button type="button" onclick="closeChangelogModal()" class="px-3 py-1 bg-rose-950/90 hover:bg-rose-900 text-rose-200 border border-rose-500/60 rounded-lg text-xs font-bold transition">Close</button>
+                </div>
+            </div>
+            <div id="changelog-modal-body" class="flex-1 min-h-0 overflow-y-auto p-4 bg-[#0e121b] text-xs space-y-2.5 text-slate-200 select-text"></div>
         </div>
     </div>
 
@@ -1662,7 +1685,8 @@
                 trait: {
                     id: 'trait_gaucho',
                     name: 'Steadfast',
-                    desc: '+1 Move.',
+                    desc: 'Gains Move +1. At end of the turn, gains +1 Speed grad for each Overflow point for each adjacent enemy unit with Surrounded.',
+                    effect: 'gaucho_steadfast',
                     mods: { move: 1 }
                 },
                 mods: { mdef: -1, evade: 1 }
@@ -18523,6 +18547,44 @@
             return true;
         }
 
+        function applyGauchoSteadfastTurnEndEffect(unit) {
+            if (!unit || isUnitUnconscious(unit)) return false;
+            const cls = CLASSES[unit.class];
+            const hasTrait = unit.class === 'Gaucho' ||
+                (cls && cls.trait && (cls.trait.id === 'trait_gaucho' || cls.trait.effect === 'gaucho_steadfast')) ||
+                (typeof getEquippedClassTraits === 'function' && getEquippedClassTraits(unit).some(t => t && (t.id === 'trait_gaucho' || t.effect === 'gaucho_steadfast')));
+            if (!hasTrait) return false;
+
+            const overflowPts = typeof getUnitTpOverflow === 'function'
+                ? getUnitTpOverflow(unit)
+                : Math.max(0, Math.round(Number(unit.tpOverflow) || 0));
+            if (overflowPts <= 0) return false;
+
+            if (typeof syncSurroundedStatuses === 'function') {
+                syncSurroundedStatuses();
+            }
+
+            const opposingPool = (unit.faction === 'enemy'
+                ? (typeof getSouthTeamUnits === 'function' ? getSouthTeamUnits() : (gameState.roster || []))
+                : (gameState.enemies || [])
+            ).filter(opp => opp && isUnitInBattle(opp) && !isUnitUnconscious(opp));
+
+            const adjacentSurroundedEnemies = opposingPool.filter(opp => {
+                const dist = Math.abs((opp.x ?? 0) - (unit.x ?? 0)) + Math.abs((opp.y ?? 0) - (unit.y ?? 0));
+                if (dist !== 1) return false;
+                return hasUnitStatus(opp, 'surrounded') || (typeof isUnitSurrounded === 'function' && isUnitSurrounded(opp));
+            });
+
+            if (adjacentSurroundedEnemies.length <= 0) return false;
+
+            const speedGrads = overflowPts * adjacentSurroundedEnemies.length;
+            buffdebuff(unit, 'speed', speedGrads, 2);
+            const msg = `${unit.name}'s Steadfast granted +${speedGrads} Speed grad${speedGrads === 1 ? '' : 's'} (${overflowPts} Overflow × ${adjacentSurroundedEnemies.length} adjacent Surrounded enem${adjacentSurroundedEnemies.length === 1 ? 'y' : 'ies'})!`;
+            if (typeof logMessage === 'function') logMessage(msg);
+            if (typeof recordTurnEvent === 'function') recordTurnEvent(msg);
+            return true;
+        }
+
         function applyKnightDefensiveStanceIfEligible(unit) {
             if (!unit || isUnitUnconscious(unit)) return false;
             const cls = CLASSES[unit.class];
@@ -24837,6 +24899,124 @@
 
         let isFloatingCombatLogModalOpen = false;
         let isFloatingOptionsModalOpen = false;
+        let isChangelogModalOpen = false;
+        let cachedChangelogMarkdown = null;
+
+        const CHANGELOG_DOC_PATH = './trpg/CHANGELOG.md';
+        const FALLBACK_CHANGELOG_MD = `# Tactical RPG — Changelog
+
+## Latest Updates
+- **Changelog Viewer:** Added an in-game Changelog modal that reads \`./trpg/CHANGELOG.md\` directly from your GitHub Pages deployment (with offline fallback).
+- **Isometric Depth Sorting:** Fixed rendering order so units on further tiles or behind elevated terrain/obstacles render properly behind foreground tiles, walls, and closer units.
+- **Gaucho — Steadfast Rework:** Grants **Move +1**, and at the end of the turn grants **+1 Speed grad** per **Overflow** point for each adjacent enemy unit with **Surrounded**.
+- **Sprite Tile Ring Indicator:** Replaced the facing arrow on sprite units with a circular ring projected onto their tile (white by default, yellow when active).
+- **Camera Centering & PvE Rewards:** Centered camera on turn start, post-move, pre-facing, and action targets; guaranteed at least 1 Gear Coupon per PvE win and skipped coupon rolls only for enemies still alive when their Party Leader is removed.`;
+
+        function escapeChangelogHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function formatChangelogInline(text) {
+            return escapeChangelogHtml(text)
+                .replace(/\*\*(.+?)\*\*/g, '<strong class="text-slate-100 font-semibold">$1</strong>')
+                .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-[#18202e] text-amber-300 font-mono text-[11px]">$1</code>');
+        }
+
+        function renderChangelogMarkdownHtml(mdText) {
+            const lines = String(mdText || '').split(/\r?\n/);
+            const htmlParts = [];
+            let inList = false;
+
+            const closeList = () => {
+                if (inList) {
+                    htmlParts.push('</ul>');
+                    inList = false;
+                }
+            };
+
+            lines.forEach(rawLine => {
+                const line = rawLine.trim();
+                if (!line) {
+                    closeList();
+                    return;
+                }
+                if (line.startsWith('### ')) {
+                    closeList();
+                    htmlParts.push(`<h4 class="text-xs font-bold text-sky-300 pt-2">${formatChangelogInline(line.slice(4))}</h4>`);
+                } else if (line.startsWith('## ')) {
+                    closeList();
+                    htmlParts.push(`<div class="pt-2 border-t border-[#1e2637] first:border-t-0 first:pt-0"><h3 class="text-sm font-bold text-amber-400 title-font">${formatChangelogInline(line.slice(3))}</h3></div>`);
+                } else if (line.startsWith('# ')) {
+                    closeList();
+                    htmlParts.push(`<h2 class="text-base font-bold text-amber-300 title-font pb-1 border-b border-[#2d3a52]">${formatChangelogInline(line.slice(2))}</h2>`);
+                } else if (line.startsWith('- ') || line.startsWith('* ')) {
+                    if (!inList) {
+                        htmlParts.push('<ul class="list-disc pl-5 space-y-1.5 text-slate-300">');
+                        inList = true;
+                    }
+                    htmlParts.push(`<li class="leading-relaxed">${formatChangelogInline(line.slice(2))}</li>`);
+                } else {
+                    closeList();
+                    htmlParts.push(`<p class="text-slate-300 leading-relaxed">${formatChangelogInline(line)}</p>`);
+                }
+            });
+
+            closeList();
+            return htmlParts.join('');
+        }
+
+        async function loadChangelogContent(forceRefresh = false) {
+            const bodyEl = document.getElementById('changelog-modal-body');
+            const labelEl = document.getElementById('changelog-source-label');
+            if (!bodyEl) return;
+
+            if (!forceRefresh && cachedChangelogMarkdown) {
+                bodyEl.innerHTML = renderChangelogMarkdownHtml(cachedChangelogMarkdown);
+                return;
+            }
+
+            bodyEl.innerHTML = '<div class="text-slate-400 italic py-6 text-center">Loading changelog from ./trpg/CHANGELOG.md...</div>';
+            try {
+                const resp = await fetch(`${CHANGELOG_DOC_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const text = await resp.text();
+                if (!text || !text.trim()) throw new Error('Empty changelog file');
+                cachedChangelogMarkdown = text;
+                if (labelEl) labelEl.innerText = `Source: ${CHANGELOG_DOC_PATH} (Live)`;
+                bodyEl.innerHTML = renderChangelogMarkdownHtml(text);
+            } catch (_err) {
+                if (labelEl) labelEl.innerText = `Source: Built-in notes (${CHANGELOG_DOC_PATH} not found or offline)`;
+                bodyEl.innerHTML = renderChangelogMarkdownHtml(FALLBACK_CHANGELOG_MD);
+            }
+        }
+
+        function openChangelogModal() {
+            closeHeaderGearMenu();
+            if (isFloatingOptionsModalOpen) {
+                closeFloatingOptionsModal();
+            }
+            isChangelogModalOpen = true;
+            const modal = document.getElementById('changelog-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
+            loadChangelogContent(false);
+            if (gameState.phase === 'battle') updateCommandsTab();
+        }
+
+        function closeChangelogModal() {
+            isChangelogModalOpen = false;
+            const modal = document.getElementById('changelog-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }
+            resumeBetweenTurnsIfUnblocked();
+        }
 
         function isBattleBetweenTurnsPaused() {
             if (!gameState || gameState.phase !== 'battle') return false;
@@ -24845,7 +25025,8 @@
                 isTurnOrderStatusModalOpen ||
                 isInspectingTerrain ||
                 isFloatingCombatLogModalOpen ||
-                isFloatingOptionsModalOpen
+                isFloatingOptionsModalOpen ||
+                isChangelogModalOpen
             );
         }
 
@@ -29876,6 +30057,7 @@
             if (current && current.unit) {
                 lastActedTurnUnitId = current.unit.id;
                 applyBushCoverOnTurnEnd(current.unit);
+                applyGauchoSteadfastTurnEndEffect(current.unit);
                 applyKnightDefensiveStanceIfEligible(current.unit);
                 applyLavaTurnEndEffect(current.unit);
                 applyPoisonTurnEndEffect(current.unit);
@@ -37163,8 +37345,294 @@
                 return snapCells[logical.y * GRID_SIZE + logical.x] || null;
             };
 
-            for (let ry = 0; ry < GRID_SIZE; ry++) {
-                for (let rx = 0; rx < GRID_SIZE; rx++) {
+            // Pre-bucket battle units onto their rotated screen-space cells so units render in strict
+            // back-to-front isometric painter's order alongside terrain, elevated walls, and obstacles.
+            const unitsByRotatedCell = new Map();
+            if (gameState.phase === 'battle') {
+                const currentTurnUnitId = gameState.turnOrder[gameState.currentTurnIndex]?.unit?.id || null;
+                const allBattleUnitsForRender = [
+                    ...getSouthTeamUnits(),
+                    ...gameState.enemies.filter(e => isUnitInBattle(e))
+                ];
+                allBattleUnitsForRender.forEach(u => {
+                    const isMovingUnit = activeMoveAnim && activeMoveAnim.unitId === u.id;
+                    const rawX = isMovingUnit ? activeMoveAnim.renderX : u.x;
+                    const rawY = isMovingUnit ? activeMoveAnim.renderY : u.y;
+                    const maxIdx = GRID_SIZE - 1;
+                    let drawX = rawX;
+                    let drawY = rawY;
+                    if (rotSteps === 1) { drawX = maxIdx - rawY; drawY = rawX; }
+                    else if (rotSteps === 2) { drawX = maxIdx - rawX; drawY = maxIdx - rawY; }
+                    else if (rotSteps === 3) { drawX = rawY; drawY = maxIdx - rawX; }
+
+                    const sortRx = Math.min(maxIdx, Math.max(0, Math.round(drawX)));
+                    const sortRy = Math.min(maxIdx, Math.max(0, Math.round(drawY)));
+                    const bucketKey = `${sortRx},${sortRy}`;
+                    if (!unitsByRotatedCell.has(bucketKey)) {
+                        unitsByRotatedCell.set(bucketKey, []);
+                    }
+                    unitsByRotatedCell.get(bucketKey).push({
+                        unit: u,
+                        isMovingUnit,
+                        rawX,
+                        rawY,
+                        drawX,
+                        drawY,
+                        depthSum: drawX + drawY,
+                        isActive: currentTurnUnitId === u.id
+                    });
+                });
+                unitsByRotatedCell.forEach(list => list.sort((a, b) => a.depthSum - b.depthSum));
+            }
+
+            const renderBattleUnitEntry = (entry) => {
+                const { unit: u, isMovingUnit, rawX, rawY, drawX, drawY, isActive } = entry;
+                const isSouthAi = u.faction === 'south_ai';
+                const isInvisibleToken = (typeof isUnitInvisible === 'function' && isUnitInvisible(u)) || getUnitCoverLevel(u) > 0;
+                ctx.save();
+                if (isInvisibleToken) {
+                    ctx.globalAlpha = ctx.globalAlpha * 0.45;
+                }
+
+                const unitTileX = Math.round(rawX);
+                const unitTileY = Math.round(rawY);
+                const liquidSurfaceZ = (typeof hasWaterWalkingPassive === 'function' && hasWaterWalkingPassive(u) && typeof getLiquidSheetHeightAt === 'function')
+                    ? getLiquidSheetHeightAt(unitTileX, unitTileY)
+                    : null;
+                const groundZ = liquidSurfaceZ !== null
+                    ? liquidSurfaceZ
+                    : (typeof getTileGroundZ === 'function' ? getTileGroundZ(unitTileX, unitTileY) : 0);
+                const jumpArcZ = (isMovingUnit && activeMoveAnim.jumpArc) ? Math.sin(activeMoveAnim.jumpProgress * Math.PI) * 2.5 : 0;
+                const bottomZ = clampZCoord(groundZ + jumpArcZ);
+                const midZ = clampZCoord(bottomZ + 1);
+                const topZ = clampZCoord(bottomZ + UNIT_HEIGHT);
+                const sx = centerX + (drawX - drawY) * (tw / 2);
+                const baseSy = centerY + (drawX + drawY) * (th / 2) + th / 2;
+                const bottomSy = baseSy - (bottomZ * zStepPx);
+                const midSy = baseSy - (midZ * zStepPx);
+                const topSy = baseSy - (topZ * zStepPx);
+                const sy = midSy;
+                const isHighlighted = gameState.highlightedUnitId === u.id;
+                const isKO = isUnitUnconscious(u);
+
+                // Team color for inner border & base fill
+                const teamColor = u.faction === 'enemy'
+                    ? (isKO ? '#991b1b' : '#ef4444')
+                    : (isSouthAi
+                        ? (isKO ? '#065f46' : '#10b981')
+                        : (isKO ? '#1e3a8a' : '#3b82f6'));
+
+                // Outer border: white for active turn unit, gold for selected/highlighted unit
+                const outerBorderColor = isHighlighted
+                    ? '#facc15'
+                    : (isActive ? '#ffffff' : null);
+
+                const dir = rotateFacingDir(u.facing || (u.faction === 'enemy' ? 'S' : 'N'), rotSteps);
+                const tokenRadius = 13;
+
+                // Check up-front if this unit has a ready sprite sheet so we know whether to draw the tile ring or token arrow
+                const unitSheet = !isKO && typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(u.class, u) : null;
+                const unitCachedImg = unitSheet && typeof getCachedSpriteImage === 'function' ? getCachedSpriteImage(unitSheet.src, u.class) : null;
+                const hasReadySprite = Boolean(unitSheet && unitCachedImg && unitCachedImg.loaded && !unitCachedImg.failed && unitCachedImg.img?.naturalWidth);
+
+                if (hasReadySprite) {
+                    // Circular ring projected flat/perpendicular onto the tile the unit stands on (yellow when active/highlighted, white otherwise)
+                    ctx.save();
+                    const tileRingRx = tw * 0.34;
+                    const tileRingRy = th * 0.34;
+                    ctx.beginPath();
+                    ctx.ellipse(sx, bottomSy, tileRingRx, tileRingRy, 0, 0, Math.PI * 2);
+                    ctx.strokeStyle = (isActive || isHighlighted) ? '#facc15' : 'rgba(255, 255, 255, 0.92)';
+                    ctx.lineWidth = (isActive || isHighlighted) ? 2.4 : 1.75;
+                    ctx.stroke();
+                    ctx.restore();
+                } else {
+                    // Draw Facing Direction Pointer Arrow rotated with the map view (non-sprite units only)
+                    const isoAngles = {
+                        N: Math.atan2(-th, tw),
+                        E: Math.atan2(th, tw),
+                        S: Math.atan2(th, -tw),
+                        W: Math.atan2(-th, -tw)
+                    };
+
+                    const angle = isoAngles[dir] ?? isoAngles.S;
+                    const arrowTipDist = tokenRadius + 10;
+                    const arrowBaseDist = tokenRadius + 2;
+                    const arrowSpread = 0.52;
+
+                    ctx.beginPath();
+                    ctx.moveTo(sx + Math.cos(angle) * arrowTipDist, sy + Math.sin(angle) * arrowTipDist);
+                    ctx.lineTo(sx + Math.cos(angle - arrowSpread) * arrowBaseDist, sy + Math.sin(angle - arrowSpread) * arrowBaseDist);
+                    ctx.lineTo(sx + Math.cos(angle + arrowSpread) * arrowBaseDist, sy + Math.sin(angle + arrowSpread) * arrowBaseDist);
+                    ctx.closePath();
+                    ctx.fillStyle = outerBorderColor || teamColor;
+                    ctx.fill();
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 1.25;
+                    ctx.stroke();
+
+                    // Draw Unit 2-unit height column: Bottom half (0 to +1) & Top half (+1 to +2)
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, bottomSy);
+                    ctx.lineTo(sx, topSy);
+                    ctx.stroke();
+
+                    // Midpoint marker (+1 above ground) separating bottom half (0..1) and top half (1..2)
+                    ctx.beginPath();
+                    ctx.moveTo(sx - 5, midSy);
+                    ctx.lineTo(sx + 5, midSy);
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+                    ctx.lineWidth = 1.25;
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Outer border ring (white for active turn unit, gold for selected unit)
+                    if (outerBorderColor) {
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, tokenRadius + 3, 0, Math.PI * 2);
+                        ctx.strokeStyle = outerBorderColor;
+                        ctx.lineWidth = 2.5;
+                        ctx.stroke();
+                    }
+                }
+
+                const spriteAnimState = isMovingUnit ? 'walk' : 'idle';
+                const rawSpriteResult = hasReadySprite && typeof drawClampedCharacterSprite === 'function'
+                    ? drawClampedCharacterSprite(ctx, u, sx, sy, tw, th, spriteAnimState, dir, frameNowMs, teamColor)
+                    : false;
+                const spriteBounds = (rawSpriteResult && typeof rawSpriteResult === 'object')
+                    ? rawSpriteResult
+                    : (rawSpriteResult ? { drawn: true, centerX: sx, centerY: sy, topY: sy - (Math.max(16, th * 2) / 2) } : null);
+                const drewAnimatedSprite = Boolean(spriteBounds && spriteBounds.drawn);
+
+                if (!drewAnimatedSprite) {
+                    // Inner circular token clipped around the class icon
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, tokenRadius, 0, Math.PI * 2);
+                    ctx.fillStyle = isKO
+                        ? (u.faction === 'enemy' ? '#450a0a' : (isSouthAi ? '#022c22' : '#172554'))
+                        : '#121722';
+                    ctx.fill();
+                    ctx.clip();
+
+                    const rasterIcon = getRasterizedClassIcon(u.class);
+                    if (rasterIcon && rasterIcon.loaded && rasterIcon.canvas) {
+                        const iconDrawSize = tokenRadius * 1.55;
+                        ctx.drawImage(
+                            rasterIcon.canvas,
+                            sx - iconDrawSize / 2,
+                            sy - iconDrawSize / 2,
+                            iconDrawSize,
+                            iconDrawSize
+                        );
+                    } else {
+                        // Immediate text failsafe while SVG rasterizes or if class icon is missing
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = 'bold 11px Cinzel, serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        const fallbackGlyph = (CLASSES[u.class]?.name || u.class || u.name || '?').slice(0, 2).toUpperCase();
+                        ctx.fillText(fallbackGlyph, sx, sy + 0.5);
+                    }
+                    ctx.restore();
+
+                    // Team-colored inner circular border
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, tokenRadius, 0, Math.PI * 2);
+                    ctx.strokeStyle = teamColor;
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                }
+
+                // Draw Small HP Bar (or MP Bar during Hyoi Gattai) above units
+                const isAiUnitToken = u.faction === 'enemy' || u.faction === 'south_ai';
+
+                const barWidth = 28;
+                const barHeight = 4;
+                const barCenterX = drewAnimatedSprite ? spriteBounds.centerX : sx;
+                const barX = barCenterX - barWidth / 2;
+                const barY = drewAnimatedSprite ? (spriteBounds.topY - barHeight - 6) : (sy - 20);
+
+                // K.O. countdown pill displayed cleanly above the unit icon & status bar
+                if (isKO) {
+                    const koVal = typeof u.koTimer === 'number' ? u.koTimer : 3;
+                    const koLabel = `K.O. ${koVal}`;
+                    const pillW = 34;
+                    const pillH = 13;
+                    const pillX = sx - pillW / 2;
+                    const pillY = barY - pillH - 4;
+
+                    ctx.fillStyle = 'rgba(69, 10, 10, 0.95)';
+                    ctx.fillRect(pillX, pillY, pillW, pillH);
+                    ctx.strokeStyle = '#f87171';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(pillX, pillY, pillW, pillH);
+
+                    ctx.fillStyle = '#fecaca';
+                    ctx.font = 'bold 9px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(koLabel, sx, pillY + pillH / 2 + 0.5);
+                }
+
+                // Dark background container
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                ctx.fillRect(barX - 1, barY - 1, barWidth + 2, barHeight + 2);
+
+                if (isHyoiGattaiActive(u)) {
+                    const maxMp = isAiUnitToken
+                        ? (u.mpMax || computeCharacterStats(u).mp || 20)
+                        : (computeCharacterStats(u).mp || u.mpMax || 20);
+                    const curMp = Math.max(0, u.mpCurrent ?? maxMp);
+                    const mpRatio = maxMp > 0 ? Math.min(1, Math.max(0, curMp / maxMp)) : 0;
+
+                    ctx.fillStyle = mpRatio > 0.25 ? '#06b6d4' : '#38bdf8';
+                    ctx.fillRect(barX, barY, barWidth * mpRatio, barHeight);
+                } else {
+                    const maxHp = isAiUnitToken
+                        ? (u.hpMax || computeCharacterStats(u).hp)
+                        : computeCharacterStats(u).hp;
+                    const curHp = Math.max(0, u.hpCurrent);
+                    const hpRatio = maxHp > 0 ? Math.min(1, Math.max(0, curHp / maxHp)) : 0;
+
+                    ctx.fillStyle = hpRatio > 0.5 ? '#22c55e' : (hpRatio > 0.25 ? '#f59e0b' : '#ef4444');
+                    ctx.fillRect(barX, barY, barWidth * hpRatio, barHeight);
+                }
+
+                // Thin subtle border
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+                ctx.lineWidth = 0.75;
+                ctx.strokeRect(barX - 1, barY - 1, barWidth + 2, barHeight + 2);
+
+                // Expanding gold/white flash pulse (turn start & attack target(s))
+                if (flashUnitIds.includes(u.id)) {
+                    const elapsed = frameNowMs - turnFlashStartTime;
+                    const progress = Math.min(1, elapsed / 650);
+                    const pulseRadius = 14 + Math.sin(progress * Math.PI) * 14;
+                    const pulseAlpha = 1 - progress * 0.75;
+
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, pulseRadius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(250, 204, 21, ${pulseAlpha * 0.35})`;
+                    ctx.fill();
+                    ctx.strokeStyle = `rgba(254, 240, 138, ${pulseAlpha})`;
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+                ctx.restore();
+            };
+
+            // Iterate in strict isometric depth order (diag = rx + ry from backmost corner 0 to frontmost corner 2*(GRID_SIZE-1))
+            const maxDiag = (GRID_SIZE - 1) * 2;
+            for (let diag = 0; diag <= maxDiag; diag++) {
+                const ryStart = Math.max(0, diag - (GRID_SIZE - 1));
+                const ryEnd = Math.min(GRID_SIZE - 1, diag);
+                for (let ry = ryStart; ry <= ryEnd; ry++) {
+                    const rx = diag - ry;
                     const { x, y } = unrotateGridCoords(rx, ry, rotSteps);
                     const cell = snapCells[y * GRID_SIZE + x];
                     const tileObstacle = cell.obstacle;
@@ -38734,267 +39202,23 @@
                                 ctx.lineWidth = 1;
                             }
                         }
+
+                        // Render any units standing on (or moving across) this cell right after its floor/overlays
+                        const cellUnits = unitsByRotatedCell.get(`${rx},${ry}`);
+                        if (cellUnits && cellUnits.length > 0) {
+                            for (let uIdx = 0; uIdx < cellUnits.length; uIdx++) {
+                                renderBattleUnitEntry(cellUnits[uIdx]);
+                            }
+                        }
                     }
                 }
             }
 
             if (gameState.phase === 'battle') {
-                let allUnits = [
+                const allUnits = [
                     ...getSouthTeamUnits(),
                     ...gameState.enemies.filter(e => isUnitInBattle(e))
                 ];
-                const current = gameState.turnOrder[gameState.currentTurnIndex];
-
-                allUnits.forEach(u => {
-                    const isSouthAi = u.faction === 'south_ai';
-                    const isInvisibleToken = (typeof isUnitInvisible === 'function' && isUnitInvisible(u)) || getUnitCoverLevel(u) > 0;
-                    ctx.save();
-                    if (isInvisibleToken) {
-                        ctx.globalAlpha = ctx.globalAlpha * 0.45;
-                    }
-                    const isMovingUnit = activeMoveAnim && activeMoveAnim.unitId === u.id;
-                    const rawX = isMovingUnit ? activeMoveAnim.renderX : u.x;
-                    const rawY = isMovingUnit ? activeMoveAnim.renderY : u.y;
-                    const maxIdx = GRID_SIZE - 1;
-                    let drawX = rawX;
-                    let drawY = rawY;
-                    if (rotSteps === 1) { drawX = maxIdx - rawY; drawY = rawX; }
-                    else if (rotSteps === 2) { drawX = maxIdx - rawX; drawY = maxIdx - rawY; }
-                    else if (rotSteps === 3) { drawX = rawY; drawY = maxIdx - rawX; }
-
-                    const unitTileX = Math.round(rawX);
-                    const unitTileY = Math.round(rawY);
-                    const liquidSurfaceZ = (typeof hasWaterWalkingPassive === 'function' && hasWaterWalkingPassive(u) && typeof getLiquidSheetHeightAt === 'function')
-                        ? getLiquidSheetHeightAt(unitTileX, unitTileY)
-                        : null;
-                    const groundZ = liquidSurfaceZ !== null
-                        ? liquidSurfaceZ
-                        : (typeof getTileGroundZ === 'function' ? getTileGroundZ(unitTileX, unitTileY) : 0);
-                    const jumpArcZ = (isMovingUnit && activeMoveAnim.jumpArc) ? Math.sin(activeMoveAnim.jumpProgress * Math.PI) * 2.5 : 0;
-                    const bottomZ = clampZCoord(groundZ + jumpArcZ);
-                    const midZ = clampZCoord(bottomZ + 1);
-                    const topZ = clampZCoord(bottomZ + UNIT_HEIGHT);
-                    const sx = centerX + (drawX - drawY) * (tw / 2);
-                    const baseSy = centerY + (drawX + drawY) * (th / 2) + th / 2;
-                    const bottomSy = baseSy - (bottomZ * zStepPx);
-                    const midSy = baseSy - (midZ * zStepPx);
-                    const topSy = baseSy - (topZ * zStepPx);
-                    const sy = midSy;
-                    const isActive = current && current.unit.id === u.id;
-                    const isHighlighted = gameState.highlightedUnitId === u.id;
-                    const isKO = isUnitUnconscious(u);
-
-                    // Team color for inner border & base fill
-                    const teamColor = u.faction === 'enemy'
-                        ? (isKO ? '#991b1b' : '#ef4444')
-                        : (isSouthAi
-                            ? (isKO ? '#065f46' : '#10b981')
-                            : (isKO ? '#1e3a8a' : '#3b82f6'));
-
-                    // Outer border: white for active turn unit, gold for selected/highlighted unit
-                    const outerBorderColor = isHighlighted
-                        ? '#facc15'
-                        : (isActive ? '#ffffff' : null);
-
-                    const dir = rotateFacingDir(u.facing || (u.faction === 'enemy' ? 'S' : 'N'), rotSteps);
-                    const tokenRadius = 13;
-
-                    // Check up-front if this unit has a ready sprite sheet so we know whether to draw the tile ring or token arrow
-                    const unitSheet = !isKO && typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(u.class, u) : null;
-                    const unitCachedImg = unitSheet && typeof getCachedSpriteImage === 'function' ? getCachedSpriteImage(unitSheet.src, u.class) : null;
-                    const hasReadySprite = Boolean(unitSheet && unitCachedImg && unitCachedImg.loaded && !unitCachedImg.failed && unitCachedImg.img?.naturalWidth);
-
-                    if (hasReadySprite) {
-                        // Circular ring projected flat/perpendicular onto the tile the unit stands on (yellow when active/highlighted, white otherwise)
-                        ctx.save();
-                        const tileRingRx = tw * 0.34;
-                        const tileRingRy = th * 0.34;
-                        ctx.beginPath();
-                        ctx.ellipse(sx, bottomSy, tileRingRx, tileRingRy, 0, 0, Math.PI * 2);
-                        ctx.strokeStyle = (isActive || isHighlighted) ? '#facc15' : 'rgba(255, 255, 255, 0.92)';
-                        ctx.lineWidth = (isActive || isHighlighted) ? 2.4 : 1.75;
-                        ctx.stroke();
-                        ctx.restore();
-                    } else {
-                        // Draw Facing Direction Pointer Arrow rotated with the map view (non-sprite units only)
-                        const isoAngles = {
-                            N: Math.atan2(-th, tw),
-                            E: Math.atan2(th, tw),
-                            S: Math.atan2(th, -tw),
-                            W: Math.atan2(-th, -tw)
-                        };
-
-                        const angle = isoAngles[dir] ?? isoAngles.S;
-                        const arrowTipDist = tokenRadius + 10;
-                        const arrowBaseDist = tokenRadius + 2;
-                        const arrowSpread = 0.52;
-
-                        ctx.beginPath();
-                        ctx.moveTo(sx + Math.cos(angle) * arrowTipDist, sy + Math.sin(angle) * arrowTipDist);
-                        ctx.lineTo(sx + Math.cos(angle - arrowSpread) * arrowBaseDist, sy + Math.sin(angle - arrowSpread) * arrowBaseDist);
-                        ctx.lineTo(sx + Math.cos(angle + arrowSpread) * arrowBaseDist, sy + Math.sin(angle + arrowSpread) * arrowBaseDist);
-                        ctx.closePath();
-                        ctx.fillStyle = outerBorderColor || teamColor;
-                        ctx.fill();
-                        ctx.strokeStyle = '#0f172a';
-                        ctx.lineWidth = 1.25;
-                        ctx.stroke();
-
-                        // Draw Unit 2-unit height column: Bottom half (0 to +1) & Top half (+1 to +2)
-                        ctx.save();
-                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
-                        ctx.lineWidth = 2;
-                        ctx.beginPath();
-                        ctx.moveTo(sx, bottomSy);
-                        ctx.lineTo(sx, topSy);
-                        ctx.stroke();
-
-                        // Midpoint marker (+1 above ground) separating bottom half (0..1) and top half (1..2)
-                        ctx.beginPath();
-                        ctx.moveTo(sx - 5, midSy);
-                        ctx.lineTo(sx + 5, midSy);
-                        ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
-                        ctx.lineWidth = 1.25;
-                        ctx.stroke();
-                        ctx.restore();
-
-                        // Outer border ring (white for active turn unit, gold for selected unit)
-                        if (outerBorderColor) {
-                            ctx.beginPath();
-                            ctx.arc(sx, sy, tokenRadius + 3, 0, Math.PI * 2);
-                            ctx.strokeStyle = outerBorderColor;
-                            ctx.lineWidth = 2.5;
-                            ctx.stroke();
-                        }
-                    }
-
-                    const spriteAnimState = isMovingUnit ? 'walk' : 'idle';
-                    const rawSpriteResult = hasReadySprite && typeof drawClampedCharacterSprite === 'function'
-                        ? drawClampedCharacterSprite(ctx, u, sx, sy, tw, th, spriteAnimState, dir, frameNowMs, teamColor)
-                        : false;
-                    const spriteBounds = (rawSpriteResult && typeof rawSpriteResult === 'object')
-                        ? rawSpriteResult
-                        : (rawSpriteResult ? { drawn: true, centerX: sx, centerY: sy, topY: sy - (Math.max(16, th * 2) / 2) } : null);
-                    const drewAnimatedSprite = Boolean(spriteBounds && spriteBounds.drawn);
-
-                    if (!drewAnimatedSprite) {
-                        // Inner circular token clipped around the class icon
-                        ctx.save();
-                        ctx.beginPath();
-                        ctx.arc(sx, sy, tokenRadius, 0, Math.PI * 2);
-                        ctx.fillStyle = isKO
-                            ? (u.faction === 'enemy' ? '#450a0a' : (isSouthAi ? '#022c22' : '#172554'))
-                            : '#121722';
-                        ctx.fill();
-                        ctx.clip();
-
-                        const rasterIcon = getRasterizedClassIcon(u.class);
-                        if (rasterIcon && rasterIcon.loaded && rasterIcon.canvas) {
-                            const iconDrawSize = tokenRadius * 1.55;
-                            ctx.drawImage(
-                                rasterIcon.canvas,
-                                sx - iconDrawSize / 2,
-                                sy - iconDrawSize / 2,
-                                iconDrawSize,
-                                iconDrawSize
-                            );
-                        } else {
-                            // Immediate text failsafe while SVG rasterizes or if class icon is missing
-                            ctx.fillStyle = '#fbbf24';
-                            ctx.font = 'bold 11px Cinzel, serif';
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = 'middle';
-                            const fallbackGlyph = (CLASSES[u.class]?.name || u.class || u.name || '?').slice(0, 2).toUpperCase();
-                            ctx.fillText(fallbackGlyph, sx, sy + 0.5);
-                        }
-                        ctx.restore();
-
-                        // Team-colored inner circular border
-                        ctx.beginPath();
-                        ctx.arc(sx, sy, tokenRadius, 0, Math.PI * 2);
-                        ctx.strokeStyle = teamColor;
-                        ctx.lineWidth = 2.5;
-                        ctx.stroke();
-                    }
-
-                    // Draw Small HP Bar (or MP Bar during Hyoi Gattai) above units
-                    const isAiUnitToken = u.faction === 'enemy' || u.faction === 'south_ai';
-
-                    const barWidth = 28;
-                    const barHeight = 4;
-                    const barCenterX = drewAnimatedSprite ? spriteBounds.centerX : sx;
-                    const barX = barCenterX - barWidth / 2;
-                    const barY = drewAnimatedSprite ? (spriteBounds.topY - barHeight - 6) : (sy - 20);
-
-                    // K.O. countdown pill displayed cleanly above the unit icon & status bar
-                    if (isKO) {
-                        const koVal = typeof u.koTimer === 'number' ? u.koTimer : 3;
-                        const koLabel = `K.O. ${koVal}`;
-                        const pillW = 34;
-                        const pillH = 13;
-                        const pillX = sx - pillW / 2;
-                        const pillY = barY - pillH - 4;
-
-                        ctx.fillStyle = 'rgba(69, 10, 10, 0.95)';
-                        ctx.fillRect(pillX, pillY, pillW, pillH);
-                        ctx.strokeStyle = '#f87171';
-                        ctx.lineWidth = 1;
-                        ctx.strokeRect(pillX, pillY, pillW, pillH);
-
-                        ctx.fillStyle = '#fecaca';
-                        ctx.font = 'bold 9px Inter';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(koLabel, sx, pillY + pillH / 2 + 0.5);
-                    }
-
-                    // Dark background container
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-                    ctx.fillRect(barX - 1, barY - 1, barWidth + 2, barHeight + 2);
-
-                    if (isHyoiGattaiActive(u)) {
-                        const maxMp = isAiUnitToken
-                            ? (u.mpMax || computeCharacterStats(u).mp || 20)
-                            : (computeCharacterStats(u).mp || u.mpMax || 20);
-                        const curMp = Math.max(0, u.mpCurrent ?? maxMp);
-                        const mpRatio = maxMp > 0 ? Math.min(1, Math.max(0, curMp / maxMp)) : 0;
-
-                        // Hyoi Gattai MP Fill (Cyan/Sky)
-                        ctx.fillStyle = mpRatio > 0.25 ? '#06b6d4' : '#38bdf8';
-                        ctx.fillRect(barX, barY, barWidth * mpRatio, barHeight);
-                    } else {
-                        const maxHp = isAiUnitToken
-                            ? (u.hpMax || computeCharacterStats(u).hp)
-                            : computeCharacterStats(u).hp;
-                        const curHp = Math.max(0, u.hpCurrent);
-                        const hpRatio = maxHp > 0 ? Math.min(1, Math.max(0, curHp / maxHp)) : 0;
-
-                        // HP Fill (Green > 50%, Amber > 25%, Red <= 25%)
-                        ctx.fillStyle = hpRatio > 0.5 ? '#22c55e' : (hpRatio > 0.25 ? '#f59e0b' : '#ef4444');
-                        ctx.fillRect(barX, barY, barWidth * hpRatio, barHeight);
-                    }
-
-                    // Thin subtle border
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-                    ctx.lineWidth = 0.75;
-                    ctx.strokeRect(barX - 1, barY - 1, barWidth + 2, barHeight + 2);
-                    // Expanding gold/white flash pulse (turn start & attack target(s))
-                    if (flashUnitIds.includes(u.id)) {
-                        const elapsed = frameNowMs - turnFlashStartTime;
-                        const progress = Math.min(1, elapsed / 650);
-                        const pulseRadius = 14 + Math.sin(progress * Math.PI) * 14;
-                        const pulseAlpha = 1 - progress * 0.75;
-
-                        ctx.beginPath();
-                        ctx.arc(sx, sy, pulseRadius, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(250, 204, 21, ${pulseAlpha * 0.35})`;
-                        ctx.fill();
-                        ctx.strokeStyle = `rgba(254, 240, 138, ${pulseAlpha})`;
-                        ctx.lineWidth = 3;
-                        ctx.stroke();
-                    }
-                    ctx.restore();
-                });
 
                 // Helper: resolves the visual center of a unit's sprite (or +1 midpoint when no sprite is active)
                 const projectCoordOrUnitCenter = (gx, gy, preferredUnitId = null) => {
