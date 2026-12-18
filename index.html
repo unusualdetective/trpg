@@ -210,9 +210,9 @@
             </div>
 
             <!-- Floating Action Result Toast (Above Command & Status Box on Mobile; Centered Between Turn Order & Command Box on Desktop) -->
-            <div id="board-action-toast" onclick="dismissBoardActionToast()" title="Click or press Enter to continue" class="hidden absolute bottom-48 sm:bottom-52 left-2 right-2 sm:left-3 sm:right-3 md:bottom-4 md:left-[236px] md:right-[384px] md:w-fit md:mx-auto max-w-full md:max-w-[calc(100%-620px)] bg-[#121722]/95 backdrop-blur-sm border border-amber-500/70 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 text-xs text-slate-100 shadow-2xl cursor-pointer select-none z-40 flex items-center justify-between gap-2 sm:gap-3 hover:border-amber-400 transition">
-                <div id="board-action-toast-text" class="text-xs font-medium text-slate-100 leading-snug break-words"></div>
-                <div id="board-action-toast-hint" class="text-[10px] font-mono text-amber-400 font-semibold shrink-0">Tap to continue ▸</div>
+            <div id="board-action-toast" onclick="dismissBoardActionToast()" title="Click or press Enter to continue" class="hidden absolute bottom-48 sm:bottom-52 left-2 right-2 sm:left-3 sm:right-3 md:bottom-4 md:left-[236px] md:right-[384px] md:w-fit md:mx-auto max-w-full md:max-w-[calc(100%-620px)] bg-[#121722]/95 backdrop-blur-sm border border-amber-500/70 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 text-xs text-slate-100 shadow-2xl cursor-pointer select-none z-40 flex flex-col items-start gap-1 hover:border-amber-400 transition">
+                <div id="board-action-toast-text" class="text-xs font-medium text-slate-100 leading-snug break-words w-full"></div>
+                <div id="board-action-toast-hint" class="text-[10px] font-mono text-amber-400 font-semibold self-end">Tap to continue ▸</div>
             </div>
 
             <!-- Floating Attack Preview Banner (Above Command & Status Box on Mobile, Bottom Center on Desktop) -->
@@ -2705,9 +2705,19 @@
             magic: 'Cleric'
         };
 
+        function hasDedicatedClassSprite(classKey) {
+            if (!classKey) return false;
+            const clsDef = CLASSES[classKey];
+            return Boolean(
+                CHARACTER_SPRITE_SHEETS[classKey] ||
+                (clsDef?.name && CHARACTER_SPRITE_SHEETS[clsDef.name])
+            );
+        }
+
         function getCharacterSpriteSheet(classKey, unit = null) {
             if (!isCharacterSpritesEnabled() || !classKey) return null;
             const clsDef = CLASSES[classKey];
+            let isFallbackSprite = false;
             let resolvedKey = CHARACTER_SPRITE_SHEETS[classKey]
                 ? classKey
                 : (clsDef?.name && CHARACTER_SPRITE_SHEETS[clsDef.name] ? clsDef.name : null);
@@ -2717,6 +2727,7 @@
                 const type1Role = String(clsDef?.primaryRole || unit?.focusRole || '').toLowerCase().trim();
                 const fallbackClass = ROLE_FALLBACK_SPRITE_CLASS[type1Role] || 'Fighter';
                 resolvedKey = CHARACTER_SPRITE_SHEETS[fallbackClass] ? fallbackClass : null;
+                isFallbackSprite = Boolean(resolvedKey);
             }
 
             const entry = resolvedKey ? CHARACTER_SPRITE_SHEETS[resolvedKey] : null;
@@ -2725,10 +2736,10 @@
             if (entry.male || entry.female) {
                 const genderKey = resolveUnitSpriteGender(unit) || 'female';
                 const chosen = entry[genderKey] || entry.female || entry.male || null;
-                return (chosen && chosen.src) ? chosen : null;
+                return (chosen && chosen.src) ? { ...chosen, isFallbackSprite } : null;
             }
 
-            return entry.src ? entry : null;
+            return entry.src ? { ...entry, isFallbackSprite } : null;
         }
 
         function getCachedSpriteImage(src, fallbackClassKey = null) {
@@ -2857,7 +2868,7 @@
             let row = sheet.idleRotationRow ?? 0;
             let col = sheet.idleDirectionCol?.[isoDir] ?? 0;
 
-            if (sheet.walkRowsByDirection && sheet.walkRowsByDirection[isoDir] !== undefined) {
+            if (animState === 'walk' && sheet.walkRowsByDirection && sheet.walkRowsByDirection[isoDir] !== undefined) {
                 row = sheet.walkRowsByDirection[isoDir];
                 const baseDuration = Math.max(90, Number(sheet.frameDurationMs) || 190);
                 let bonusSpeedGrads = 0;
@@ -2891,6 +2902,7 @@
 
             ctx.save();
             ctx.imageSmoothingEnabled = false;
+            
             const outlined = getTeamOutlinedSpriteCanvas(
                 cached.img,
                 sx,
@@ -6813,18 +6825,29 @@
                     bonusGrads: {},
                     desc: 'Ring (Lv. 2). Starts battle with Survivor. Limit 1 Ring per unit.'
                 },
-                crimson_ring: {
-                    id: 'crimson_ring',
-                    name: 'Crimson Ring',
-                    slot: 'accessory',
-                    accessoryType: 'ring',
-                    accessoryEffect: 'crimson_ring',
-                    level: 0,
-                    element: null,
-                    cost: 80,
-                    bonusGrads: { patk: 1 },
-                    desc: 'Ring (Lv. 0). Grants +1 P.Atk grad and starts battle with 50% HP. Limit 1 Ring per unit.'
-                },
+                ...buildCatalogFromLevels([1, 2, 3, 4, 5, 6, 7, 8, 9], lvl => {
+                    const { tierName, tierSlug } = getGearTierMeta(lvl);
+                    const startHpPct = Math.max(10, 100 - lvl * 10);
+                    const atkGradBonus = 1 + lvl;
+                    const id = `crimson_ring_lv${lvl}`;
+                    return {
+                        [id]: {
+                            id,
+                            name: `${tierName} Crimson Ring`,
+                            slot: 'accessory',
+                            accessoryType: 'ring',
+                            accessoryEffect: 'crimson_ring',
+                            crimsonRingLevel: lvl,
+                            crimsonAttackGrads: atkGradBonus,
+                            crimsonHpThresholdPct: startHpPct,
+                            level: lvl,
+                            element: null,
+                            cost: 75 + lvl * 35,
+                            bonusGrads: {},
+                            desc: `Ring (Lv. ${lvl}). Grants +${atkGradBonus} P.Atk & M.Atk grads when HP <= ${startHpPct}%. Starts battle with HP = ${startHpPct}% (rounded down). Limit 1 Ring per unit.`
+                        }
+                    };
+                }),
                 shield_ring: {
                     id: 'shield_ring',
                     name: 'Shield Ring',
@@ -7604,22 +7627,24 @@
         }
 
         const COUPON_ACCESSORY_SUBGROUPS = [
-            { key: 'gemstone', label: 'Gemstones', order: 1 },
-            { key: 'vial',     label: 'Vials',     order: 2 },
-            { key: 'coating',  label: 'Coating',   order: 3 },
-            { key: 'boots',    label: 'Boots',     order: 4 },
-            { key: 'ring',     label: 'Rings',     order: 5 },
-            { key: 'other',    label: 'Other',     order: 6 }
+            { key: 'zodiac_amulet', label: 'Amulets',   order: 1 },
+            { key: 'boots',         label: 'Boots',     order: 2 },
+            { key: 'coating',       label: 'Coating',   order: 3 },
+            { key: 'gemstone',      label: 'Gemstones', order: 4 },
+            { key: 'ring',          label: 'Rings',     order: 5 },
+            { key: 'vial',          label: 'Vials',     order: 6 },
+            { key: 'other',         label: 'Other',     order: 7 }
         ];
 
         function getCouponAccessorySubgroupMeta(eqItem) {
             const rawType = String(eqItem?.accessoryType || '').toLowerCase();
-            if (rawType === 'gemstone') return COUPON_ACCESSORY_SUBGROUPS[0];
-            if (rawType === 'vial')     return COUPON_ACCESSORY_SUBGROUPS[1];
+            if (rawType === 'zodiac_amulet' || rawType === 'amulet') return COUPON_ACCESSORY_SUBGROUPS[0];
+            if (rawType === 'boots')    return COUPON_ACCESSORY_SUBGROUPS[1];
             if (rawType === 'coating')  return COUPON_ACCESSORY_SUBGROUPS[2];
-            if (rawType === 'boots')    return COUPON_ACCESSORY_SUBGROUPS[3];
+            if (rawType === 'gemstone') return COUPON_ACCESSORY_SUBGROUPS[3];
             if (rawType === 'ring')     return COUPON_ACCESSORY_SUBGROUPS[4];
-            return COUPON_ACCESSORY_SUBGROUPS[5];
+            if (rawType === 'vial')     return COUPON_ACCESSORY_SUBGROUPS[5];
+            return COUPON_ACCESSORY_SUBGROUPS[6];
         }
 
         function getCouponGearGroupMeta(eqItem) {
@@ -11312,10 +11337,15 @@
                 }
                 applied = true;
             }
-            if (hasAccessoryEffect(unit, 'crimson_ring')) {
+            const equippedCrimsonRing = [unit.equipment?.accessory1, unit.equipment?.accessory2]
+                .map(id => (id ? EQUIPMENT_ITEMS[id] : null))
+                .find(it => it && it.accessoryEffect === 'crimson_ring');
+            if (equippedCrimsonRing) {
                 const st = computeCharacterStats(unit);
                 const maxHp = Math.max(1, unit.hpMax || st.hp || 60);
-                unit.hpCurrent = Math.max(1, Math.min(maxHp, Math.ceil(maxHp * 0.5)));
+                const ringLvl = Math.min(9, Math.max(1, parseInt(equippedCrimsonRing.crimsonRingLevel ?? equippedCrimsonRing.level ?? 1, 10) || 1));
+                const hpPct = Math.max(0.1, (100 - ringLvl * 10) / 100);
+                unit.hpCurrent = Math.max(1, Math.min(maxHp, Math.floor(maxHp * hpPct)));
                 applied = true;
             }
             if (hasEquippedPassiveEffect(unit, 'knight_my_body_as_a_shield')) {
@@ -12616,6 +12646,7 @@
             if (!gameState.waterTiles) gameState.waterTiles = {};
             if (!gameState.lavaTiles) gameState.lavaTiles = {};
             if (!gameState.marshTiles) gameState.marshTiles = {};
+            if (!gameState.bridgeTiles) gameState.bridgeTiles = {};
             if (!gameState.columnTiles) gameState.columnTiles = {};
             if (!DYNAMIC_LIGHTING_MODES.includes(gameState.battleConfig.dynamicLighting)) {
                 gameState.battleConfig.dynamicLighting = 'none';
@@ -12953,7 +12984,7 @@
         }
 
         function getCharacterMaxLevel() {
-            const nonTraineeCount = Object.keys(CLASSES).filter(k => k !== 'Trainee').length;
+            const nonTraineeCount = Object.keys(CLASSES).filter(k => k !== 'Trainee' && !isFutureClass(k)).length;
             return nonTraineeCount * 10;
         }
 
@@ -13692,7 +13723,7 @@
                 if (accEff === 'surgical_gloves') score += (unit.class === 'Cleric' || role === 'support') ? 40 : 12;
                 if (accEff === 'start_survivor') score += 50;
                 if (accEff === 'start_mana_shield') score += (role === 'magic' || unit.class === 'Cleric' || unit.class === 'Mage' || unit.class === 'Geomancer') ? 55 : 20;
-                if (accEff === 'crimson_ring') score += (role === 'physical' || unit.class === 'Monk' || unit.class === 'Fighter') ? 42 : 10;
+                if (accEff === 'crimson_ring') score += (role === 'physical' || role === 'magic' || unit.class === 'Monk' || unit.class === 'Fighter' || unit.class === 'Mage') ? 48 : 12;
                 if (accEff === 'magic_quiver') score += (wCat === 'ranged' || unit.class === 'Archer') ? 65 : -20;
                 if (accEff === 'cover_scope') score += (wCat === 'ranged' || unit.class === 'Archer' || unit.class === 'Shinobi') ? 45 : 15;
                 if (accEff === 'talisman_of_regret') score += 52;
@@ -13974,6 +14005,7 @@
                 const ny = y + dy;
                 if (nx < 0 || nx >= size || ny < 0 || ny >= size) return;
                 if (typeof isColumnTile === 'function' && isColumnTile(nx, ny)) return;
+                if (typeof isBridgeTile === 'function' && isBridgeTile(nx, ny)) return;
 
                 const nbrSheetZ = getLiquidSheetHeightAt(nx, ny);
 
@@ -14355,6 +14387,9 @@
 
         function getTileLiquidInfo(x, y) {
             if (typeof x !== 'number' || typeof y !== 'number') {
+                return terrain_liquid(null, 0, 0);
+            }
+            if (typeof isBridgeTile === 'function' && isBridgeTile(x, y)) {
                 return terrain_liquid(null, 0, 0);
             }
             const tileHeight = typeof getTileBottomZ === 'function'
@@ -15330,6 +15365,7 @@
                 char.class || '',
                 char.race || '',
                 char.level ?? 0,
+                char.hpCurrent ?? '',
                 char.fatigue ?? 0,
                 char.x ?? 0,
                 char.y ?? 0,
@@ -15460,6 +15496,22 @@
                 if (inBattle) {
                     extraSpecialGrad += getRoleStatGradBonus(char, key);
                 }
+                if (inBattle && (key === 'patk' || key === 'matk')) {
+                    const crimsonItem = equippedGearIds
+                        .map(id => EQUIPMENT_ITEMS[id])
+                        .find(it => it && it.accessoryEffect === 'crimson_ring');
+                    if (crimsonItem) {
+                        const ringLvl = Math.min(9, Math.max(1, parseInt(crimsonItem.crimsonRingLevel ?? crimsonItem.level ?? 1, 10) || 1));
+                        const thresholdRatio = Math.max(0.1, (100 - ringLvl * 10) / 100);
+                        const rawHpBase = char.baseStats?.hp || 60;
+                        const approxMaxHp = Math.max(1, char.hpMax || Math.ceil(rawHpBase * (1 + levelMultiplier)));
+                        const curHpVal = typeof char.hpCurrent === 'number' ? char.hpCurrent : approxMaxHp;
+                        if (curHpVal > 0 && curHpVal <= Math.floor(approxMaxHp * thresholdRatio)) {
+                            extraSpecialGrad += (1 + ringLvl);
+                        }
+                    }
+                }
+
                 if (inBattle && key === 'patk') {
                     const hasFighterOverflow = char.class === 'Fighter' ||
                         equippedTraits.some(tr => tr && tr.effect === 'fighter_overflow_patk');
@@ -16371,12 +16423,12 @@
                 'accessories',
                 it => it.slot === 'accessory',
                 [
-                    { subKey: 'acc_vials', label: 'Vials', filterFn: it => it.accessoryType === 'vial' },
+                    { subKey: 'acc_amulets', label: 'Amulets', filterFn: it => it.accessoryType === 'zodiac_amulet' || it.accessoryType === 'amulet' },
+                    { subKey: 'acc_boots', label: 'Boots', filterFn: it => it.accessoryType === 'boots' },
                     { subKey: 'acc_coating', label: 'Coating', filterFn: it => it.accessoryType === 'coating' },
                     { subKey: 'acc_gemstones', label: 'Gemstones', filterFn: it => it.accessoryType === 'gemstone' },
-                    { subKey: 'acc_boots', label: 'Boots', filterFn: it => it.accessoryType === 'boots' },
                     { subKey: 'acc_rings', label: 'Rings', filterFn: it => it.accessoryType === 'ring' },
-                    { subKey: 'acc_amulets', label: 'Amulets', filterFn: it => it.accessoryType === 'zodiac_amulet' || it.accessoryType === 'amulet' },
+                    { subKey: 'acc_vials', label: 'Vials', filterFn: it => it.accessoryType === 'vial' },
                     { subKey: 'acc_others', label: 'Others', filterFn: it => !isKnownAccessorySubType(it) }
                 ]
             );
@@ -16708,10 +16760,16 @@
 
                 const accessorySubsections = [
                     {
-                        sectionKey: 'acc_vials',
-                        label: 'Vials',
-                        emptyMsg: 'No unlocked vials yet.',
-                        filterFn: it => it.accessoryType === 'vial'
+                        sectionKey: 'acc_amulets',
+                        label: 'Amulets',
+                        emptyMsg: 'No unlocked amulets yet.',
+                        filterFn: it => it.accessoryType === 'zodiac_amulet' || it.accessoryType === 'amulet'
+                    },
+                    {
+                        sectionKey: 'acc_boots',
+                        label: 'Boots',
+                        emptyMsg: 'No unlocked boots yet.',
+                        filterFn: it => it.accessoryType === 'boots'
                     },
                     {
                         sectionKey: 'acc_coating',
@@ -16726,22 +16784,16 @@
                         filterFn: it => it.accessoryType === 'gemstone'
                     },
                     {
-                        sectionKey: 'acc_boots',
-                        label: 'Boots',
-                        emptyMsg: 'No unlocked boots yet.',
-                        filterFn: it => it.accessoryType === 'boots'
-                    },
-                    {
                         sectionKey: 'acc_rings',
                         label: 'Rings',
                         emptyMsg: 'No unlocked rings yet.',
                         filterFn: it => it.accessoryType === 'ring'
                     },
                     {
-                        sectionKey: 'acc_amulets',
-                        label: 'Amulets',
-                        emptyMsg: 'No unlocked amulets yet.',
-                        filterFn: it => it.accessoryType === 'zodiac_amulet' || it.accessoryType === 'amulet'
+                        sectionKey: 'acc_vials',
+                        label: 'Vials',
+                        emptyMsg: 'No unlocked vials yet.',
+                        filterFn: it => it.accessoryType === 'vial'
                     },
                     {
                         sectionKey: 'acc_others',
@@ -17984,6 +18036,9 @@
                         traceKey = prev.fromKey;
                     }
                     path.reverse();
+                    if (path.length === 0 || path[path.length - 1].x !== targetX || path[path.length - 1].y !== targetY) {
+                        path.push({ x: targetX, y: targetY });
+                    }
                     return path;
                 }
 
@@ -22941,7 +22996,46 @@
             return Boolean(tex && ROAD_TILE_TEXTURES.includes(tex));
         }
 
+        const BRIDGE_MATERIALS = ['stone_road', 'ruined_road', 'dirt_road', 'wood'];
+        const BRIDGE_LIQUIDS = ['water', 'lava', 'marsh'];
+
+        function bridge(material = 'stone_road', liquid = 'water') {
+            const rawMat = String(material || 'stone_road').toLowerCase();
+            const resolvedMat = BRIDGE_MATERIALS.includes(rawMat) ? rawMat : 'stone_road';
+            const rawLiq = String(liquid || 'water').toLowerCase();
+            const resolvedLiq = BRIDGE_LIQUIDS.includes(rawLiq) ? rawLiq : 'water';
+
+            return {
+                type: 'bridge',
+                material: resolvedMat,
+                liquid: resolvedLiq,
+                deckTopZ: 0,       // Material sheet spans Z = 0 to -1
+                deckBottomZ: -1,
+                gapTopZ: -1,       // Empty gap spans Z = -1 to -2
+                gapBottomZ: -2,
+                liquidTopZ: -2,    // Liquid sheet spans Z = -2 to -4 (deep 2)
+                liquidBottomZ: -4,
+                liquidDepth: 2
+            };
+        }
+
+        function getBridgeTileInfo(x, y) {
+            if (!gameState || !gameState.bridgeTiles || typeof x !== 'number' || typeof y !== 'number') {
+                return null;
+            }
+            const ix = Math.round(x);
+            const iy = Math.round(y);
+            const raw = gameState.bridgeTiles[`${ix},${iy}`];
+            if (!raw || typeof raw !== 'object') return null;
+            return bridge(raw.material || 'stone_road', raw.liquid || 'water');
+        }
+
+        function isBridgeTile(x, y) {
+            return Boolean(getBridgeTileInfo(x, y));
+        }
+
         function isRoadTile(x, y) {
+            if (isBridgeTile(x, y)) return true;
             if (typeof isWaterTile === 'function' && isWaterTile(x, y)) return false;
             if (typeof isLavaTile === 'function' && isLavaTile(x, y)) return false;
             if (typeof isMarshTile === 'function' && isMarshTile(x, y)) return false;
@@ -23455,7 +23549,8 @@
             if (gameState && gameState.tileTextures && REGULAR_TILE_TEXTURES.includes(gameState.tileTextures[`${x},${y}`])) {
                 return gameState.tileTextures[`${x},${y}`];
             }
-            return 'grass';
+            const cfgTileset = gameState?.battleConfig?.tileset;
+            return REGULAR_TILE_TEXTURES.includes(cfgTileset) ? cfgTileset : 'grass';
         }
 
         function generateRegularTileTextures(randomize = false) {
@@ -23475,7 +23570,8 @@
                     if (!randomize) {
                         texMap[key] = baseTex;
                     } else {
-                        texMap[key] = REGULAR_TILE_TEXTURES[Math.floor(Math.random() * REGULAR_TILE_TEXTURES.length)];
+                        const nonRoadTextures = REGULAR_TILE_TEXTURES.filter(t => !isRoadTileTexture(t));
+                        texMap[key] = nonRoadTextures[Math.floor(Math.random() * nonRoadTextures.length)];
                     }
                 }
             }
@@ -23891,7 +23987,7 @@
                 biome: 'plains',
                 hasRoad: false,
                 tileset: 'grass',
-                battleBackground: 'dark',
+                battleBackground: 'sky',
                 dynamicLighting: 'none',
                 desc: 'Open grassy plains suitable for standard tactical engagements.'
             },
@@ -23927,6 +24023,17 @@
                 battleBackground: 'river',
                 dynamicLighting: 'none',
                 desc: 'Open prairie bisected by a flowing river with wooden bridge crossings.'
+            },
+            stone_bridge: {
+                id: 'stone_bridge',
+                name: 'Stone Bridge',
+                section: 'prairie',
+                biome: 'plains',
+                hasRoad: true,
+                tileset: 'grass',
+                battleBackground: 'river',
+                dynamicLighting: 'none',
+                desc: 'Grassy prairie crossed by a west-to-east river and a north-to-south stone road with a stone bridge spanning the water.'
             },
             village_prairies: {
                 id: 'village_prairies',
@@ -24238,6 +24345,18 @@
                 cfg.generateLava = false;
                 cfg.generateMarsh = false;
                 cfg.generateBushes = false;
+            } else if (mapDef.id === 'stone_bridge') {
+                cfg.tileset = 'grass';
+                cfg.liquidsEnabled = true;
+                cfg.selectedLiquids = ['water'];
+                cfg.generateWater = true;
+                cfg.liquidStructure = 'none';
+                cfg.generateRivers = false;
+                cfg.generateLava = false;
+                cfg.generateMarsh = false;
+                cfg.generateRoads = true;
+                cfg.roadType = 'stone_road';
+                cfg.generateBushes = false;
             } else if (mapDef.id === 'forest') {
                 cfg.liquidsEnabled = false;
                 cfg.selectedLiquids = [];
@@ -24380,6 +24499,133 @@
             return wp;
         }
 
+        function buildStoneBridgeMapLayout(size) {
+            const targetSize = Math.max(7, parseInt(size, 10) || 15);
+            gameState.gridHeights = {};
+            gameState.tileTextures = {};
+            gameState.tileSlants = {};
+            gameState.tileWallpapers = {};
+            gameState.waterTiles = {};
+            gameState.lavaTiles = {};
+            gameState.marshTiles = {};
+            gameState.bridgeTiles = {};
+            gameState.columnTiles = {};
+            gameState.obstacleTiles = {};
+            gameState.bushTiles = {};
+            gameState.liquidSheetHeights = {};
+
+            for (let y = 0; y < targetSize; y++) {
+                for (let x = 0; x < targetSize; x++) {
+                    const key = `${x},${y}`;
+                    gameState.gridHeights[key] = 0;
+                    gameState.tileTextures[key] = Math.random() < 0.08 ? 'dirt' : 'grass';
+                    gameState.tileSlants[key] = null;
+                }
+            }
+
+            const protectedSpawns = getProtectedSpawnCoordsSet(targetSize);
+            const mid = Math.floor(targetSize / 2);
+            const riverHalfSpan = targetSize <= 9 ? 0 : 1;
+
+            // Bridge & straight road width: 3 on larger maps (>= 15), 2 on smaller/medium maps
+            const roadWidth = targetSize >= 15 ? 3 : 2;
+            const bridgeStartCol = Math.max(1, Math.min(targetSize - 1 - roadWidth, mid - Math.floor(roadWidth / 2)));
+            const bridgeCols = new Set();
+            for (let dx = 0; dx < roadWidth; dx++) {
+                bridgeCols.add(bridgeStartCol + dx);
+            }
+
+            // West-to-east river centerline (straight across the bridge columns, gently meandering outside)
+            const riverCenterByX = new Array(targetSize).fill(mid);
+            const minRiverY = Math.max(2 + riverHalfSpan, 2);
+            const maxRiverY = Math.min(targetSize - 3 - riverHalfSpan, targetSize - 3);
+            let curRiverY = mid;
+
+            for (let x = bridgeStartCol - 1; x >= 0; x--) {
+                if (Math.random() < 0.45) {
+                    const stepY = Math.floor(Math.random() * 3) - 1;
+                    curRiverY = Math.min(maxRiverY, Math.max(minRiverY, curRiverY + stepY));
+                }
+                riverCenterByX[x] = curRiverY;
+            }
+            curRiverY = mid;
+            for (let x = bridgeStartCol + roadWidth; x < targetSize; x++) {
+                if (Math.random() < 0.45) {
+                    const stepY = Math.floor(Math.random() * 3) - 1;
+                    curRiverY = Math.min(maxRiverY, Math.max(minRiverY, curRiverY + stepY));
+                }
+                riverCenterByX[x] = curRiverY;
+            }
+
+            // Build sets of river cells and straight north-to-south road/bridge cells
+            const riverCellDepth = new Map();
+            for (let x = 0; x < targetSize; x++) {
+                const cy = riverCenterByX[x];
+                for (let dy = -riverHalfSpan; dy <= riverHalfSpan; dy++) {
+                    const ry = cy + dy;
+                    if (ry < 2 || ry > targetSize - 3) continue;
+                    const key = `${x},${ry}`;
+                    if (protectedSpawns.has(key)) continue;
+                    const isEdge = riverHalfSpan > 0 && Math.abs(dy) === riverHalfSpan;
+                    riverCellDepth.set(key, isEdge ? 1 : 2);
+                }
+            }
+
+            const roadCells = new Set();
+            for (let y = 0; y < targetSize; y++) {
+                bridgeCols.forEach(rx => {
+                    roadCells.add(`${rx},${y}`);
+                });
+            }
+
+            // Identify river banks: tiles directly adjacent to the river (but not river, road, bridge, or spawn)
+            const bankDirs = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+            const riverBankCells = new Set();
+            for (let y = 0; y < targetSize; y++) {
+                for (let x = 0; x < targetSize; x++) {
+                    const key = `${x},${y}`;
+                    if (riverCellDepth.has(key) || roadCells.has(key) || protectedSpawns.has(key)) continue;
+                    const touchesRiver = bankDirs.some(([dx, dy]) => riverCellDepth.has(`${x + dx},${y + dy}`));
+                    if (touchesRiver) {
+                        riverBankCells.add(key);
+                    }
+                }
+            }
+
+            // Apply terrain: bridge (Z = 0), river banks (dirt/sand at Z = -1), river channel (water surface at Z = -2), and stone road (Z = 0)
+            for (let y = 0; y < targetSize; y++) {
+                for (let x = 0; x < targetSize; x++) {
+                    const key = `${x},${y}`;
+                    const hasRiver = riverCellDepth.has(key);
+                    const hasRoad = roadCells.has(key);
+
+                    if (hasRiver && hasRoad && !protectedSpawns.has(key)) {
+                        const bObj = bridge('stone_road', 'water');
+                        gameState.bridgeTiles[key] = bObj;
+                        gameState.tileTextures[key] = bObj.material;
+                        gameState.gridHeights[key] = bObj.deckTopZ; // Deck at Z = 0
+                    } else if (hasRiver) {
+                        const depth = riverCellDepth.get(key) || 2;
+                        gameState.waterTiles[key] = depth;
+                        // Render water surface at height -2 (1 unit below the -1 river banks)
+                        gameState.liquidSheetHeights[key] = -2;
+                        gameState.gridHeights[key] = -2 - depth;
+                    } else if (hasRoad) {
+                        gameState.tileTextures[key] = 'stone_road';
+                        gameState.gridHeights[key] = 0;
+                    } else if (riverBankCells.has(key)) {
+                        gameState.tileTextures[key] = Math.random() < 0.55 ? 'sand' : 'dirt';
+                        gameState.gridHeights[key] = -1;
+                    }
+                }
+            }
+
+            gameState.cachedLowestTileZ = getLowestAvailableTileZ(gameState.gridHeights);
+            if (typeof invalidateRenderTerrainCache === 'function') {
+                invalidateRenderTerrainCache();
+            }
+        }
+
         function buildPrairieVillageLayout(size) {
             const targetSize = Math.max(7, parseInt(size, 10) || 15);
             if (!gameState.gridHeights) gameState.gridHeights = {};
@@ -24418,9 +24664,7 @@
 
             for (let y = 0; y < targetSize; y++) {
                 roadCols.forEach(rx => {
-                    if (!playerSpawnKeys.has(`${rx},${y}`)) {
-                        gameState.tileTextures[`${rx},${y}`] = 'dirt_road';
-                    }
+                    gameState.tileTextures[`${rx},${y}`] = 'dirt_road';
                 });
             }
 
@@ -25056,8 +25300,14 @@
                             riverMap[k] = 1;
                         }
                         if (!gameState.tileTextures) gameState.tileTextures = {};
-                        if (bandSet.has(k) || Math.abs(y - midY) <= halfSpan + 1) {
+                        const isRiverMap = !isCustomTerrainSettingsEnabled() && getSelectedBattleMapId() === 'river';
+                        if (!isRiverMap && (bandSet.has(k) || Math.abs(y - midY) <= halfSpan + 1)) {
                             gameState.tileTextures[k] = 'wood';
+                            if (riverMap[k]) {
+                                if (!gameState.bridgeTiles) gameState.bridgeTiles = {};
+                                gameState.bridgeTiles[k] = bridge('wood', riverLiquidType);
+                                delete riverMap[k];
+                            }
                         }
                     }
                 }
@@ -25966,6 +26216,9 @@
                 applyWaterTileHeights(gameState.gridHeights, gameState.lavaTiles || {});
                 applyWaterTileHeights(gameState.gridHeights, gameState.marshTiles || {});
             }
+
+
+
             if (typeof invalidateRenderTerrainCache === 'function') {
                 invalidateRenderTerrainCache();
             }
@@ -25988,6 +26241,7 @@
             gameState.tileWallpapers = {};
             gameState.tileSlants = {};
             gameState.liquidSheetHeights = {};
+            gameState.bridgeTiles = {};
             const useCustomOverride = Boolean(cfg.useCustomTerrainSettings);
             const selectedMapId = getSelectedBattleMapId();
             if (!useCustomOverride) {
@@ -26109,6 +26363,58 @@
                 buildGrasslandsMapLayout(GRID_SIZE);
             }
 
+            const isRiverMap = !useCustomOverride && selectedMapId === 'river';
+            if (isRiverMap && gameState.tileTextures) {
+                Object.keys(gameState.tileTextures).forEach(k => {
+                    const isLiq = (gameState.waterTiles && gameState.waterTiles[k]) ||
+                        (gameState.lavaTiles && gameState.lavaTiles[k]) ||
+                        (gameState.marshTiles && gameState.marshTiles[k]);
+                    if (!isLiq) {
+                        gameState.tileTextures[k] = Math.random() < 0.25 ? 'dirt' : 'grass';
+                    }
+                });
+
+                // Lower river water surface to Z = -2 and create Z = -1 dirt/sand river banks along the shoreline
+                if (!gameState.liquidSheetHeights) gameState.liquidSheetHeights = {};
+                const riverKeys = Object.keys(gameState.waterTiles || {});
+                const bankNeighborOffsets = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+
+                riverKeys.forEach(wKey => {
+                    const depth = Math.max(1, Number(gameState.waterTiles[wKey]) || 1);
+                    gameState.liquidSheetHeights[wKey] = -2;
+                    gameState.gridHeights[wKey] = -2 - depth;
+                });
+
+                riverKeys.forEach(wKey => {
+                    const [wx, wy] = wKey.split(',').map(Number);
+                    bankNeighborOffsets.forEach(([dx, dy]) => {
+                        const bx = wx + dx;
+                        const by = wy + dy;
+                        if (bx < 0 || bx >= GRID_SIZE || by < 0 || by >= GRID_SIZE) return;
+                        const bKey = `${bx},${by}`;
+                        if (gameState.waterTiles[bKey] || protectedSpawns.has(bKey)) return;
+                        if (typeof isBridgeTile === 'function' && isBridgeTile(bx, by)) return;
+                        const curTex = gameState.tileTextures ? gameState.tileTextures[bKey] : '';
+                        if (isRoadTileTexture(curTex)) return;
+                        gameState.tileTextures[bKey] = Math.random() < 0.55 ? 'sand' : 'dirt';
+                        gameState.gridHeights[bKey] = -1;
+                    });
+                });
+
+                gameState.cachedLowestTileZ = getLowestAvailableTileZ(gameState.gridHeights);
+                if (typeof invalidateRenderTerrainCache === 'function') {
+                    invalidateRenderTerrainCache();
+                }
+            }
+
+            const isStoneBridgeMap = !useCustomOverride && selectedMapId === 'stone_bridge';
+            if (isStoneBridgeMap) {
+                buildStoneBridgeMapLayout(GRID_SIZE);
+                if (typeof invalidateRenderTerrainCache === 'function') {
+                    invalidateRenderTerrainCache();
+                }
+            }
+
             const isVillagePrairiesMap = !useCustomOverride && selectedMapId === 'village_prairies';
             if (isVillagePrairiesMap) {
                 buildPrairieVillageLayout(GRID_SIZE);
@@ -26125,7 +26431,7 @@
                 }
             }
 
-            if (!isVillagePrairiesMap && (cfg.generateRoads || isWoodsRoadMap || isWoodsCrossroadsMap)) {
+            if (!isVillagePrairiesMap && !isStoneBridgeMap && (cfg.generateRoads || isWoodsRoadMap || isWoodsCrossroadsMap)) {
                 generateRoadTiles(
                     GRID_SIZE,
                     (isWoodsRoadMap || isWoodsCrossroadsMap) ? 'dirt_road' : (cfg.roadType || 'dirt_road'),
@@ -27891,6 +28197,24 @@
                     ? (obs.visualTexture === 'palm_tree' ? 'Palm Tree' : (obs.visualTexture === 'cactus' ? 'Cactus' : (obs.visualTexture === 'snow_tree' ? 'Snow Tree' : (obs.visualTexture === 'boulder' ? 'Boulder' : 'Tree'))))
                     : (obs.visualTexture === 'greek_pillar' ? 'Greek Pillar' : 'Square Column');
                 return `Terrain Type: Obstacle — ${styleLabel} (Height ${obs.height}; blocks movement, jump, sight, targeting & projectiles)`;
+            }
+
+            const bridgeInfo = typeof getBridgeTileInfo === 'function' ? getBridgeTileInfo(x, y) : null;
+            if (bridgeInfo) {
+                const matNames = {
+                    stone_road: 'Stone',
+                    ruined_road: 'Ruined Stone',
+                    dirt_road: 'Dirt',
+                    wood: 'Wood'
+                };
+                const liqNames = {
+                    water: 'Water',
+                    lava: 'Lava',
+                    marsh: 'Marsh'
+                };
+                const matLabel = matNames[bridgeInfo.material] || 'Stone';
+                const liqLabel = liqNames[bridgeInfo.liquid] || 'Water';
+                return `Terrain Type: ${matLabel} Bridge over ${liqLabel} (Deck Z: 0 to -1, Gap Z: -1 to -2, Deep 2 ${liqLabel} at Z: -2 to -4 — Walkable road, no submergence)`;
             }
 
             const activeTurn = gameState.turnOrder?.[gameState.currentTurnIndex];
@@ -31633,42 +31957,67 @@
 
             const finishEnemyTurn = (moved) => {
                 if (gameState.phase !== 'battle') return;
+                let finalFacingDir = enemy.facing || 'S';
                 if (moved) {
-                    const fVec = FACING_VECTORS[enemy.facing || 'S'];
-                    if (fVec) {
-                        const nx = enemy.x + fVec.dx;
-                        const ny = enemy.y + fVec.dy;
-                        if (nx >= 0 && nx < GRID_SIZE && ny >= 0 && ny < GRID_SIZE) {
-                            enemy.facing = getStepDirection(enemy.x, enemy.y, nx, ny, enemy.facing);
+                    const aliveOpponents = getLivingSideUnits(false);
+                    if (aliveOpponents.length > 0) {
+                        finalFacingDir = getBestFacingTowardTargets(enemy, aliveOpponents);
+                    } else {
+                        const fVec = FACING_VECTORS[enemy.facing || 'S'];
+                        if (fVec) {
+                            const nx = enemy.x + fVec.dx;
+                            const ny = enemy.y + fVec.dy;
+                            if (nx >= 0 && nx < GRID_SIZE && ny >= 0 && ny < GRID_SIZE) {
+                                finalFacingDir = getStepDirection(enemy.x, enemy.y, nx, ny, enemy.facing);
+                            }
                         }
                     }
                 }
                 if (!enemy.hasAttacked) applyKnightDefensiveStanceIfEligible(enemy);
-                const facingLabel = FACING_VECTORS[enemy.facing || 'S']?.label || enemy.facing;
+                const facingLabel = FACING_VECTORS[finalFacingDir]?.label || finalFacingDir;
                 const moveSummary = moved
                     ? `Moved to (${enemy.x}, ${enemy.y}) and ended turn facing ${facingLabel}`
                     : `Ended turn at (${enemy.x}, ${enemy.y}) facing ${facingLabel}`;
                 recordTurnEvent(moveSummary);
-                if (gameState.isAiVsAiBattle) {
-                    showBoardActionToast(enemy.name, moveSummary, () => endUnitTurn());
+
+                const applyFinalFacingAndEnd = () => {
+                    enemy.facing = finalFacingDir;
+                    if (gameState.isAiVsAiBattle) {
+                        showBoardActionToast(enemy.name, moveSummary, () => endUnitTurn());
+                    } else {
+                        setTimeout(() => {
+                            if (gameState.phase === 'battle') endUnitTurn();
+                        }, 180);
+                    }
+                };
+
+                if (moved && finalFacingDir !== enemy.facing) {
+                    isTurnTransitioning = true;
+                    updateCommandsTab();
+                    setTimeout(() => {
+                        if (gameState.phase === 'battle') applyFinalFacingAndEnd();
+                    }, 220);
                 } else {
-                    endUnitTurn();
+                    applyFinalFacingAndEnd();
                 }
             };
 
             const aiTurnGen = activeTurnGenerationId;
             const finishAiPlanTurn = (movedWithoutActing) => {
                 if (aiTurnGen !== activeTurnGenerationId) return;
-                if (!movedWithoutActing) {
-                    const aliveOpponents = getLivingSideUnits(false);
-                    if (aliveOpponents.length > 0) {
-                        enemy.facing = getBestFacingTowardTargets(enemy, aliveOpponents);
-                    }
-                }
                 checkBattleOver();
                 if (gameState.phase === 'battle') {
                     isTurnTransitioning = true;
                     updateCommandsTab();
+                    const aliveOpponents = getLivingSideUnits(false);
+                    const finalFacingDir = (!movedWithoutActing && aliveOpponents.length > 0)
+                        ? getBestFacingTowardTargets(enemy, aliveOpponents)
+                        : null;
+                    setTimeout(() => {
+                        if (aiTurnGen === activeTurnGenerationId && gameState.phase === 'battle' && finalFacingDir) {
+                            enemy.facing = finalFacingDir;
+                        }
+                    }, 220);
                     setTimeout(() => {
                         if (aiTurnGen === activeTurnGenerationId && gameState.phase === 'battle') {
                             endUnitTurn();
@@ -32062,22 +32411,30 @@
                     }
                 }
 
+                if (isSling) {
+                    const canReachTargetWithOtherAttack = Boolean(
+                        targetObj &&
+                        typeof targetObj.x === 'number' &&
+                        precomputedAttacks.some(m => {
+                            if (!m || !m.atk) return false;
+                            if (m.atk.actionId === 'sling' || m.atk.name === 'Sling') return false;
+                            return isTargetInActionRange(moveTile, targetObj.x, targetObj.y, m.atkMaxR, m.atkDir, m.atkMinR);
+                        })
+                    );
+                    if (canReachTargetWithOtherAttack) {
+                        return -9999;
+                    }
+                }
+
                 if (clsName === 'Fighter') {
                     if (isWarCry) {
                         const hasPatkBuff = Boolean(actor.buffCounters?.patk_buff);
                         adj += hasPatkBuff ? -900 : 850;
-                    } else if (!attackSpec?.isBasic) {
+                    } else if (!attackSpec?.isBasic && !isSling) {
                         adj += ((attackSpec?.mult || 1) * 320);
                     }
                     if (isSling) {
-                        const hasMeleeOptionHere = precomputedAttacks.some(m =>
-                            !m.atk?.isBasic &&
-                            m.atk?.actionId !== 'sling' &&
-                            m.atk?.name !== 'Sling' &&
-                            targetObj &&
-                            isTargetInActionRange(moveTile, targetObj.x, targetObj.y, m.atkMaxR, m.atkDir, m.atkMinR)
-                        );
-                        adj += hasMeleeOptionHere ? -1600 : 120;
+                        adj += 120;
                     }
                 } else if (clsName === 'Gaucho') {
                     const isMacheteDance = atkId === 'viper_strike' || atkName === 'Machete Dance';
@@ -32510,6 +32867,15 @@
                     } else {
                         if (minFoeDistAtTile >= 3) adj += 650;
                         else if (minFoeDistAtTile <= 1) adj -= 800;
+                    }
+                }
+
+                // AI Note: Units wearing a Crimson Ring are glass cannons meant for attacking—prioritize offensive strikes over passive stalling
+                if (typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(actor, 'crimson_ring')) {
+                    if (!isHealAct && !isBuffSkill && targetObj && typeof targetObj.id === 'string' && !isAllyUnit(targetObj)) {
+                        adj += 950;
+                    } else if (isBuffSkill) {
+                        adj -= 500;
                     }
                 }
 
@@ -36319,6 +36685,12 @@
                 // Cactus cannot generate on stone, grass, snow, and roads
                 return normTile === 'sand' || normTile === 'dirt';
             }
+            if (treeTex === 'palm_tree') {
+                return normTile === 'sand' || normTile === 'dirt';
+            }
+            if (treeTex === 'boulder') {
+                return normTile === 'stone' || normTile === 'dirt' || normTile === 'grass';
+            }
             if (treeTex === 'snow_tree') {
                 // Snow trees cannot generate on stone, sand, grass, and roads
                 return normTile === 'snow' || normTile === 'dirt';
@@ -36409,6 +36781,10 @@
         }
 
         function getTileGroundZ(x, y) {
+            const bridgeInfo = typeof getBridgeTileInfo === 'function' ? getBridgeTileInfo(x, y) : null;
+            if (bridgeInfo) {
+                return bridgeInfo.deckTopZ; // 0
+            }
             const obs = getTileObstacleInfo(x, y);
             if (obs.type) {
                 return clampTerrainZ(Math.min(5, Math.max(3, obs.visualHeight ?? obs.height ?? 3)));
@@ -37956,7 +38332,8 @@
 
             for (let y = 0; y < size; y++) {
                 for (let x = 0; x < size; x++) {
-                    const bottomZ = getTileBottomZ(x, y);
+                    const bridgeSnap = typeof getBridgeTileInfo === 'function' ? getBridgeTileInfo(x, y) : null;
+                    const bottomZ = bridgeSnap ? bridgeSnap.liquidBottomZ : getTileBottomZ(x, y);
                     if (bottomZ < minBoardZ) minBoardZ = bottomZ;
 
                     const obstacle = getTileObstacleInfo(x, y);
@@ -38120,7 +38497,10 @@
                     if (rasterIcon && rasterIcon.loaded && rasterIcon.canvas) {
                         ctx.save();
                         ctx.clip();
-                        ctx.globalAlpha = ctx.globalAlpha * 0.38;
+                        const usesTemporarySprite = Boolean(unitSheet?.isFallbackSprite) || !hasDedicatedClassSprite(u.class);
+                        if (!usesTemporarySprite) {
+                            ctx.globalAlpha = ctx.globalAlpha * 0.38;
+                        }
                         const iconW = tileRingRx * 1.45;
                         const iconH = tileRingRy * 1.45;
                         ctx.drawImage(
@@ -38840,13 +39220,14 @@
                     const isGrasslandsActiveBorderWall = false;
                     const grasslandsDirtBorderDropPx = 0;
 
+                    const isBridgeCell = typeof isBridgeTile === 'function' && isBridgeTile(x, y);
                     const isOuterRightEdge = rx === GRID_SIZE - 1;
                     const rightNbrCell = !isOuterRightEdge ? getRotatedCell(rx + 1, ry) : null;
                     const rightNbrSlanted = Boolean(rightNbrCell && rightNbrCell.isSlanted);
                     const frontRightNeighborZ = isOuterRightEdge
                         ? (minBoardZ - 1)
                         : ((rightNbrCell ? rightNbrCell.bottomZ : 0) - (rightNbrSlanted ? 1 : 0));
-                    if (tileZ > frontRightNeighborZ || grasslandsDirtBorderDropPx > 0) {
+                    if (!isBridgeCell && (tileZ > frontRightNeighborZ || grasslandsDirtBorderDropPx > 0)) {
                         const dropPx = grasslandsDirtBorderDropPx > 0
                             ? grasslandsDirtBorderDropPx
                             : (tileZ - frontRightNeighborZ) * zStepPx;
@@ -38888,7 +39269,7 @@
                     const frontLeftNeighborZ = isOuterLeftEdge
                         ? (minBoardZ - 1)
                         : ((leftNbrCell ? leftNbrCell.bottomZ : 0) - (leftNbrSlanted ? 1 : 0));
-                    if (tileZ > frontLeftNeighborZ || grasslandsDirtBorderDropPx > 0) {
+                    if (!isBridgeCell && (tileZ > frontLeftNeighborZ || grasslandsDirtBorderDropPx > 0)) {
                         const dropPx = grasslandsDirtBorderDropPx > 0
                             ? grasslandsDirtBorderDropPx
                             : (tileZ - frontLeftNeighborZ) * zStepPx;
@@ -38924,8 +39305,236 @@
                         }
                     }
 
-                    // Always render the regular base tile first
-                    renderRegularTileSurface(ctx, x, y, sx, sy, tw, th, isMeadowTile);
+                    const drawLiquidFillColumn = (topSy, botSy, isLavaKind, alphaScale = 1) => {
+                        if (botSy <= topSy + 0.2) return;
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(sx - tw / 2, topSy + th / 2);
+                        ctx.lineTo(sx, topSy + th);
+                        ctx.lineTo(sx + tw / 2, topSy + th / 2);
+                        ctx.lineTo(sx + tw / 2, botSy + th / 2);
+                        ctx.lineTo(sx, botSy + th);
+                        ctx.lineTo(sx - tw / 2, botSy + th / 2);
+                        ctx.closePath();
+                        if (isLavaKind) {
+                            const colGrad = ctx.createLinearGradient(sx, topSy, sx, botSy + th);
+                            colGrad.addColorStop(0, `rgba(250, 204, 21, ${(0.65 * alphaScale).toFixed(3)})`);
+                            colGrad.addColorStop(0.55, `rgba(249, 115, 22, ${(0.62 * alphaScale).toFixed(3)})`);
+                            colGrad.addColorStop(1, `rgba(194, 65, 12, ${(0.58 * alphaScale).toFixed(3)})`);
+                            ctx.fillStyle = colGrad;
+                        } else {
+                            ctx.fillStyle = `rgba(2, 132, 199, ${(0.42 * alphaScale).toFixed(3)})`;
+                        }
+                        ctx.fill();
+                        ctx.restore();
+                    };
+
+                    const bridgeInfo = typeof getBridgeTileInfo === 'function' ? getBridgeTileInfo(x, y) : null;
+                    if (bridgeInfo) {
+                        const liqBottomSy = centerY + (rx + ry) * (th / 2) - (bridgeInfo.liquidBottomZ * zStepPx); // Z = -4
+                        const liqTopSy = centerY + (rx + ry) * (th / 2) - (bridgeInfo.liquidTopZ * zStepPx);       // Z = -2
+                        const deckBottomSy = centerY + (rx + ry) * (th / 2) - (bridgeInfo.deckBottomZ * zStepPx); // Z = -1
+                        const deckTopSy = centerY + (rx + ry) * (th / 2) - (bridgeInfo.deckTopZ * zStepPx);       // Z = 0
+                        const pulse = 0.5 + 0.5 * Math.sin(frameNowMs * 0.003 + (x + y) * 0.65);
+
+                        // 1. Riverbed & deep-2 liquid sheet underneath (Z = -2 to -4)
+                        const prevTexBridge = gameState.tileTextures ? gameState.tileTextures[`${x},${y}`] : undefined;
+                        if (!gameState.tileTextures) gameState.tileTextures = {};
+                        gameState.tileTextures[`${x},${y}`] = 'dirt';
+                        renderRegularTileSurface(ctx, x, y, sx, liqBottomSy, tw, th, true);
+
+                        if (bridgeInfo.liquid === 'lava') {
+                            drawLiquidFillColumn(liqTopSy, liqBottomSy, true, 0.72);
+                            const lavaPts = [
+                                { x: sx,          y: liqTopSy },
+                                { x: sx + tw / 2, y: liqTopSy + th / 2 },
+                                { x: sx,          y: liqTopSy + th },
+                                { x: sx - tw / 2, y: liqTopSy + th / 2 }
+                            ];
+                            drawLavaTileSurface(ctx, lavaPts, 2, frameNowMs, []);
+                        } else if (bridgeInfo.liquid === 'marsh') {
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.moveTo(sx - tw / 2, liqTopSy + th / 2);
+                            ctx.lineTo(sx, liqTopSy + th);
+                            ctx.lineTo(sx + tw / 2, liqTopSy + th / 2);
+                            ctx.lineTo(sx + tw / 2, liqBottomSy + th / 2);
+                            ctx.lineTo(sx, liqBottomSy + th);
+                            ctx.lineTo(sx - tw / 2, liqBottomSy + th / 2);
+                            ctx.closePath();
+                            ctx.fillStyle = 'rgba(101, 163, 13, 0.52)';
+                            ctx.fill();
+
+                            ctx.beginPath();
+                            ctx.moveTo(sx, liqTopSy);
+                            ctx.lineTo(sx + tw / 2, liqTopSy + th / 2);
+                            ctx.lineTo(sx, liqTopSy + th);
+                            ctx.lineTo(sx - tw / 2, liqTopSy + th / 2);
+                            ctx.closePath();
+                            ctx.fillStyle = `rgba(132, 204, 22, ${(0.30 + pulse * 0.10).toFixed(3)})`;
+                            ctx.fill();
+                            ctx.strokeStyle = `rgba(190, 242, 100, ${(0.50 + pulse * 0.18).toFixed(3)})`;
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+                            ctx.restore();
+                        } else {
+                            drawLiquidFillColumn(liqTopSy, liqBottomSy, false, 0.85);
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.moveTo(sx, liqTopSy);
+                            ctx.lineTo(sx + tw / 2, liqTopSy + th / 2);
+                            ctx.lineTo(sx, liqTopSy + th);
+                            ctx.lineTo(sx - tw / 2, liqTopSy + th / 2);
+                            ctx.closePath();
+                            ctx.fillStyle = `rgba(56, 189, 248, ${(0.24 + pulse * 0.10).toFixed(3)})`;
+                            ctx.fill();
+                            ctx.strokeStyle = `rgba(186, 230, 253, ${(0.42 + pulse * 0.18).toFixed(3)})`;
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+
+                        // 2. Open 1-unit hollow gap (Z = -1 to -2) with dark archway shadow, then suspended Bridge Deck Sheet (Z = 0 to -1)
+                        const deckThicknessPx = Math.max(2, deckBottomSy - deckTopSy);
+                        const gapHeightPx = Math.max(2, liqTopSy - deckBottomSy);
+                        const bridgeWallPal = WALL_PALETTE_BY_TEX[bridgeInfo.material] || WALL_PALETTE_BY_TEX.stone_road;
+                        const bx = sx;
+                        const by = deckTopSy + th;
+                        const cornerRx = sx + tw / 2;
+                        const cornerRy = deckTopSy + th / 2;
+                        const cornerLx = sx - tw / 2;
+                        const cornerLy = deckTopSy + th / 2;
+
+                        const rightLogical = unrotateGridCoords(rx + 1, ry, rotSteps);
+                        const hasRightBridgeNbr = rx < GRID_SIZE - 1 && isBridgeTile(rightLogical.x, rightLogical.y);
+                        const leftLogical = unrotateGridCoords(rx, ry + 1, rotSteps);
+                        const hasLeftBridgeNbr = ry < GRID_SIZE - 1 && isBridgeTile(leftLogical.x, leftLogical.y);
+
+                        // Front-right deck rim wall (1-unit thick slab at Z = 0..-1, leaving Z = -1..-2 completely empty)
+                        if (!hasRightBridgeNbr) {
+                            ctx.beginPath();
+                            ctx.moveTo(bx, by);
+                            ctx.lineTo(cornerRx, cornerRy);
+                            ctx.lineTo(cornerRx, cornerRy + deckThicknessPx);
+                            ctx.lineTo(bx, by + deckThicknessPx);
+                            ctx.closePath();
+                            ctx.fillStyle = bridgeWallPal.rightFill;
+                            ctx.fill();
+                            ctx.strokeStyle = bridgeWallPal.stroke;
+                            ctx.stroke();
+                        }
+
+                        // Front-left deck rim wall (1-unit thick slab at Z = 0..-1, leaving Z = -1..-2 completely empty)
+                        if (!hasLeftBridgeNbr) {
+                            ctx.beginPath();
+                            ctx.moveTo(cornerLx, cornerLy);
+                            ctx.lineTo(bx, by);
+                            ctx.lineTo(bx, by + deckThicknessPx);
+                            ctx.lineTo(cornerLx, cornerLy + deckThicknessPx);
+                            ctx.closePath();
+                            ctx.fillStyle = bridgeWallPal.leftFill;
+                            ctx.fill();
+                            ctx.strokeStyle = bridgeWallPal.stroke;
+                            ctx.stroke();
+                        }
+
+                        // Top road material surface of the bridge at Z = 0
+                        gameState.tileTextures[`${x},${y}`] = bridgeInfo.material;
+                        renderRegularTileSurface(ctx, x, y, sx, deckTopSy, tw, th, true);
+
+                        if (prevTexBridge === undefined) {
+                            delete gameState.tileTextures[`${x},${y}`];
+                        } else {
+                            gameState.tileTextures[`${x},${y}`] = prevTexBridge;
+                        }
+
+                        // Guardrails along any bridge edge adjacent to water/liquid
+                        const isLiquidNeighbor = (nx, ny) => {
+                            if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) return false;
+                            if (isBridgeTile(nx, ny)) return false;
+                            return (typeof isWaterTile === 'function' && isWaterTile(nx, ny)) ||
+                                (typeof isLavaTile === 'function' && isLavaTile(nx, ny)) ||
+                                (typeof isMarshTile === 'function' && isMarshTile(nx, ny));
+                        };
+
+                        const deckCorners = [
+                            { vx: sx,          vy: deckTopSy },          // Top corner:    (rx, ry)
+                            { vx: sx + tw / 2, vy: deckTopSy + th / 2 }, // Right corner:  (rx+1, ry)
+                            { vx: sx,          vy: deckTopSy + th },     // Bottom corner: (rx+1, ry+1)
+                            { vx: sx - tw / 2, vy: deckTopSy + th / 2 }  // Left corner:   (rx, ry+1)
+                        ];
+
+                        const guardEdges = [
+                            { drx: 0,  dry: -1, cA: deckCorners[0], cB: deckCorners[1] }, // Top-right edge
+                            { drx: 1,  dry: 0,  cA: deckCorners[1], cB: deckCorners[2] }, // Bottom-right edge
+                            { drx: 0,  dry: 1,  cA: deckCorners[3], cB: deckCorners[2] }, // Bottom-left edge
+                            { drx: -1, dry: 0,  cA: deckCorners[0], cB: deckCorners[3] }  // Top-left edge
+                        ];
+
+                        const isWoodBridge = bridgeInfo.material === 'wood';
+                        const railFill = isWoodBridge ? '#9a6534' : '#94a3b8';
+                        const railTopHighlight = isWoodBridge ? '#f5c48a' : '#e2e8f0';
+                        const railStroke = isWoodBridge ? '#361f0b' : '#334155';
+                        const railHeightPx = Math.max(4, 6.5 * gameState.zoom);
+                        const railWidthPx = Math.max(2, 3.2 * gameState.zoom);
+
+                        ctx.save();
+                        ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
+
+                        guardEdges.forEach(edge => {
+                            const nbrLogical = unrotateGridCoords(rx + edge.drx, ry + edge.dry, rotSteps);
+                            if (!isLiquidNeighbor(nbrLogical.x, nbrLogical.y)) return;
+
+                            const { cA, cB } = edge;
+
+                            // Vertical end posts at both ends of the bridge edge
+                            [cA, cB].forEach(pt => {
+                                ctx.fillStyle = railFill;
+                                ctx.strokeStyle = railStroke;
+                                ctx.lineWidth = Math.max(1, 1.1 * gameState.zoom);
+                                ctx.fillRect(pt.vx - railWidthPx * 0.5, pt.vy - railHeightPx, railWidthPx, railHeightPx);
+                                ctx.strokeRect(pt.vx - railWidthPx * 0.5, pt.vy - railHeightPx, railWidthPx, railHeightPx);
+                            });
+
+                            // Mid-span baluster post
+                            const midX = (cA.vx + cB.vx) * 0.5;
+                            const midY = (cA.vy + cB.vy) * 0.5;
+                            ctx.fillStyle = railFill;
+                            ctx.strokeStyle = railStroke;
+                            ctx.lineWidth = Math.max(0.9, 1.0 * gameState.zoom);
+                            ctx.fillRect(midX - railWidthPx * 0.4, midY - railHeightPx * 0.9, railWidthPx * 0.8, railHeightPx * 0.9);
+                            ctx.strokeRect(midX - railWidthPx * 0.4, midY - railHeightPx * 0.9, railWidthPx * 0.8, railHeightPx * 0.9);
+
+                            // Top guardrail beam spanning from cA to cB
+                            const beamTopYOffset = railHeightPx * 0.85;
+                            const beamBotYOffset = railHeightPx * 0.48;
+                            ctx.beginPath();
+                            ctx.moveTo(cA.vx, cA.vy - beamTopYOffset);
+                            ctx.lineTo(cB.vx, cB.vy - beamTopYOffset);
+                            ctx.lineTo(cB.vx, cB.vy - beamBotYOffset);
+                            ctx.lineTo(cA.vx, cA.vy - beamBotYOffset);
+                            ctx.closePath();
+                            ctx.fillStyle = railFill;
+                            ctx.fill();
+                            ctx.strokeStyle = railStroke;
+                            ctx.lineWidth = Math.max(1, 1.15 * gameState.zoom);
+                            ctx.stroke();
+
+                            // Sunlit bevel highlight along top of the guardrail
+                            ctx.beginPath();
+                            ctx.moveTo(cA.vx, cA.vy - beamTopYOffset);
+                            ctx.lineTo(cB.vx, cB.vy - beamTopYOffset);
+                            ctx.strokeStyle = railTopHighlight;
+                            ctx.lineWidth = Math.max(0.9, 1.1 * gameState.zoom);
+                            ctx.stroke();
+                        });
+
+                        ctx.restore();
+                    } else {
+                        // Always render the regular base tile first
+                        renderRegularTileSurface(ctx, x, y, sx, sy, tw, th, isMeadowTile);
+                    }
 
                     const bushInfo = getBushInfoAt(x, y);
                     const bushHeight = bushInfo.height;
@@ -39500,30 +40109,6 @@
                             ctx.fill();
                         }
                     }
-
-                    const drawLiquidFillColumn = (topSy, botSy, isLavaKind, alphaScale = 1) => {
-                        if (botSy <= topSy + 0.2) return;
-                        ctx.save();
-                        ctx.beginPath();
-                        ctx.moveTo(sx - tw / 2, topSy + th / 2);
-                        ctx.lineTo(sx, topSy + th);
-                        ctx.lineTo(sx + tw / 2, topSy + th / 2);
-                        ctx.lineTo(sx + tw / 2, botSy + th / 2);
-                        ctx.lineTo(sx, botSy + th);
-                        ctx.lineTo(sx - tw / 2, botSy + th / 2);
-                        ctx.closePath();
-                        if (isLavaKind) {
-                            const colGrad = ctx.createLinearGradient(sx, topSy, sx, botSy + th);
-                            colGrad.addColorStop(0, `rgba(250, 204, 21, ${(0.65 * alphaScale).toFixed(3)})`);
-                            colGrad.addColorStop(0.55, `rgba(249, 115, 22, ${(0.62 * alphaScale).toFixed(3)})`);
-                            colGrad.addColorStop(1, `rgba(194, 65, 12, ${(0.58 * alphaScale).toFixed(3)})`);
-                            ctx.fillStyle = colGrad;
-                        } else {
-                            ctx.fillStyle = `rgba(2, 132, 199, ${(0.42 * alphaScale).toFixed(3)})`;
-                        }
-                        ctx.fill();
-                        ctx.restore();
-                    };
 
                     const lavaDepth = typeof getLavaTileDepth === 'function' ? getLavaTileDepth(x, y) : 0;
                     if (lavaDepth === 1 || lavaDepth === 2) {
