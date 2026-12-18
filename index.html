@@ -1752,20 +1752,20 @@
             },
             
             Cleric: {
-                name: 'Cleric',
+                name: 'Yatiri',
                 primaryRole: 'magic',
                 secondaryRole: 'magic',
                 tertiaryRole: 'Healing',
                 classTier: 1,
                 row: ['front'],
-                desc: 'Spellcaster focused on basic healing and protection',
+                desc: 'A healer from the Kallawaya tribe in Bolivia who travels the Andes in search of patients.',
                 allowedWeapons: ['rod', 'staff'],
                 allowedArmor: ['light'],
                 allowedOffHands: ['bead'],
                 requires: { class: 'Trainee', level: 0 },
                 trait: {
                     id: 'trait_cleric',
-                    name: 'Divine Grace',
+                    name: 'Machaj Juyay',
                     desc: 'Heals an extra +1 grad HP with items and skills. Overflow effect: increase the bonus by an extra +1 grad for each overflow point.',
                     effect: 'divine_grace'
                 },
@@ -1967,7 +1967,7 @@
                 trait: {
                     id: 'trait_itako',
                     name: 'Jouka No Ya',
-                    desc: 'Converts any P.Atk grads granted by equipped bows into M.Atk grads, makes equipped bows Magic weapons (overwriting the Enchanted tag from gemstones while keeping their element), and converts all skills that require bows into Magic skills. Overflow effect: While possessed, increase max range of basic attack and itako skills by overflow points. While not possessed, decrease min range of basic attack and itako skills by overflow points (min 1).',
+                    desc: 'Fixes innate elemental damage to Light (overriding Zodiac sign element, while still allowing equipped Gemstones to override it). Converts any P.Atk grads granted by equipped bows into M.Atk grads, makes equipped bows Magic weapons, and converts all skills that require bows into Magic skills. Also ignores the accuracy penalty of Blind while unpossessed. Overflow effect: While possessed, increase max range of basic attack and itako skills by overflow points. While not possessed, decrease min range of basic attack and itako skills by overflow points (min 1).',
                     effect: 'jouka_no_ya'
                 },
                 mods: { hp: -2, mp: 2 }
@@ -2371,7 +2371,7 @@
             Mage: [['#78350f','#92400e','#b45309','#d97706','#f59e0b','#a855f7','#c084fc','#e879f9','#fae8ff','#ffffff','#38bdf8'], [[18,102,14,14,0],[26,94,14,14,1],[34,86,14,14,2],[42,78,14,14,1],[50,70,14,14,2],[58,62,14,14,3],[66,54,14,14,2],[74,46,14,14,4],[92,10,12,8,5],[86,18,24,10,6],[82,28,32,12,7],[86,40,24,10,6],[92,50,12,8,5],[92,26,12,12,8],[95,29,6,6,9],[66,16,8,8,10],[112,10,8,8,10],[108,54,8,8,6]]],
             Knight: [['#cbd5e1','#94a3b8','#64748b','#475569','#1e293b','#f59e0b','#fbbf24','#fef08a','#d97706'], [[24,12,80,10,0],[24,22,10,44,1],[94,22,10,44,2],[28,66,10,16,1],[90,66,10,16,2],[34,82,12,14,2],[82,82,12,14,3],[44,96,14,12,2],[70,96,14,12,3],[56,108,16,8,3],[34,22,60,60,4],[44,82,40,14,4],[56,96,16,12,4],[56,22,16,84,5],[34,48,60,16,6],[52,44,24,24,7],[58,50,12,12,8]]],
             Archer: [['#fef08a','#d97706','#f59e0b','#78350f','#b45309','#e2e8f0'], [[82,8,10,8,0],[72,12,14,10,1],[60,18,16,10,2],[50,26,14,12,1],[42,36,14,14,2],[36,48,14,32,3],[40,54,10,20,4],[42,78,14,14,2],[50,90,14,12,1],[60,100,16,10,2],[72,106,14,10,1],[82,112,10,8,0],[86,14,4,100,5]]],
-            Cleric: [['#fbbf24','#fef08a','#f59e0b','#d97706','#38bdf8'], [[46,8,36,8,0],[50,8,28,4,1],[38,14,10,8,0],[80,14,10,8,2],[34,22,10,22,0],[84,22,10,22,2],[40,44,12,8,3],[76,44,12,8,3],[20,52,88,14,0],[24,52,80,4,1],[20,62,88,4,3],[56,52,16,66,2],[56,66,8,52,0],[60,55,8,8,4]]],
+            Cleric: [['#991b1b','#dc2626','#ef4444','#f59e0b','#fbbf24','#0284c7','#16a34a','#fef08a','#450a0a'], [[48,14,32,8,0],[40,22,48,10,1],[32,32,64,12,2],[24,44,80,12,3],[18,56,92,14,1],[12,70,104,16,2],[16,86,96,12,0],[24,98,80,8,4],[54,18,20,10,8],[58,20,12,6,8],[36,36,56,4,4],[28,48,72,4,5],[22,60,84,4,6],[16,74,96,4,4],[20,88,88,4,7],[30,106,68,6,4],[34,112,8,6,7],[50,112,8,6,7],[66,112,8,6,7],[82,112,8,6,7]]],
             Lancer: [['#78350f','#92400e','#b45309','#fbbf24','#ef4444','#dc2626','#cbd5e1','#f8fafc','#e2e8f0','#38bdf8','#bae6fd'], [[12,106,10,10,0],[18,100,10,10,1],[24,94,10,10,2],[30,88,10,10,1],[36,82,10,10,2],[42,76,10,10,1],[48,70,10,10,2],[54,64,10,10,1],[60,58,10,10,2],[68,48,12,12,3],[64,60,8,14,4],[60,72,8,12,5],[76,36,16,16,6],[84,28,16,16,7],[92,20,16,16,8],[100,12,16,16,9],[108,8,12,12,10]]],
             MagicFencer: [['#94a3b8','#f8fafc','#0f172a'], [[46,8,36,4,0],[34,12,12,4,0],[82,12,12,4,0],[26,16,8,6,0],[94,16,8,6,0],[18,22,8,8,0],[102,22,8,8,0],[12,30,6,16,0],[110,30,6,16,0],[8,46,4,36,0],[116,46,4,36,0],[12,82,6,16,0],[110,82,6,16,0],[18,98,8,8,0],[102,98,8,8,0],[26,106,8,6,0],[94,106,8,6,0],[34,112,12,4,0],[82,112,12,4,0],[46,116,36,4,0],[46,12,36,4,1],[34,16,46,6,1],[26,22,58,8,1],[18,30,68,16,1],[12,46,68,12,1],[12,58,54,12,1],[12,70,38,12,1],[18,82,26,16,1],[26,98,22,8,1],[34,106,18,6,1],[80,16,14,6,2],[84,22,18,8,2],[86,30,24,16,2],[80,46,36,12,2],[66,58,50,12,2],[50,70,66,12,2],[44,82,66,16,2],[48,98,54,8,2],[52,106,42,6,2],[46,112,36,4,2],[56,32,16,16,2],[56,80,16,16,1]]],
             Geomancer: [['#f59e0b','#d97706','#b45309','#1e293b','#fde047','#fbbf24','#38bdf8','#bae6fd','#ffffff'], [[42,8,44,8,0],[30,16,12,8,1],[86,16,12,8,1],[18,24,12,14,1],[98,24,12,14,1],[8,38,10,52,2],[110,38,10,52,2],[18,90,12,14,1],[98,90,12,14,1],[30,104,12,8,1],[86,104,12,8,1],[42,112,44,8,0],[42,16,44,96,3],[30,24,68,80,3],[18,38,92,52,3],[52,24,24,4,4],[52,32,24,4,4],[52,92,9,4,4],[67,92,9,4,4],[52,100,9,4,4],[67,100,9,4,4],[24,52,4,24,4],[32,52,4,9,4],[32,67,4,9,4],[100,52,4,24,4],[92,52,4,9,4],[92,67,4,9,4],[32,32,8,8,5],[88,32,8,8,5],[32,88,8,8,5],[88,88,8,8,5],[48,48,32,32,6],[52,52,24,24,7],[56,56,8,8,8]]],
@@ -2399,12 +2399,18 @@
             Hoplite: [['#fbbf24','#f59e0b','#d97706','#fef08a','#b91c1c','#991b1b','#7f1d1d','#451a03','#cbd5e1'], [[36,8,56,8,0],[28,16,72,8,1],[24,24,80,76,2],[32,16,64,84,4],[36,24,56,68,5],[44,32,40,52,6],[24,24,8,76,0],[96,24,8,76,2],[28,100,72,8,2],[36,108,56,8,7],[48,116,32,4,7],[56,28,16,68,0],[36,52,56,16,1],[52,48,24,24,3],[58,54,12,12,8]]]
         };
 
+        // Saved pixel-art icons reserved for future classes/items
+        const SAVED_ICON_DEFS = {
+            Ankh: [['#fbbf24','#fef08a','#f59e0b','#d97706','#38bdf8'], [[46,8,36,8,0],[50,8,28,4,1],[38,14,10,8,0],[80,14,10,8,2],[34,22,10,22,0],[84,22,10,22,2],[40,44,12,8,3],[76,44,12,8,3],[20,52,88,14,0],[24,52,80,4,1],[20,62,88,4,3],[56,52,16,66,2],[56,66,8,52,0],[60,55,8,8,4]]]
+        };
+
         const CLASS_ICONS = {};
 
         function getClassIconHtml(classKey) {
             if (!classKey) return '';
             let resolvedKey = classKey;
-            if (resolvedKey === 'Yuxia' || resolvedKey === 'Yu Yuuxia' || resolvedKey === 'Yu Yuushia') resolvedKey = 'MagicFencer';
+            if (resolvedKey === 'Yatiri') resolvedKey = 'Cleric';
+            else if (resolvedKey === 'Yuxia' || resolvedKey === 'Yu Yuuxia' || resolvedKey === 'Yu Yuushia') resolvedKey = 'MagicFencer';
             else if (resolvedKey === 'Kanyuxi' || resolvedKey === 'Kanyuu Shi') resolvedKey = 'Geomancer';
             else if (resolvedKey === 'Beast Tamer') resolvedKey = 'BeastTamer';
             else if (resolvedKey === 'Orixá' || resolvedKey === 'Orixa') resolvedKey = 'Orixa';
@@ -2847,7 +2853,7 @@
          * Returns false if the sprite is disabled, unconfigured, still loading, or failed to load,
          * triggering the caller's class-icon token failsafe.
          */
-        function drawClampedCharacterSprite(ctx, unit, centerX, centerY, maxTileW, maxTileH, animState = 'walk', rotatedFacing = 'S', nowMs = Date.now(), teamColor = '#3b82f6') {
+        function drawClampedCharacterSprite(ctx, unit, centerX, centerY, maxTileW, maxTileH, animState = 'walk', rotatedFacing = 'S', nowMs = Date.now(), teamColor = '#3b82f6', submersionOptions = null) {
             if (!ctx || !unit) return false;
             const sheet = getCharacterSpriteSheet(unit.class, unit);
             if (!sheet) {
@@ -2900,9 +2906,6 @@
 
             const metrics = computeSpriteRenderMetrics(sheet, cached.img, sx, sy, centerX, centerY, maxTileW, maxTileH, col, row);
 
-            ctx.save();
-            ctx.imageSmoothingEnabled = false;
-            
             const outlined = getTeamOutlinedSpriteCanvas(
                 cached.img,
                 sx,
@@ -2914,25 +2917,100 @@
                 teamColor,
                 SPRITE_SIZE_CONFIG.TEAM_OUTLINE_PX
             );
-            if (outlined && outlined.canvas) {
-                ctx.drawImage(
-                    outlined.canvas,
-                    metrics.drawCenterX - metrics.drawW / 2 - outlined.pad,
-                    metrics.drawCenterY - metrics.drawH / 2 - outlined.pad
+
+            const drawSpriteLayer = () => {
+                if (outlined && outlined.canvas) {
+                    ctx.drawImage(
+                        outlined.canvas,
+                        metrics.drawCenterX - metrics.drawW / 2 - outlined.pad,
+                        metrics.drawCenterY - metrics.drawH / 2 - outlined.pad
+                    );
+                } else {
+                    ctx.drawImage(
+                        cached.img,
+                        sx,
+                        sy,
+                        metrics.sw,
+                        metrics.sh,
+                        metrics.drawCenterX - metrics.drawW / 2,
+                        metrics.drawCenterY - metrics.drawH / 2,
+                        metrics.drawW,
+                        metrics.drawH
+                    );
+                }
+            };
+
+            const subDepth = Number(submersionOptions?.depth || 0);
+            const subLiquid = submersionOptions?.liquidType || 'water';
+            const liquidTintMap = {
+                water: 'rgba(14, 165, 233, 0.45)',
+                lava:  'rgba(249, 115, 22, 0.50)',
+                marsh: 'rgba(101, 163, 13, 0.48)'
+            };
+            const rippleColorMap = {
+                water: 'rgba(186, 230, 253, 0.85)',
+                lava:  'rgba(254, 240, 138, 0.85)',
+                marsh: 'rgba(217, 249, 157, 0.85)'
+            };
+
+            ctx.save();
+            ctx.imageSmoothingEnabled = false;
+
+            if (subDepth === 1 || subDepth === 2) {
+                const padMargin = (outlined?.pad || 4) + 8;
+                const spriteTop = metrics.drawCenterY - metrics.drawH / 2;
+                const spriteBottom = metrics.drawCenterY + metrics.drawH / 2;
+                const surfaceCutY = subDepth >= 2
+                    ? (spriteTop - padMargin)
+                    : (spriteTop + metrics.drawH * 0.54);
+
+                // 1. Draw submerged portion (below surfaceCutY) with translucent liquid tint
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(
+                    metrics.drawCenterX - metrics.drawW / 2 - padMargin,
+                    surfaceCutY,
+                    metrics.drawW + padMargin * 2,
+                    (spriteBottom + padMargin) - surfaceCutY
                 );
+                ctx.clip();
+                ctx.globalAlpha *= (subDepth >= 2 ? 0.34 : 0.42);
+                drawSpriteLayer();
+                ctx.fillStyle = liquidTintMap[subLiquid] || liquidTintMap.water;
+                ctx.fillRect(
+                    metrics.drawCenterX - metrics.drawW / 2 - padMargin,
+                    surfaceCutY,
+                    metrics.drawW + padMargin * 2,
+                    (spriteBottom + padMargin) - surfaceCutY
+                );
+                ctx.restore();
+
+                // 2. For deep(1), draw upper half crisply above the waterline + surface ripple ring
+                if (subDepth === 1) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(
+                        metrics.drawCenterX - metrics.drawW / 2 - padMargin,
+                        spriteTop - padMargin,
+                        metrics.drawW + padMargin * 2,
+                        surfaceCutY - (spriteTop - padMargin)
+                    );
+                    ctx.clip();
+                    drawSpriteLayer();
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.ellipse(metrics.drawCenterX, surfaceCutY, maxTileW * 0.24, maxTileH * 0.22, 0, 0, Math.PI * 2);
+                    ctx.strokeStyle = rippleColorMap[subLiquid] || rippleColorMap.water;
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+                    ctx.restore();
+                }
             } else {
-                ctx.drawImage(
-                    cached.img,
-                    sx,
-                    sy,
-                    metrics.sw,
-                    metrics.sh,
-                    metrics.drawCenterX - metrics.drawW / 2,
-                    metrics.drawCenterY - metrics.drawH / 2,
-                    metrics.drawW,
-                    metrics.drawH
-                );
+                drawSpriteLayer();
             }
+
             ctx.restore();
             return {
                 drawn: true,
@@ -3300,7 +3378,7 @@
                 const effDmg = typeof getWeaponDamageType === 'function'
                     ? getWeaponDamageType(weaponType, weaponItem)
                     : weaponType.damageType;
-                return effDmg === 'physical' || effDmg === 'enchanted';
+                return effDmg === 'physical';
             }
 
             if (actionData.element === 'heal') return false;
@@ -3756,17 +3834,23 @@
 
             const isJoukaConvertedBowSkill = Boolean(unitHasJoukaNoYa(attacker) && isBowRequiringSkill(attacker, act));
             const isMizukoPreview = !isJoukaConvertedBowSkill && act.subType === 'itako_mizuko_kuyou';
-            const isMagic = isJoukaConvertedBowSkill || (!isMizukoPreview && (act.type === 'magic' || (act.type !== 'attack' && (effWeaponType === 'magic' || wType?.damageType === 'magic'))));
-            const isEnchanted = !isMizukoPreview && !isMagic && act.type !== 'attack' && effWeaponType === 'enchanted';
+            const isBasicActPreview = !act || Object.keys(act).length === 0 || Boolean(
+                act.isBasic || act.isBasicAttack || act.isBasicPierce || act.isBasicWeaponBomb
+            );
+            const isMagic = isJoukaConvertedBowSkill || (!isMizukoPreview && (
+                isBasicActPreview
+                    ? (effWeaponType === 'magic' || wType?.damageType === 'magic')
+                    : (act.type === 'magic' || (act.type !== 'attack' && (effWeaponType === 'magic' || wType?.damageType === 'magic')))
+            ));
 
             const dmgElList = typeof getEffectiveDamageElementList === 'function'
                 ? getEffectiveDamageElementList(attacker, act)
                 : [];
             const atkElObj = dmgElList[0] || (typeof getAttackElement === 'function' ? getAttackElement(attacker, act) : null);
             const resolvedElId = (atkElObj && atkElObj.id)
-                || (act.element === 'elemental' ? getEquippedWeaponElementForCommand(attacker, act) : null)
+                || (act.element === 'elemental' ? getUnitInnateOrGemElementId(attacker) : null)
                 || (act.element && act.element !== 'elemental' ? act.element : null)
-                || (effWeapon && effWeapon.element && effWeapon.element !== 'heal' ? effWeapon.element : null);
+                || (isBasicActPreview ? getUnitInnateOrGemElementId(attacker) : null);
 
             if (resolvedElId === 'heal' && target && typeof isUnitUndead === 'function' && isUnitUndead(target)) {
                 const mdefVal = Math.max(0, (typeof computeCharacterStats === 'function' ? computeCharacterStats(target)?.mdef : 0) || 0);
@@ -3780,7 +3864,7 @@
                 const healSourcePower = Math.max(1, atkStats.mdef || 1);
                 const potencyMult = typeof act.potency === 'number' ? act.potency : mult;
                 let rawHeal = Math.max(1, healSourcePower * potencyMult);
-                const hasDivineGrace = attacker.class === 'Cleric' || (typeof getEquippedClassTraits === 'function' && getEquippedClassTraits(attacker).some(t => t && t.effect === 'divine_grace'));
+                const hasDivineGrace = attacker.class === 'Cleric' || attacker.class === 'Yatiri' || (typeof getEquippedClassTraits === 'function' && getEquippedClassTraits(attacker).some(t => t && t.effect === 'divine_grace'));
                 if (hasDivineGrace) {
                     const graceGrads = 1 + getUnitTpOverflow(attacker);
                     rawHeal *= (1 + calcGradP(graceGrads));
@@ -3800,7 +3884,7 @@
             let elemMult = 1.0;
             if (target) {
                 const defStats = computeCharacterStats(target);
-                defPower = (isMagic || isEnchanted)
+                defPower = isMagic
                     ? Math.max(0, defStats.mdef || 0)
                     : Math.max(0, defStats.pdef || 0);
 
@@ -5223,8 +5307,7 @@
                 : (weaponType ? weaponType.damageType : null);
 
             const isMizukoKuyou = Boolean(actionData?.subType === 'itako_mizuko_kuyou');
-            const isEnchantedWeapon = effectiveWeaponDmgType === 'enchanted';
-            const isMagic = (isMizukoKuyou || isEnchantedWeapon)
+            const isMagic = isMizukoKuyou
                 ? false
                 : (actionData.type === 'magic');
 
@@ -5466,10 +5549,17 @@
                 }
             };
 
+            const isBasicAct = !actionData || Boolean(
+                actionData.isBasic ||
+                actionData.isBasicAttack ||
+                actionData.isBasicPierce ||
+                actionData.isBasicWeaponBomb
+            );
+
             if (actionData && Array.isArray(actionData.elements)) {
                 actionData.elements.forEach(elKey => {
                     if (elKey === 'elemental') {
-                        pushEl(getEquippedWeaponElementForCommand(attacker, actionData));
+                        pushEl(getUnitInnateOrGemElementId(attacker));
                     } else {
                         pushEl(elKey);
                     }
@@ -5477,11 +5567,15 @@
             }
 
             if (list.length === 0) {
-                const wItem = (!actionData || actionData.useWeaponRange || actionData.isBasicHarpAura)
-                    ? (typeof getUnitMainWeaponItem === 'function' ? getUnitMainWeaponItem(attacker) : null)
-                    : null;
-                if (wItem && Array.isArray(wItem.elements) && wItem.elements.length > 0) {
-                    wItem.elements.forEach(elKey => pushEl(elKey));
+                if (isBasicAct) {
+                    const wItem = typeof getUnitMainWeaponItem === 'function' ? getUnitMainWeaponItem(attacker) : null;
+                    if (wItem && wItem.element === 'heal') {
+                        pushEl('heal');
+                    } else if (wItem && Array.isArray(wItem.elements) && wItem.elements.length > 0) {
+                        wItem.elements.forEach(elKey => pushEl(elKey));
+                    } else {
+                        pushEl(getUnitInnateOrGemElementId(attacker));
+                    }
                 } else {
                     const primary = typeof getAttackElement === 'function' ? getAttackElement(attacker, actionData) : null;
                     pushEl(primary);
@@ -6705,7 +6799,7 @@
                     element: spec.element,
                     cost: spec.cost,
                     bonusGrads: {},
-                    desc: `Accessory (Gemstone). Grants ${elLabel} element to the equipped weapon. Physical weapons become Enchanted (dealing ${elLabel} magic damage vs. M.Def). Limit 1 Gemstone per unit.`
+                    desc: `Accessory (Gemstone). Overrides the unit's innate Zodiac element with ${elLabel} for basic attacks, weapons, and Elemental skills. Limit 1 Gemstone per unit.`
                 };
             });
             return catalog;
@@ -6983,6 +7077,22 @@
             return eff;
         }
 
+        function getUnitInnateOrGemElementId(unit) {
+            if (!unit) return 'arcane';
+            const gem = typeof getEquippedGemstoneAccessory === 'function' ? getEquippedGemstoneAccessory(unit) : null;
+            if (gem && gem.gemstoneElement && ELEMENTS[gem.gemstoneElement]) {
+                return gem.gemstoneElement;
+            }
+            if (typeof unitHasJoukaNoYa === 'function' && unitHasJoukaNoYa(unit) && ELEMENTS.light) {
+                return 'light';
+            }
+            const signResist = unit.zodiac && ZODIAC_SIGNS[unit.zodiac] ? ZODIAC_SIGNS[unit.zodiac].resist : null;
+            if (signResist && ELEMENTS[signResist]) {
+                return signResist;
+            }
+            return 'arcane';
+        }
+
         function applyGemstoneToWeapon(unit, weaponItem) {
             if (!weaponItem || weaponItem.slot !== 'weapon') return weaponItem;
             const gem = getEquippedGemstoneAccessory(unit);
@@ -7024,13 +7134,12 @@
 
             const baseWType = weaponItem.weaponType ? WEAPON_TYPES[weaponItem.weaponType] : null;
             const baseDmgType = getWeaponDamageType(baseWType, weaponItem);
-            const nextDmgType = baseDmgType === 'physical' ? 'enchanted' : baseDmgType;
 
             return {
                 ...weaponItem,
                 element: gem.gemstoneElement,
-                weaponDamageType: nextDmgType,
-                isEnchanted: nextDmgType === 'enchanted'
+                weaponDamageType: baseDmgType,
+                isEnchanted: false
             };
         }
 
@@ -8128,11 +8237,7 @@
          
 
         function getEquippedWeaponElementForCommand(unit, actionData = null) {
-            const gem = typeof getEquippedGemstoneAccessory === 'function' ? getEquippedGemstoneAccessory(unit) : null;
-            if (gem && gem.gemstoneElement && ELEMENTS[gem.gemstoneElement]) {
-                return gem.gemstoneElement;
-            }
-            return 'arcane';
+            return getUnitInnateOrGemElementId(unit);
         }
 
         function getWeaponElementForDamage(unit, actionData = null) {
@@ -8142,25 +8247,19 @@
             if (actionData && actionData.element) {
                 return actionData.element;
             }
-            const item = getUnitMainWeaponItem(unit);
-            if (!item || item.slot !== 'weapon' || !item.element || item.element === 'heal') {
-                return null;
+            if (!actionData || actionData.isBasic || actionData.isBasicAttack || actionData.isBasicPierce || actionData.isBasicWeaponBomb) {
+                const item = getUnitMainWeaponItem(unit);
+                if (item && item.element === 'heal') return 'heal';
+                return getUnitInnateOrGemElementId(unit);
             }
-            const wType = item.weaponType ? WEAPON_TYPES[item.weaponType] : null;
-            const isEnchanted = getWeaponDamageType(wType, item) === 'enchanted';
-            const isRodOrWand = item.weaponType === 'rod' || item.weaponType === 'wand';
-            return (isEnchanted || isRodOrWand) ? item.element : null;
+            return null;
         }
 
         function getWeaponDamageType(weaponOrType, item = null) {
-            if (item && (item.weaponDamageType === 'enchanted' || item.isEnchanted)) {
-                return 'enchanted';
-            }
             if (item && (item.weaponDamageType === 'magic' || item.weaponDamageType === 'physical')) {
                 return item.weaponDamageType;
             }
             const wType = typeof weaponOrType === 'string' ? WEAPON_TYPES[weaponOrType] : weaponOrType;
-            if (wType?.damageType === 'enchanted') return 'enchanted';
             return wType?.damageType === 'magic' ? 'magic' : 'physical';
         }
 
@@ -8173,9 +8272,7 @@
         function getWeaponTypeTagLabel(item, wType = null) {
             const effType = getEffectiveWeaponType(item, wType);
             if (!effType) return '';
-            if (effType === 'enchanted') return 'Enchanted';
-            if (effType === 'magic') return 'Magic';
-            return 'Physical';
+            return effType === 'magic' ? 'Magic' : 'Physical';
         }
 
         function formatWeaponDescriptionWithTag(item, wType = null) {
@@ -8183,11 +8280,9 @@
             const tagLabel = getWeaponTypeTagLabel(item, wType);
             if (!tagLabel) return baseDesc;
             const tagHtml = `<span class="inline-block px-1.5 py-0.5 mr-1 rounded text-[10px] font-mono font-bold uppercase tracking-wide border ${
-                tagLabel === 'Enchanted'
-                    ? 'bg-purple-950/80 text-purple-300 border-purple-500/50'
-                    : (tagLabel === 'Magic'
-                        ? 'bg-sky-950/80 text-sky-300 border-sky-500/50'
-                        : 'bg-amber-950/80 text-amber-300 border-amber-500/50')
+                tagLabel === 'Magic'
+                    ? 'bg-sky-950/80 text-sky-300 border-sky-500/50'
+                    : 'bg-amber-950/80 text-amber-300 border-amber-500/50'
             }">${tagLabel}</span>`;
             if (baseDesc.includes(`>${tagLabel}<`)) return baseDesc;
             return `${tagHtml}${baseDesc}`;
@@ -9599,7 +9694,7 @@
             Geomancer: 'At the start of the turn, convert Overflow points into MP',    // Dragon Vein
             Shinobi: '',        // Kawarimi no Jutsu
             Bard: 'Starts singing after using any attack or skill with Song element. While singing, nearby allies gain buffs according to the song. Buffs are improved while in Overflow',  // Rally
-            Itako: 'Equips bows as magic weapons that increase M. Atk and deal Light damage. All bow skills become magic. Can hit targets outside of normal range in Overflow', // Jouka No Ya
+            Itako: 'Equips bows as magic weapons that increase M. Atk, fixes innate elemental damage to Light, and ignores Blind accuracy penalties while unpossessed. All bow skills become magic.', // Jouka No Ya
             Monk: 'Equips staves as physical weapons that increase P. Atk. Gains more attack the lower HP is. Bonus attack is increased in Overflow.',  // Adrenaline Rush
             Astrophysicist: '', // Distortion
             Berserker: ''       // Heavy Hitter
@@ -14654,7 +14749,7 @@
             const archetypeSpecs = [
                 { classKey: 'Fighter', affinity: 'physical' },
                 { classKey: 'Gaucho',  affinity: 'support' },
-                { classKey: 'Cleric',  affinity: 'magic' }
+                { classKey: 'Cleric',  affinity: 'magic' } // Displays as Yatiri via CLASSES.Cleric.name
             ];
 
             pendingHireCandidates = archetypeSpecs.map(spec =>
@@ -19059,14 +19154,14 @@
             const wItem = getUnitMainWeaponItem(unit);
             const wType = getUnitMainWeaponType(unit);
             const effType = getWeaponDamageType(wType, wItem);
-            return Boolean(wType && (effType === 'physical' || effType === 'enchanted'));
+            return Boolean(wType && effType === 'physical');
         }
 
         function hasClosePhysicalWeaponEquipped(unit) {
             const wItem = getUnitMainWeaponItem(unit);
             const wType = getUnitMainWeaponType(unit);
             const effType = getWeaponDamageType(wType, wItem);
-            return Boolean(wType && (effType === 'physical' || effType === 'enchanted') && getWeaponCategory(wType) === 'close');
+            return Boolean(wType && effType === 'physical' && getWeaponCategory(wType) === 'close');
         }
 
         function hasCloseCombatWeaponEquipped(unit) {
@@ -19837,15 +19932,15 @@
 
             let affinityText = '';
             if (primaryTarget) {
-                const effWeapon = typeof getEffectiveMagicFencerWeapon === 'function'
-                    ? getEffectiveMagicFencerWeapon(attacker, actionSnapshot)
-                    : (typeof getUnitMainWeaponItem === 'function' ? getUnitMainWeaponItem(attacker) : null);
+                const isBasicSnap = !actionSnapshot || Boolean(
+                    actionSnapshot.isBasic || actionSnapshot.isBasicAttack || actionSnapshot.isBasicPierce || actionSnapshot.isBasicWeaponBomb
+                );
                 const dmgElList = typeof getEffectiveDamageElementList === 'function' ? getEffectiveDamageElementList(attacker, actionSnapshot) : [];
                 const atkElObj = dmgElList[0] || (typeof getAttackElement === 'function' ? getAttackElement(attacker, actionSnapshot) : null);
                 const resolvedElId = (atkElObj && atkElObj.id)
-                    || (actionSnapshot?.element === 'elemental' ? getEquippedWeaponElementForCommand(attacker, actionSnapshot) : null)
+                    || (actionSnapshot?.element === 'elemental' ? getUnitInnateOrGemElementId(attacker) : null)
                     || (actionSnapshot?.element && actionSnapshot.element !== 'elemental' ? actionSnapshot.element : null)
-                    || (effWeapon && effWeapon.element && effWeapon.element !== 'heal' ? effWeapon.element : null);
+                    || (isBasicSnap ? getUnitInnateOrGemElementId(attacker) : null);
 
                 if (resolvedElId && resolvedElId !== 'heal' && ELEMENTS[resolvedElId]) {
                     const elDef = ELEMENTS[resolvedElId];
@@ -22244,7 +22339,7 @@
                                 <span class="text-xs font-mono font-bold text-slate-200 shrink-0">Lv.${charLvlDisplay}</span>
                             </div>
                             <div class="flex items-baseline justify-between gap-2 text-xs font-mono">
-                                <span class="text-slate-200 font-semibold truncate">${unit.class}</span>
+                                <span class="text-slate-200 font-semibold truncate">${CLASSES[unit.class]?.name || unit.class}</span>
                                 <span class="text-amber-300 font-semibold shrink-0">${classLvlLabel}</span>
                             </div>
                             <div class="text-[11px] font-mono font-bold truncate ${teamColorClass}">${teamName}</div>
@@ -27059,12 +27154,10 @@
             if (eqItem.slot === 'weapon') {
                 const wType = eqItem.weaponType ? WEAPON_TYPES[eqItem.weaponType] : null;
                 const effType = getWeaponDamageType(wType, eqItem);
-                const typeLabel = effType === 'enchanted' ? 'Enchanted' : (effType === 'magic' ? 'Magic' : 'Physical');
-                const typeBadgeCls = effType === 'enchanted'
-                    ? 'bg-purple-950/80 text-purple-300 border-purple-500/50'
-                    : (effType === 'magic'
-                        ? 'bg-sky-950/80 text-sky-300 border-sky-500/50'
-                        : 'bg-amber-950/80 text-amber-300 border-amber-500/50');
+                const typeLabel = effType === 'magic' ? 'Magic' : 'Physical';
+                const typeBadgeCls = effType === 'magic'
+                    ? 'bg-sky-950/80 text-sky-300 border-sky-500/50'
+                    : 'bg-amber-950/80 text-amber-300 border-amber-500/50';
                 addTag(typeLabel, typeBadgeCls);
 
                 if (wType) {
@@ -28560,7 +28653,7 @@
                                 <span class="font-mono font-semibold text-slate-200 shrink-0">Lv.${charLvlDisplay}</span>
                             </div>
                             <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-300">
-                                <span class="text-slate-200 text-left truncate">${unit.class}</span>
+                                <span class="text-slate-200 text-left truncate">${CLASSES[unit.class]?.name || unit.class}</span>
                                 <span class="text-amber-300 font-semibold shrink-0">${classLvlLabel}</span>
                             </div>
                         </div>
@@ -28767,7 +28860,7 @@
                                     <span class="font-mono font-semibold text-slate-200 shrink-0">Lv.${charLvlDisplay}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-300">
-                                    <span class="text-slate-200 text-left truncate">${unit.class}</span>
+                                    <span class="text-slate-200 text-left truncate">${CLASSES[unit.class]?.name || unit.class}</span>
                                     <span class="text-amber-300 font-semibold shrink-0">${classLvlLabel}</span>
                                 </div>
                             </div>
@@ -33974,21 +34067,105 @@
                     }
                 });
 
-                const scoredSteps = [];
-                const currentDist = Math.abs(bestTarget.x - enemy.x) + Math.abs(bestTarget.y - enemy.y);
-                const curCenterDistStep = Math.abs(centerTile.x - enemy.x) + Math.abs(centerTile.y - enemy.y);
+                // Full-map terrain-aware pathfinding field (BFS/Dijkstra) so AI units navigate around rivers/lakes
+            // and across narrow chokeholds (bridges, shallow crossings, forest corridors) to reach targets.
+            const computeAiFullMapDistanceField = (actor, goalUnit) => {
+                const size = typeof GRID_SIZE === 'number' ? GRID_SIZE : 15;
+                const distMap = new Map();
+                if (!actor || !goalUnit) return distMap;
 
-                candidateTiles.forEach(tile => {
-                    if (tile.x === enemy.x && tile.y === enemy.y) return;
-                    const d = Math.abs(bestTarget.x - tile.x) + Math.abs(bestTarget.y - tile.y);
-                    const nextCenterDistStep = Math.abs(centerTile.x - tile.x) + Math.abs(centerTile.y - tile.y);
-                    const centerGainStep = curCenterDistStep - nextCenterDistStep;
+                const canJump = typeof hasLancerJumpTrait === 'function' && hasLancerJumpTrait(actor);
+                const hasWaterWalk = typeof hasWaterWalkingPassive === 'function' && hasWaterWalkingPassive(actor);
+                const cardinals = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                const queue = [];
 
-                    // Team mind checks if moving here sandwiches ANY opponent on the board (including invisible ones)
-                    const trapsPlayer = allBoardOpponents.some(p => wouldPositionBeSurrounded(p, { x: p.x, y: p.y }, enemy, tile));
-                    const selfTrapped = wouldPositionBeSurrounded(enemy, tile, enemy, tile);
-                    const terrainEval = getAiTileTerrainScore(enemy, tile, allBoardOpponents, availableAttacks);
-                    const lakeDetourBonus = scoreLakeDetourAroundTile({ x: enemy.x, y: enemy.y }, tile, bestTarget);
+                // Seed BFS from valid standable tiles around goalUnit (or goalUnit's tile itself)
+                const seedGoals = [{ x: goalUnit.x, y: goalUnit.y }];
+                cardinals.forEach(([dx, dy]) => {
+                    const gx = goalUnit.x + dx;
+                    const gy = goalUnit.y + dy;
+                    if (gx >= 0 && gx < size && gy >= 0 && gy < size) {
+                        seedGoals.push({ x: gx, y: gy });
+                    }
+                });
+
+                seedGoals.forEach(pt => {
+                    const k = `${pt.x},${pt.y}`;
+                    if (!distMap.has(k)) {
+                        distMap.set(k, 0);
+                        queue.push({ x: pt.x, y: pt.y, cost: 0 });
+                    }
+                });
+
+                let head = 0;
+                while (head < queue.length) {
+                    const cur = queue[head++];
+                    if (cur.cost > (distMap.get(`${cur.x},${cur.y}`) ?? Infinity)) continue;
+
+                    for (let i = 0; i < 4; i++) {
+                        const nx = cur.x + cardinals[i][0];
+                        const ny = cur.y + cardinals[i][1];
+                        if (nx < 0 || nx >= size || ny < 0 || ny >= size) continue;
+                        const nKey = `${nx},${ny}`;
+
+                        const isSelfTile = nx === actor.x && ny === actor.y;
+                        if (!isSelfTile) {
+                            if (typeof getTileObstacleInfo === 'function' && getTileObstacleInfo(nx, ny).blocksMovement) continue;
+                            if (typeof canUnitMoveToHazardTile === 'function' && !canUnitMoveToHazardTile(actor, nx, ny)) continue;
+                            if (!canJump && typeof isTileBlockedByOpposingUnit === 'function' && isTileBlockedByOpposingUnit(actor, nx, ny)) continue;
+                        }
+
+                        // Small extra cost for wading through non-bridge liquids so bridges & dry chokeholds are strongly preferred
+                        let stepTerrainCost = 1;
+                        const onBridge = typeof isBridgeTile === 'function' && isBridgeTile(nx, ny);
+                        if (!onBridge && !hasWaterWalk) {
+                            const liq = typeof getLiquidBlockState === 'function' ? getLiquidBlockState(actor, nx, ny) : null;
+                            if (liq && liq.liquid === 'water') stepTerrainCost += 1.6;
+                            else if (liq && liq.liquid === 'marsh') stepTerrainCost += 2.8;
+                            else if (liq && liq.liquid === 'lava') stepTerrainCost += 3.5;
+                        }
+                        if (!isSelfTile && livingUnitByCoord.has(nKey)) {
+                            // Slight congestion penalty so units queue smoothly across 1–2 tile wide bridges
+                            stepTerrainCost += 0.35;
+                        }
+
+                        const nextCost = cur.cost + stepTerrainCost;
+                        const prevBest = distMap.get(nKey);
+                        if (prevBest === undefined || nextCost < prevBest) {
+                            distMap.set(nKey, nextCost);
+                            queue.push({ x: nx, y: ny, cost: nextCost });
+                        }
+                    }
+                }
+                return distMap;
+            };
+
+            const fullMapDistToTarget = computeAiFullMapDistanceField(enemy, bestTarget);
+            const curPathDist = fullMapDistToTarget.get(`${enemy.x},${enemy.y}`);
+            const currentDist = Number.isFinite(curPathDist)
+                ? curPathDist
+                : (Math.abs(bestTarget.x - enemy.x) + Math.abs(bestTarget.y - enemy.y));
+            const curCenterDistStep = Math.abs(centerTile.x - enemy.x) + Math.abs(centerTile.y - enemy.y);
+
+            const scoredSteps = [];
+            candidateTiles.forEach(tile => {
+                if (tile.x === enemy.x && tile.y === enemy.y) return;
+                const tilePathDist = fullMapDistToTarget.get(`${tile.x},${tile.y}`);
+                const d = Number.isFinite(tilePathDist)
+                    ? tilePathDist
+                    : (Math.abs(bestTarget.x - tile.x) + Math.abs(bestTarget.y - tile.y) + 25);
+                const nextCenterDistStep = Math.abs(centerTile.x - tile.x) + Math.abs(centerTile.y - tile.y);
+                const centerGainStep = curCenterDistStep - nextCenterDistStep;
+
+                // Bonus for stepping onto or advancing across a bridge chokehold when it reduces path distance to target
+                const onBridgeTile = typeof isBridgeTile === 'function' && isBridgeTile(tile.x, tile.y);
+                const bridgeChokeholdBonus = (onBridgeTile && d < currentDist) ? 260 : 0;
+
+                // Team mind checks if moving here sandwiches ANY opponent on the board (including invisible ones)
+                const trapsPlayer = allBoardOpponents.some(p => wouldPositionBeSurrounded(p, { x: p.x, y: p.y }, enemy, tile));
+                const selfTrapped = wouldPositionBeSurrounded(enemy, tile, enemy, tile);
+                const terrainEval = getAiTileTerrainScore(enemy, tile, allBoardOpponents, availableAttacks);
+                const lakeDetourBonus = scoreLakeDetourAroundTile({ x: enemy.x, y: enemy.y }, tile, bestTarget) + bridgeChokeholdBonus;
 
                     const alliesNearTile = allyPool.filter(a => a.id !== enemy.id && (Math.abs(a.x - tile.x) + Math.abs(a.y - tile.y)) <= 2).length;
                     const flankAtTile = getFlankingBonus(tile, bestTarget);
@@ -34219,7 +34396,12 @@
             if (gameState.activeActionData && gameState.activeActionData.hitChance !== undefined) {
                 baseChance = gameState.activeActionData.hitChance;
             }
-            if (typeof isUnitBlinded === 'function' && isUnitBlinded(attacker)) {
+            const ignoresBlindEffects = Boolean(
+                attacker &&
+                (typeof isItakoUnit === 'function' && isItakoUnit(attacker) || (typeof unitHasJoukaNoYa === 'function' && unitHasJoukaNoYa(attacker))) &&
+                !(typeof hasPossessedStatus === 'function' ? hasPossessedStatus(attacker) : (typeof isHyoiGattaiActive === 'function' && isHyoiGattaiActive(attacker)))
+            );
+            if (!ignoresBlindEffects && typeof isUnitBlinded === 'function' && isUnitBlinded(attacker)) {
                 baseChance = baseChance * 0.5;
             }
 
@@ -34334,15 +34516,7 @@
         function getEffectiveMagicFencerWeapon(unit, actionData = null) {
             const wItem = getUnitMainWeaponItem(unit);
             if (!wItem) return null;
-            if (!hasMagicFencerCommandRule(unit, actionData)) return wItem;
-            const effDmgType = getWeaponDamageType(WEAPON_TYPES[wItem.weaponType], wItem);
-            if (effDmgType === 'enchanted') return wItem;
-            return {
-                ...wItem,
-                weaponDamageType: 'enchanted',
-                isEnchanted: true,
-                element: wItem.element || 'arcane'
-            };
+            return wItem;
         }
 
         function getEffectiveStarCallActionData(unit, actionData) {
@@ -34731,31 +34905,33 @@
         function getAttackElement(attacker, actionData) {
             const effectiveWeapon = getEffectiveMagicFencerWeapon(attacker, actionData);
             const weaponItem = effectiveWeapon || getUnitMainWeaponItem(attacker);
-            const weaponEl = (weaponItem && weaponItem.element && ELEMENTS[weaponItem.element])
-                ? ELEMENTS[weaponItem.element]
-                : null;
+            const innateOrGemId = getUnitInnateOrGemElementId(attacker);
+            const innateOrGemEl = (innateOrGemId && ELEMENTS[innateOrGemId]) ? ELEMENTS[innateOrGemId] : null;
+            const isBasicAct = !actionData || Boolean(
+                actionData.isBasic ||
+                actionData.isBasicAttack ||
+                actionData.isBasicPierce ||
+                actionData.isBasicWeaponBomb
+            );
 
-            if (actionData) {
-                if (actionData.element === 'elemental') {
-                    const gem = typeof getEquippedGemstoneAccessory === 'function' ? getEquippedGemstoneAccessory(attacker) : null;
-                    if (gem && gem.gemstoneElement && ELEMENTS[gem.gemstoneElement]) {
-                        return ELEMENTS[gem.gemstoneElement];
-                    }
-                    return ELEMENTS.arcane || weaponEl;
+            if (isBasicAct) {
+                if (weaponItem && weaponItem.element === 'heal' && ELEMENTS.heal) {
+                    return ELEMENTS.heal;
                 }
-                if (actionData.element && ELEMENTS[actionData.element]) {
-                    return ELEMENTS[actionData.element];
-                }
-                if (actionData.type === 'magic' || actionData.stat === 'matk') {
-                    return ELEMENTS.arcane;
-                }
-                return weaponEl;
+                return innateOrGemEl;
             }
 
-            if (weaponEl) return weaponEl;
-
-            const isMagicClass = ['Mage', 'Cleric', 'Astrologer', 'Elementarist'].includes(attacker.class);
-            return isMagicClass ? ELEMENTS.arcane : null;
+            if (actionData.element === 'elemental') {
+                return innateOrGemEl || ELEMENTS.arcane;
+            }
+            if (actionData.element && ELEMENTS[actionData.element]) {
+                return ELEMENTS[actionData.element];
+            }
+            if (actionData.type === 'magic' || actionData.stat === 'matk') {
+                return ELEMENTS.arcane;
+            }
+            // Physical skills are non-elemental unless they explicitly have an element attached
+            return null;
         }
 
         function getZodiacElementGrad(atkElementObj, defender, attacker = null) {
@@ -35116,16 +35292,12 @@
 
                 const hitCoverLostLabel = clearCoverOnHit(defender);
                 const hitCoverLostTag = hitCoverLostLabel ? ` [Lost ${hitCoverLostLabel}]` : '';
-                const isElementalPhysicalWeapon = Boolean(
-                    weaponItem && weaponItem.element && (!weaponType || weaponType.damageType === 'physical')
-                );
 
                 const effectiveWeaponDmgType = weaponItem && weaponItem.slot === 'weapon'
                     ? getWeaponDamageType(weaponType, weaponItem)
                     : (weaponType ? weaponType.damageType : null);
                 const isJoukaBowSkill = Boolean(gameState.activeActionData && unitHasJoukaNoYa(attacker) && isBowRequiringSkill(attacker, gameState.activeActionData));
                 const isMizukoKuyou = Boolean(!isJoukaBowSkill && gameState.activeActionData?.subType === 'itako_mizuko_kuyou');
-                const isEnchantedWeapon = !gameState.activeActionData && effectiveWeaponDmgType === 'enchanted';
                 const isMagic = isJoukaBowSkill
                     ? true
                     : (isMizukoKuyou
@@ -35459,8 +35631,8 @@
                     // Healing commands scale off 100% of attacker's M.Def multiplied by Potency, bypass accuracy checks, and treat target as 0 M.Def
                     let healPotency = Math.max(1, Math.floor((attStats.mdef || 1) * mult * (0.9 + Math.random() * 0.2)));
 
-                    // Divine Grace trait (+1 grad + 1 grad per Overflow point) & Healer role
-                    const hasDivineGrace = attacker.class === 'Cleric' || getEquippedClassTraits(attacker).some(t => t.effect === 'divine_grace');
+                    // Machaj Juyay trait (+1 grad + 1 grad per Overflow point) & Healer role
+                    const hasDivineGrace = attacker.class === 'Cleric' || attacker.class === 'Yatiri' || getEquippedClassTraits(attacker).some(t => t.effect === 'divine_grace');
                     if (hasDivineGrace) {
                         const graceGrads = 1 + getUnitTpOverflow(attacker);
                         healPotency = Math.ceil(healPotency * (1 + calcGradP(graceGrads)));
@@ -35568,17 +35740,17 @@
                     const activeRoleAtkGrad = isMagic ? roleAtkGrads.matkGrad : roleAtkGrads.patkGrad;
                     const zodiacMult = 1 + calcGradP(zodiacGrad + activeRoleAtkGrad);
 
-                    // Enchanted weapons use attacker P.Atk (physical attack) and target defender M.Def (magic damage)
+                    // Physical damage always uses P.Atk vs. P.Def; Magic damage always uses M.Atk vs. M.Def
                     const useShieldBlockPatk = !isMagic && usesShieldBlockPatkCalculation(attacker, gameState.activeActionData);
                     let rawPower = isMagic
                         ? attStats.matk
                         : (useShieldBlockPatk ? getShieldBlockAsPatkValue(attacker) : attStats.patk);
-                    let defenseVal = (isMagic || isEnchantedWeapon || (!gameState.activeActionData && isElementalPhysicalWeapon))
+                    let defenseVal = isMagic
                         ? (defStats.mdef || 5)
                         : (defStats.pdef || 5);
                     
                     const explicitCrit = gameState.activeActionData?.crit;
-                    const hasPhysicalWeapon = Boolean(weaponType && (effectiveWeaponDmgType === 'physical' || effectiveWeaponDmgType === 'enchanted'));
+                    const hasPhysicalWeapon = Boolean(weaponType && effectiveWeaponDmgType === 'physical');
                     const weaponForbidsCrit = Boolean(weaponType && (weaponType.canCrit === false || isFirearmWeaponType(weaponType)));
                     const canCrit = weaponForbidsCrit
                         ? false
@@ -38570,9 +38742,16 @@
                     }
                 }
 
+                const unitLiquidState = (typeof getLiquidBlockState === 'function' && (!isMovingUnit || !activeMoveAnim?.jumpArc))
+                    ? getLiquidBlockState(u, unitTileX, unitTileY)
+                    : null;
+                const submersionOptions = (unitLiquidState && unitLiquidState.liquid && unitLiquidState.halfSubmerged && (unitLiquidState.sheet === 1 || unitLiquidState.sheet === 2))
+                    ? { depth: unitLiquidState.sheet, liquidType: unitLiquidState.liquid }
+                    : null;
+
                 const spriteAnimState = isMovingUnit ? 'walk' : 'idle';
                 const rawSpriteResult = hasReadySprite && typeof drawClampedCharacterSprite === 'function'
-                    ? drawClampedCharacterSprite(ctx, u, sx, sy, tw, th, spriteAnimState, dir, frameNowMs, teamColor)
+                    ? drawClampedCharacterSprite(ctx, u, sx, sy, tw, th, spriteAnimState, dir, frameNowMs, teamColor, submersionOptions)
                     : false;
                 const spriteBounds = (rawSpriteResult && typeof rawSpriteResult === 'object')
                     ? rawSpriteResult
@@ -40380,16 +40559,17 @@
                     }
 
                     if (gameState.phase === 'battle') {
-                        const liquidTopSy = isLiquidTile
+                        const useSurfaceElevation = isLiquidTile || isBridgeCell;
+                        const surfaceTopSy = useSurfaceElevation
                             ? (centerY + (rx + ry) * (th / 2) - (getTileGroundZ(x, y) * zStepPx))
                             : sy;
-                        const gridPts = (!isLiquidTile && typeof getSlantedDiamondVertices === 'function')
+                        const gridPts = (!useSurfaceElevation && typeof getSlantedDiamondVertices === 'function')
                             ? getSlantedDiamondVertices(x, y, sx, sy, tw, th, zStepPx, rotSteps)
                             : [
-                                { vx: sx,          vy: liquidTopSy },
-                                { vx: sx + tw / 2, vy: liquidTopSy + th / 2 },
-                                { vx: sx,          vy: liquidTopSy + th },
-                                { vx: sx - tw / 2, vy: liquidTopSy + th / 2 }
+                                { vx: sx,          vy: surfaceTopSy },
+                                { vx: sx + tw / 2, vy: surfaceTopSy + th / 2 },
+                                { vx: sx,          vy: surfaceTopSy + th },
+                                { vx: sx - tw / 2, vy: surfaceTopSy + th / 2 }
                             ];
 
                         const traceGridDiamond = () => {
