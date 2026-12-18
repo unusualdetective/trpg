@@ -966,7 +966,10 @@
             <div id="hire-modal-candidates" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 bg-[#0e121b] grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
             <div class="px-5 py-3 border-t border-[#1e2637] bg-[#0c0f17] flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <span class="text-xs font-mono text-slate-300">Gold: <strong id="hire-modal-gold" class="text-amber-400">0</strong> G • Recruit: <strong id="hire-modal-cost" class="text-sky-300">50</strong> G</span>
-                <button type="button" onclick="closeHireUnitModal()" class="px-4 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg font-bold text-xs text-white transition">Cancel</button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btn-hire-reroll-all" onclick="rerollAllHireCandidates()" class="px-3.5 py-1.5 bg-amber-700 hover:bg-amber-600 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed rounded-lg font-bold text-xs text-white border border-amber-500/40 shadow transition">Reroll All (88G)</button>
+                    <button type="button" onclick="closeHireUnitModal()" class="px-4 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg font-bold text-xs text-white transition">Cancel</button>
+                </div>
             </div>
         </div>
     </div>
@@ -2696,12 +2699,27 @@
             return Boolean(gameState.options.showCharacterSprites);
         }
 
+        const ROLE_FALLBACK_SPRITE_CLASS = {
+            physical: 'Fighter',
+            support: 'Gaucho',
+            magic: 'Cleric'
+        };
+
         function getCharacterSpriteSheet(classKey, unit = null) {
             if (!isCharacterSpritesEnabled() || !classKey) return null;
-            const resolvedKey = CHARACTER_SPRITE_SHEETS[classKey]
+            const clsDef = CLASSES[classKey];
+            let resolvedKey = CHARACTER_SPRITE_SHEETS[classKey]
                 ? classKey
-                : (CLASSES[classKey]?.name && CHARACTER_SPRITE_SHEETS[CLASSES[classKey].name] ? CLASSES[classKey].name : classKey);
-            const entry = CHARACTER_SPRITE_SHEETS[resolvedKey] || null;
+                : (clsDef?.name && CHARACTER_SPRITE_SHEETS[clsDef.name] ? clsDef.name : null);
+
+            // Default units without specific sprites to their Type 1 (primaryRole) archetype sprite
+            if (!resolvedKey) {
+                const type1Role = String(clsDef?.primaryRole || unit?.focusRole || '').toLowerCase().trim();
+                const fallbackClass = ROLE_FALLBACK_SPRITE_CLASS[type1Role] || 'Fighter';
+                resolvedKey = CHARACTER_SPRITE_SHEETS[fallbackClass] ? fallbackClass : null;
+            }
+
+            const entry = resolvedKey ? CHARACTER_SPRITE_SHEETS[resolvedKey] : null;
             if (!entry) return null;
 
             if (entry.male || entry.female) {
@@ -2843,11 +2861,17 @@
                 row = sheet.walkRowsByDirection[isoDir];
                 const baseDuration = Math.max(90, Number(sheet.frameDurationMs) || 190);
                 let bonusSpeedGrads = 0;
-                if (typeof getBuffDebuffStatContribution === 'function') {
-                    bonusSpeedGrads += getBuffDebuffStatContribution(unit, 'speed').gradDelta || 0;
-                }
-                if (typeof unit.weaponSizeSpeedMod === 'number') {
-                    bonusSpeedGrads += unit.weaponSizeSpeedMod;
+                if (typeof computeCharacterStats === 'function' && unit.baseStats) {
+                    const curSpd = computeCharacterStats(unit).speed || unit.baseStats.speed || 1;
+                    const baseSpd = Math.max(1, unit.baseStats.speed || 1);
+                    bonusSpeedGrads = Math.round(((curSpd / baseSpd) - 1) * 10);
+                } else {
+                    if (typeof getBuffDebuffStatContribution === 'function') {
+                        bonusSpeedGrads += getBuffDebuffStatContribution(unit, 'speed').gradDelta || 0;
+                    }
+                    if (typeof unit.weaponSizeSpeedMod === 'number') {
+                        bonusSpeedGrads += unit.weaponSizeSpeedMod;
+                    }
                 }
                 let animSpeedMult = Math.max(0.45, Math.min(2.25, 1 + (bonusSpeedGrads * 0.12)));
                 if (typeof hasUnitStatus === 'function') {
@@ -12448,6 +12472,10 @@
         }
 
         function initNewGame() {
+            pendingHireCandidates = [];
+            hireCandidateDetailTabs = {};
+            pendingLoadoutUnit = null;
+            pendingHireSlotIndex = null;
             gameState.gold = 500;
             gameState.stash = [
                 ...Object.keys(CONSUMABLE_ITEMS).flatMap(id => [id, id, id])
@@ -14492,6 +14520,7 @@
         let pendingHireCandidates = [];
         let hireCandidateDetailTabs = {};
         let pendingLoadoutUnit = null;
+        let pendingHireSlotIndex = null;
 
         const STARTER_CLASS_LOADOUTS = {
             Fighter: [
@@ -14550,6 +14579,42 @@
             ]
         };
 
+        const CLASS_ARCHETYPE_BIASES = {
+            Fighter: 'physical',
+            Gaucho: 'support',
+            Cleric: 'magic'
+        };
+
+        function createHireCandidateEntry(classKey, affinity) {
+            const candidate = rollCharacterWithClass(classKey, affinity);
+            candidate.focusRole = affinity;
+            // Under-the-hood early-squad boost: double all bias bonuses when roster has fewer than 6 units
+            if (Array.isArray(gameState.roster) && gameState.roster.length < 6 && candidate.statGrads) {
+                const biasMap = {
+                    physical: { hp: 1, patk: 2, pdef: 1, block: 1, crit: 1 },
+                    support:  { vigor: 1, speed: 2, evade: 2, hit: 2, loot: 1 },
+                    magic:    { mp: 2, matk: 2, mdef: 1, resist: 1 }
+                };
+                const extraGrads = biasMap[affinity];
+                if (extraGrads) {
+                    Object.entries(extraGrads).forEach(([statKey, bonusVal]) => {
+                        candidate.statGrads[statKey] = (candidate.statGrads[statKey] || 0) + bonusVal;
+                    });
+                    if (typeof invalidateCharacterStatsCache === 'function') {
+                        invalidateCharacterStatsCache(candidate.id);
+                    }
+                    const boostedStats = computeCharacterStats(candidate);
+                    candidate.hpCurrent = boostedStats.hp;
+                    candidate.mpCurrent = boostedStats.mp;
+                }
+            }
+            return {
+                unit: candidate,
+                classKey,
+                affinity
+            };
+        }
+
         function generateHireCandidatePool() {
             const archetypeSpecs = [
                 { classKey: 'Fighter', affinity: 'physical' },
@@ -14557,15 +14622,9 @@
                 { classKey: 'Cleric',  affinity: 'magic' }
             ];
 
-            pendingHireCandidates = archetypeSpecs.map(spec => {
-                const candidate = rollCharacterWithClass(spec.classKey, spec.affinity);
-                candidate.focusRole = spec.affinity;
-                return {
-                    unit: candidate,
-                    classKey: spec.classKey,
-                    affinity: spec.affinity
-                };
-            });
+            pendingHireCandidates = archetypeSpecs.map(spec =>
+                createHireCandidateEntry(spec.classKey, spec.affinity)
+            );
             hireCandidateDetailTabs = {};
         }
 
@@ -14580,17 +14639,14 @@
                 return;
             }
 
-            generateHireCandidatePool();
+            // Keep existing rolled recruits persistent until a slot is bought or rerolled
+            if (!Array.isArray(pendingHireCandidates) || pendingHireCandidates.length !== 3) {
+                generateHireCandidatePool();
+            }
             renderHireUnitModal();
             const modalEl = document.getElementById('hire-unit-modal');
             if (modalEl) modalEl.classList.remove('hidden');
         }
-
-        const CLASS_ARCHETYPE_BIASES = {
-            Fighter: 'physical',
-            Gaucho: 'support',
-            Cleric: 'magic'
-        };
 
         function rerollHireCandidate(index) {
             const currentEntry = pendingHireCandidates[index];
@@ -14607,19 +14663,28 @@
             const affinity = CLASS_ARCHETYPE_BIASES[classKey] || CLASSES[classKey]?.primaryRole || 'physical';
 
             gameState.gold -= rerollCost;
-            const rerolledUnit = rollCharacterWithClass(classKey, affinity);
-            rerolledUnit.focusRole = affinity;
-
-            pendingHireCandidates[index] = {
-                unit: rerolledUnit,
-                classKey,
-                affinity
-            };
+            pendingHireCandidates[index] = createHireCandidateEntry(classKey, affinity);
             delete hireCandidateDetailTabs[index];
 
             renderHireUnitModal();
             refreshActivePrepTabViews();
             logMessage(`Rerolled ${CLASSES[classKey]?.name || classKey} recruit for ${rerollCost}G.`);
+        }
+
+        function rerollAllHireCandidates() {
+            const cost = getNextRecruitCost();
+            const singleRerollCost = Math.floor(cost / 2);
+            const rerollAllCost = Math.ceil(singleRerollCost * 3.5); // 250% more expensive than single reroll
+            if (gameState.gold < rerollAllCost) {
+                showModal("Notice", `Not enough gold! Rerolling all recruits costs ${rerollAllCost} Gold.`);
+                return;
+            }
+
+            gameState.gold -= rerollAllCost;
+            generateHireCandidatePool();
+            renderHireUnitModal();
+            refreshActivePrepTabViews();
+            logMessage(`Rerolled all 3 tavern recruits for ${rerollAllCost}G.`);
         }
 
         function setHireCandidateTab(index, tabName) {
@@ -14628,8 +14693,7 @@
         }
 
         function closeHireUnitModal() {
-            pendingHireCandidates = [];
-            hireCandidateDetailTabs = {};
+            // Do not clear pendingHireCandidates here so recruits persist until bought or rerolled
             const modalEl = document.getElementById('hire-unit-modal');
             if (modalEl) modalEl.classList.add('hidden');
         }
@@ -14651,6 +14715,7 @@
                 return;
             }
 
+            pendingHireSlotIndex = index;
             const hireModalEl = document.getElementById('hire-unit-modal');
             if (hireModalEl) hireModalEl.classList.add('hidden');
             openStarterLoadoutModal(picked.unit);
@@ -14658,6 +14723,7 @@
 
         function cancelStarterLoadoutModal() {
             pendingLoadoutUnit = null;
+            pendingHireSlotIndex = null;
             const loadoutModalEl = document.getElementById('starter-loadout-modal');
             if (loadoutModalEl) loadoutModalEl.classList.add('hidden');
 
@@ -14765,7 +14831,17 @@
             unit.isDeployed = gameState.roster.filter(c => c.isDeployed).length < MAX_DEPLOY_SIZE;
             gameState.roster.push(unit);
 
+            // Reroll only the slot that was just purchased so the other 2 candidates remain available
+            if (typeof pendingHireSlotIndex === 'number' && pendingHireCandidates[pendingHireSlotIndex]) {
+                const boughtEntry = pendingHireCandidates[pendingHireSlotIndex];
+                const slotClass = boughtEntry.classKey || unit.class || 'Fighter';
+                const slotAffinity = CLASS_ARCHETYPE_BIASES[slotClass] || CLASSES[slotClass]?.primaryRole || 'physical';
+                pendingHireCandidates[pendingHireSlotIndex] = createHireCandidateEntry(slotClass, slotAffinity);
+                delete hireCandidateDetailTabs[pendingHireSlotIndex];
+            }
+            pendingHireSlotIndex = null;
             pendingLoadoutUnit = null;
+
             const modalEl = document.getElementById('starter-loadout-modal');
             if (modalEl) modalEl.classList.add('hidden');
             closeHireUnitModal();
@@ -14780,16 +14856,23 @@
             const goldEl = document.getElementById('hire-modal-gold');
             const costEl = document.getElementById('hire-modal-cost');
             const subEl = document.getElementById('hire-modal-subtitle');
+            const rerollAllBtn = document.getElementById('btn-hire-reroll-all');
             if (!listEl) return;
 
             const cost = getNextRecruitCost();
             const rerollCost = Math.floor(cost / 2);
+            const rerollAllCost = Math.ceil(rerollCost * 3.5);
             const canAffordRecruit = gameState.gold >= cost && gameState.roster.length < MAX_ROSTER_SIZE;
             const canAffordReroll = gameState.gold >= rerollCost;
+            const canAffordRerollAll = gameState.gold >= rerollAllCost;
 
             if (goldEl) goldEl.innerText = gameState.gold;
             if (costEl) costEl.innerText = cost;
             if (subEl) subEl.innerText = `Inspect each candidate's stats, trait, and background, then choose one to recruit (${cost}G).`;
+            if (rerollAllBtn) {
+                rerollAllBtn.innerText = `Reroll All (${rerollAllCost}G)`;
+                rerollAllBtn.disabled = !canAffordRerollAll;
+            }
 
             listEl.innerHTML = pendingHireCandidates.map((entry, idx) => {
                 const u = entry.unit;
@@ -20257,6 +20340,9 @@
                 });
             }
 
+            const nextHireCost = getNextRecruitCost();
+            const canHireMore = gameState.roster.length < MAX_ROSTER_SIZE && gameState.gold >= nextHireCost;
+
             let html = '';
             sorted.forEach(char => {
                 syncTraineeClassLevel(char);
@@ -20771,6 +20857,19 @@
                     </div>
                 `;
             });
+
+            html += `
+                <div class="bg-[#18202e] border border-dashed border-[#2d3a52] hover:border-amber-500/60 rounded-xl p-4 flex flex-col items-center justify-center text-center space-y-3 shadow-md transition min-h-[180px]">
+                    <div class="space-y-1">
+                        <h4 class="font-bold text-sm text-amber-400 title-font">Hire Unit</h4>
+                        <p class="text-xs text-slate-400">Recruit a new unit to your squad roster (<span class="font-mono text-slate-300">${gameState.roster.length}/${MAX_ROSTER_SIZE}</span>).</p>
+                    </div>
+                    <button type="button" onclick="rollNewCharacter()" ${!canHireMore ? 'disabled' : ''} class="px-4 py-2 bg-[#1e3a8a] hover:bg-blue-600 disabled:bg-slate-800 disabled:text-slate-500 disabled:border-slate-700/50 disabled:cursor-not-allowed text-xs font-bold rounded-lg shadow transition border border-blue-500/40 text-white">
+                        Hire Unit (${nextHireCost}G)
+                    </button>
+                </div>
+            `;
+
             container.innerHTML = html;
             updateBanner();
         }
@@ -21592,18 +21691,7 @@
         }
 
         function refreshActivePrepTabViews() {
-            if (gameState.activeTab === 'roster' || !gameState.activeTab) {
-                renderRoster();
-            } else {
-                const goldEl = document.getElementById('player-gold');
-                const costEl = document.getElementById('recruit-cost');
-                const recruitBtn = document.getElementById('btn-recruit');
-                const rosterCountEl = document.getElementById('roster-count-label');
-                if (goldEl) goldEl.innerText = gameState.gold;
-                if (costEl) costEl.innerText = getNextRecruitCost();
-                if (recruitBtn) recruitBtn.disabled = gameState.roster.length >= MAX_ROSTER_SIZE || gameState.gold < getNextRecruitCost();
-                if (rosterCountEl) rosterCountEl.innerText = `${gameState.roster.length}/${MAX_ROSTER_SIZE}`;
-            }
+            renderRoster();
             if (gameState.activeTab === 'shop' && typeof renderShopTab === 'function') renderShopTab();
             if (gameState.activeTab === 'stash' && typeof renderStashTab === 'function') renderStashTab();
             if (gameState.activeTab === 'formation' && typeof renderFormationTab === 'function') renderFormationTab();
@@ -27553,7 +27641,7 @@
                 setCommandBoxCollapsed(false);
             }
 
-            if (!current || current.type !== 'player' || isTurnTransitioning || activeMoveAnim || activeProjectileAnim || pendingBoardActionToastCallback !== null || isBattleBetweenTurnsPaused()) {
+            if (!current || current.type !== 'player' || isTurnTransitioning || activeMoveAnim || activeProjectileAnim || pendingAttackPreview || pendingBoardActionToastCallback !== null || isBattleBetweenTurnsPaused()) {
                 if (titleEl) {
                     if (isTurnOrderStatusModalOpen) titleEl.innerText = 'Status Overview Open';
                     else if (isFloatingCombatLogModalOpen) titleEl.innerText = 'Battle Log Open';
@@ -29617,7 +29705,7 @@
         }
 
         function toggleMoveMode() {
-            if (activeMoveAnim) return;
+            if (activeMoveAnim || isTurnTransitioning || pendingAttackPreview || pendingBoardActionToastCallback !== null) return;
             const current = gameState.turnOrder[gameState.currentTurnIndex];
             if (!current || current.type !== 'player') return;
             const unit = current.unit;
@@ -32166,12 +32254,12 @@
                     const actorHpRatio = (actor.hpCurrent ?? actorMaxHp) / actorMaxHp;
                     const wantsRecovery = actorHpRatio <= 0.7 || hasUnitStatus(actor, 'poison');
 
-                    // Identify weaker-defense allies (squishy/low P.Def + M.Def or fragile)
+                    // Identify weaker-defense allies (squishy/low P.Def + M.Def, fragile, or own Party Leader)
                     const weakerAllies = otherAllies.filter(a => {
                         const aSt = getCachedStats(a);
                         const aBulk = (aSt.pdef || 0) + (aSt.mdef || 0);
                         const selfBulk = (actorSt.pdef || 0) + (actorSt.mdef || 0);
-                        return fragileAllyIds.has(a.id) || aBulk < selfBulk;
+                        return Boolean(a.isPartyLeader) || fragileAllyIds.has(a.id) || aBulk < selfBulk;
                     });
                     const guardedPool = weakerAllies.length > 0 ? weakerAllies : otherAllies;
                     const adjacentAllies = otherAllies.filter(a => (Math.abs(a.x - moveTile.x) + Math.abs(a.y - moveTile.y)) === 1);
@@ -35033,27 +35121,30 @@
                     }]);
                     recordTurnEvent(actionOutcomeText);
                 } else if (isHealElement) {
-                    const isUndeadHealCmd = isHealingCommand && isUnitUndead(defender);
-                    // Healing commands against Undead scale off attacker's M.Def and respect target's M.Def; other Heal uses M.Atk with 0 target M.Def
-                    const sourceStat = isUndeadHealCmd ? (attStats.mdef || 1) : (attStats.matk || 1);
-                    const targetMdefVal = isUndeadHealCmd ? Math.max(0, defStats.mdef || 0) : 0;
-                    let healPotency = Math.max(1, Math.floor(sourceStat * mult * (0.9 + Math.random() * 0.2)));
-                    if (isUndeadHealCmd && targetMdefVal > 0) {
-                        healPotency = Math.max(1, Math.floor(healPotency * (100 / (100 + targetMdefVal))));
-                    }
+                        const defMaxHp = (defender.faction === 'enemy' || defender.faction === 'south_ai')
+                            ? (defender.hpMax || defStats.hp || 60)
+                            : (defStats.hp || defender.hpMax || 60);
+                        const isUndeadHealCmd = isHealingCommand && isUnitUndead(defender);
+                        // Healing commands against Undead scale off attacker's M.Def and respect target's M.Def; other Heal uses M.Atk with 0 target M.Def
+                        const sourceStat = isUndeadHealCmd ? (attStats.mdef || 1) : (attStats.matk || 1);
+                        const targetMdefVal = isUndeadHealCmd ? Math.max(0, defStats.mdef || 0) : 0;
+                        let healPotency = Math.max(1, Math.floor(sourceStat * mult * (0.9 + Math.random() * 0.2)));
+                        if (isUndeadHealCmd && targetMdefVal > 0) {
+                            healPotency = Math.max(1, Math.floor(healPotency * (100 / (100 + targetMdefVal))));
+                        }
 
-                    // Divine Grace trait (+1 grad + 1 grad per Overflow point; does not affect damage to Undead)
-                    const hasDivineGrace = attacker.class === 'Cleric' || getEquippedClassTraits(attacker).some(t => t.effect === 'divine_grace');
-                    if (hasDivineGrace && !isUnitUndead(defender)) {
-                        const graceGrads = 1 + getUnitTpOverflow(attacker);
-                        healPotency = Math.ceil(healPotency * (1 + calcGradP(graceGrads)));
-                    }
+                        // Divine Grace trait (+1 grad + 1 grad per Overflow point; does not affect damage to Undead)
+                        const hasDivineGrace = attacker.class === 'Cleric' || getEquippedClassTraits(attacker).some(t => t.effect === 'divine_grace');
+                        if (hasDivineGrace && !isUnitUndead(defender)) {
+                            const graceGrads = 1 + getUnitTpOverflow(attacker);
+                            healPotency = Math.ceil(healPotency * (1 + calcGradP(graceGrads)));
+                        }
 
-                    if (typeof revealInvisibleUnit === 'function') {
-                        revealInvisibleUnit(defender, 'was hit');
-                    }
+                        if (typeof revealInvisibleUnit === 'function') {
+                            revealInvisibleUnit(defender, 'was hit');
+                        }
 
-                    if (isUnitUndead(defender)) {
+                        if (isUnitUndead(defender)) {
                         const undeadDmg = healPotency * 2;
                         if (isHyoiGattaiActive(defender)) {
                             const hyoiRedirect = applyHyoiGattaiMpDamage(defender, undeadDmg);
