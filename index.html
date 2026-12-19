@@ -2493,16 +2493,16 @@
             //     male: 'fighter_m.png',
                  female: 'fighter_f.png',
             //     neutral: 'fighter_n.png'
-            // },
+            },
             // Gaucho: {
             //     male: 'gaucho_m.png',
             //     female: 'gaucho_f.png',
             //     neutral: 'gaucho_n.png'
             // },
-            // Cleric: {
-            //     male: 'cleric_m.png',
-            //     female: 'cleric_f.png',
-            //     neutral: 'cleric_n.png'
+            Cleric: {
+                male: 'yatiri_m.png',
+                female: 'yatiri_f.png',
+                neutral: 'yatiri_f.png'
             }
         };
 
@@ -2581,64 +2581,92 @@
             frameOffsets: {}
         };
 
-        // 3. MANUAL SPRITE REGISTRY (Add new classes/genders here — only specify overrides)
-        // - Gendered class:   ClassName: { male: { path: 'file_m.png', cellW: 92, cellH: 88 }, female: { path: 'file_f.png' } }
-        // - Single-sheet:     ClassName: { path: 'file.png', cellW: 88, cellH: 88 }
-        // - Optional per-entry size overrides: heightInTiles, spriteSizeBoost, minDrawH, centerOffsetX, centerOffsetY
+         // Sprite Sheet Modes:
+        // - Mode G ('G'): Current standard format (used by yatiri_f.png) — auto-derives cellW/cellH from naturalWidth/columns & naturalHeight/rows.
+        // - Mode P ('P'): Legacy format (used by everything else) — phased out over time.
+        const SPRITE_SHEET_MODES = {
+            G: {
+                id: 'G',
+                label: 'Mode G',
+                columns: 8,
+                rows: 5,
+                autoCellFromImage: true,
+                heightInTiles: SPRITE_SIZE_CONFIG.DEFAULT_HEIGHT_IN_TILES,
+                spriteSizeBoost: SPRITE_SIZE_CONFIG.GLOBAL_SIZE_BOOST,
+                centerOffsetY: 0,
+                footAnchorBias: 0,
+                antiSlideX: 0,
+                idleRotationRow: 0,
+                idleDirectionCol: { ...DEFAULT_SPRITE_DEFAULTS.idleDirectionCol },
+                walkRowsByDirection: { ...DEFAULT_SPRITE_DEFAULTS.walkRowsByDirection }
+            },
+            P: {
+                id: 'P',
+                label: 'Mode P (Legacy)',
+                legacy: true,
+                autoCellFromImage: false
+            }
+        };
+
+        function spriteSheetPreset(mode, overrides = {}) {
+            const normalizedMode = String(mode || 'P').toUpperCase() === 'G' ? 'G' : 'P';
+            const modePreset = SPRITE_SHEET_MODES[normalizedMode] || {};
+            return {
+                mode: normalizedMode,
+                ...modePreset,
+                ...overrides,
+                idleDirectionCol: {
+                    ...(modePreset.idleDirectionCol || DEFAULT_SPRITE_DEFAULTS.idleDirectionCol),
+                    ...(overrides.idleDirectionCol || {})
+                },
+                walkRowsByDirection: {
+                    ...(modePreset.walkRowsByDirection || DEFAULT_SPRITE_DEFAULTS.walkRowsByDirection),
+                    ...(overrides.walkRowsByDirection || {})
+                }
+            };
+        }
+
+        // 3. MANUAL SPRITE REGISTRY (Choose mode: 'G' for yatiri_f-style sheets, 'P' for legacy sheets)
+        // - Gendered class:   ClassName: { male: spriteSheetPreset('P', { path: 'file_m.png', cellW: 92, cellH: 88 }), female: spriteSheetPreset('G', { path: 'file_f.png' }) }
+        // - Single-sheet:     ClassName: spriteSheetPreset('G', { path: 'file.png' })
         const SPRITE_CATALOG_DEFS = {
             Fighter: {
-                male: {
+                male: spriteSheetPreset('P', {
                     path: 'fighter_m.png',
                     cellW: 92,
                     cellH: 92
-                },
-                female: {
+                }),
+                female: spriteSheetPreset('P', {
                     path: 'fighter_f.png',
                     cellW: 88,
                     cellH: 88
-                }
+                })
             },
             Gaucho: {
-                male: {
+                male: spriteSheetPreset('P', {
                     path: 'gaucho_m.png',
                     cellW: 88,
                     cellH: 88
-                },
-                female: {
+                }),
+                female: spriteSheetPreset('P', {
                     path: 'gaucho_f.png',
                     cellW: 88,
                     cellH: 88
-                }   
+                })
             },
             Cleric: {
-                male: {
+                male: spriteSheetPreset('P', {
                     path: 'yatiri_m.png',
                     cellW: 84,
-                    cellH: 84,
-                    columns: 8,
-                    idleRotationRow: 0,
-                    idleDirectionCol: {
-                        south: 0,
-                        'south-east': 1,
-                        east: 2,
-                        'north-east': 3,
-                        north: 4,
-                        'north-west': 5,
-                        west: 6,
-                        'south-west': 7
-                    },
-                    walkRowsByDirection: {
-                        'south-east': 1,
-                        'north-east': 2,
-                        'north-west': 3,
-                        'south-west': 4
-                    }
-                },
-                female: {
+                    cellH: 84
+                }),
+                female: spriteSheetPreset('G', {
                     path: 'yatiri_f.png',
-                    cellW: 92,
-                    cellH: 92
-                }
+                    cellW: 64,
+                    cellH: 64,
+                    centerOffsetY: 0.1,
+                    footAnchorBias: 0
+                })
             }
             // Add new sprites below:
             // Cleric: {
@@ -2686,9 +2714,13 @@
                 };
             }
 
+           const resolvedMode = String(specOrJson.mode || (specOrJson.autoCellFromImage ? 'G' : 'P')).toUpperCase() === 'G' ? 'G' : 'P';
+            const modeDefaults = SPRITE_SHEET_MODES[resolvedMode] || {};
             return {
                 ...DEFAULT_SPRITE_DEFAULTS,
+                ...modeDefaults,
                 ...specOrJson,
+                mode: resolvedMode,
                 src: resolveSpriteAssetPath(specOrJson.path || specOrJson.src || ''),
                 idleDirectionCol: {
                     ...DEFAULT_SPRITE_DEFAULTS.idleDirectionCol,
@@ -2886,6 +2918,9 @@
             entry.img.onload = () => {
                 if (entry.img.naturalWidth > 0 && entry.img.naturalHeight > 0) {
                     entry.loaded = true;
+                    if (typeof drawAllChangeClassSpriteCanvases === 'function') {
+                        drawAllChangeClassSpriteCanvases();
+                    }
                 } else {
                     entry.failed = true;
                     if (fallbackClassKey && typeof getRasterizedClassIcon === 'function') {
@@ -2918,9 +2953,14 @@
          * Shared size and anchor calculator used by both sprite rendering and VFX targeting.
          */
         function computeSpriteRenderMetrics(sheet, sourceImg, sx, sy, centerX, centerY, maxTileW, maxTileH, col = 0, row = 0) {
-            const sw = Math.max(1, Number(sheet.cellW) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_W);
-            const sh = Math.max(1, Number(sheet.cellH) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_H);
             const cols = Math.max(1, Number(sheet.columns) || 8);
+            const sheetRows = Math.max(1, Number(sheet.rows) || 5);
+            const sw = (sheet.autoCellFromImage && sourceImg?.naturalWidth)
+                ? Math.floor(sourceImg.naturalWidth / cols)
+                : Math.max(1, Number(sheet.cellW) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_W);
+            const sh = (sheet.autoCellFromImage && sourceImg?.naturalHeight)
+                ? Math.floor(sourceImg.naturalHeight / sheetRows)
+                : Math.max(1, Number(sheet.cellH) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_H);
             const aspect = sw / sh;
 
             const clampedTilesHigh = Math.min(
@@ -2936,22 +2976,21 @@
 
             const frameKey = `${row}:${col}`;
             const perFrame = (sheet.frameOffsets && sheet.frameOffsets[frameKey]) || {};
-            const frameProgress = cols > 1 ? (col / (cols - 1)) - 0.5 : 0;
-            const slideCounterX = row > 0 ? (Number(sheet.antiSlideX) || 0) * frameProgress * maxTileW : 0;
+            const framePhase = cols > 0 ? (col / cols) : 0;
+            const walkWave = row > 0 ? Math.sin(framePhase * Math.PI * 2) : 0;
+            const slideCounterX = row > 0 ? (Number(sheet.antiSlideX) || 0) * walkWave * maxTileW : 0;
             const sheetDriftX = ((Number(sheet.anchorOffsetX) || 0) + (Number(perFrame.x) || 0)) * maxTileW + slideCounterX;
             const sheetDriftY = ((Number(sheet.anchorOffsetY) || 0) + (Number(perFrame.y) || 0)) * maxTileH;
             const spritePosOffsetX = (Number(sheet.centerOffsetX) || 0) * maxTileW + sheetDriftX;
             const spritePosOffsetY = (Number(sheet.centerOffsetY) || 0) * maxTileH + sheetDriftY;
 
-            // Use row-0 idle reference bounds (or sheet-level anchor) during walk cycles so each frame's
-            // horizontal/vertical center doesn't drift/slide as the character steps.
-            const refSy = row > 0 ? 0 : sy;
-            const refSx = row > 0 ? 0 : sx;
-            // Anchor each frame by its own bottom foot edge (no horizontal trimShiftX drift) so
-            // walk-in-place sheets stay centered on the tile without sliding/floating left.
-            const frameBounds = getSpriteFrameOpaqueBounds(sourceImg, sx, sy, sw, sh);
-            const trimShiftX = 0;
-            const footNormY = frameBounds ? frameBounds.bottomNormY : 0.86;
+            // Use idle row 0, col 0 bounds as a constant anchor for the whole sheet so
+            // walk frames never slide sideways due to per-frame silhouette asymmetry.
+            const frameBounds = getSpriteFrameOpaqueBounds(sourceImg, sx, sy, sw, sh)
+                || getSpriteFrameOpaqueBounds(sourceImg, 0, 0, sw, sh);
+            const trimShiftX = frameBounds ? -frameBounds.centerNormX * drawW : 0;
+            const footAnchorBias = Number(sheet.footAnchorBias) || 0;
+            const footNormY = Math.min(1, Math.max(0, (frameBounds ? frameBounds.bottomNormY : 0.86) + footAnchorBias));
             const midNormY = frameBounds ? frameBounds.midNormY : 0.5;
 
             const zoomVal = gameState?.zoom || 1.0;
@@ -3025,8 +3064,13 @@
                 col = Math.floor(nowMs / frameDuration) % cols;
             }
 
-            const sw = Math.max(1, Number(sheet.cellW) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_W);
-            const sh = Math.max(1, Number(sheet.cellH) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_H);
+            const sheetRows = Math.max(1, Number(sheet.rows) || 5);
+            const sw = (sheet.autoCellFromImage && cached.img.naturalWidth)
+                ? Math.floor(cached.img.naturalWidth / cols)
+                : Math.max(1, Number(sheet.cellW) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_W);
+            const sh = (sheet.autoCellFromImage && cached.img.naturalHeight)
+                ? Math.floor(cached.img.naturalHeight / sheetRows)
+                : Math.max(1, Number(sheet.cellH) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_H);
             const sx = col * sw;
             const sy = row * sh;
 
@@ -3181,15 +3225,21 @@
                 if (sheet && sheet.src) {
                     const cached = getCachedSpriteImage(sheet.src, classKey);
                     if (!cached || !cached.failed) {
-                        const sw = Math.max(1, Number(sheet.cellW) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_W);
-                        const sh = Math.max(1, Number(sheet.cellH) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_H);
                         const cols = Math.max(1, Number(sheet.columns) || 8);
+                        const rows = Math.max(1, Number(sheet.rows) || 5);
+                        const useAutoCell = Boolean(sheet.autoCellFromImage || String(sheet.mode || '').toUpperCase() === 'G');
+                        const sw = (useAutoCell && cached?.img?.naturalWidth)
+                            ? Math.floor(cached.img.naturalWidth / cols)
+                            : Math.max(1, Number(sheet.cellW) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_W);
+                        const sh = (useAutoCell && cached?.img?.naturalHeight)
+                            ? Math.floor(cached.img.naturalHeight / rows)
+                            : Math.max(1, Number(sheet.cellH) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_H);
                         const walkRow = sheet.walkRowsByDirection?.['south-east'] ?? 1;
                         const frameDuration = Math.max(90, Number(sheet.frameDurationMs) || 190);
 
                         spriteOrIconHtml = `
                             <span data-cclass-sprite-wrap="${classKey}" class="inline-flex items-center justify-center shrink-0 ${sizeClasses} rounded-lg ${bgCls} ${borderCls} overflow-hidden relative">
-                                <canvas width="${sw}" height="${sh}" data-cclass-sprite-canvas="1" data-sprite-src="${sheet.src}" data-sprite-sw="${sw}" data-sprite-sh="${sh}" data-sprite-cols="${cols}" data-sprite-row="${walkRow}" data-sprite-ms="${frameDuration}" class="w-full h-full block" style="image-rendering: pixelated;"></canvas>
+                                <canvas width="${sw}" height="${sh}" data-cclass-sprite-canvas="1" data-sprite-src="${sheet.src}" data-sprite-sw="${sw}" data-sprite-sh="${sh}" data-sprite-cols="${cols}" data-sprite-rows="${rows}" data-sprite-auto-cell="${useAutoCell ? '1' : '0'}" data-sprite-row="${walkRow}" data-sprite-ms="${frameDuration}" class="w-full h-full block" style="image-rendering: pixelated;"></canvas>
                                 <span data-cclass-sprite-fallback="1" class="${cached && cached.loaded ? 'hidden' : 'inline-flex'} items-center justify-center w-full h-full">${iconFallbackHtml}</span>
                             </span>
                         `;
@@ -3254,9 +3304,17 @@
                 }
                 cv.classList.remove('hidden');
 
-                const sw = Math.max(1, Number(cv.getAttribute('data-sprite-sw')) || 88);
-                const sh = Math.max(1, Number(cv.getAttribute('data-sprite-sh')) || 88);
                 const cols = Math.max(1, Number(cv.getAttribute('data-sprite-cols')) || 8);
+                const rows = Math.max(1, Number(cv.getAttribute('data-sprite-rows')) || 5);
+                const autoCell = cv.getAttribute('data-sprite-auto-cell') === '1';
+                const sw = (autoCell && cached.img.naturalWidth)
+                    ? Math.floor(cached.img.naturalWidth / cols)
+                    : Math.max(1, Number(cv.getAttribute('data-sprite-sw')) || 88);
+                const sh = (autoCell && cached.img.naturalHeight)
+                    ? Math.floor(cached.img.naturalHeight / rows)
+                    : Math.max(1, Number(cv.getAttribute('data-sprite-sh')) || 88);
+                if (cv.width !== sw) cv.width = sw;
+                if (cv.height !== sh) cv.height = sh;
                 const row = Math.max(0, Number(cv.getAttribute('data-sprite-row')) || 1);
                 const stepMs = Math.max(60, Number(cv.getAttribute('data-sprite-ms')) || 190);
                 const col = Math.floor(now / stepMs) % cols;
