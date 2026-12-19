@@ -2,7 +2,7 @@
   "character": {
     "id": "798b0066-995b-4418-876e-e6d8997a2ff2",
     "name": "Idle",
-    "prompt": "A slim teenage girl in a loose white tunic, vibrant red waist sash, and a blue midi skirt without slit. She wears sturdy leather boots, standing in a confident, poised stance with a soft, anime-inspired expression. Low top-down perspective, clean silhouette, selective outlines.",
+    "prompt": "A Kallawayan-inspired female yatiri in an embroidered cream blouse, patterned red-and-gold woven sash, coin headband, and turquoise-blue midi skirt with colorful hem trim, without the parasol. Low top-down perspective, clean silhouette, selective outlines.",
     "size": {
       "width": 64,
       "height": 64
@@ -11,14 +11,16 @@
     "view": "low top-down"
   },
   "spritesheet": {
-    "path": "Priest_-_F-Idle.png",
+    "path": "yatiri_f_2.png",
+    "format": "png",
+    "background": "transparent",
     "cell_size": {
-      "width": 92,
-      "height": 92
+      "width": 64,
+      "height": 64
     },
     "sheet_size": {
-      "width": 736,
-      "height": 460
+      "width": 512,
+      "height": 320
     },
     "columns": 8,
     "pivot": "cell-center",
@@ -72,6 +74,6 @@
       }
     ]
   },
-  "export_version": "1.0",
-  "export_date": "2026-12-17T17:07:01.722629+00:00"
+  "export_version": "1.1",
+  "export_date": "2026-12-19T03:38:00+00:00"
 }
