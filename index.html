@@ -2524,7 +2524,7 @@
             MAX_OUTLINE_CACHE_ENTRIES: 160 // Max cached outlined frame canvases before clearing
         };
 
-        // 2. CHARACTER PORTRAIT DIRECTORY & MANUAL REGISTRY (male / female / neutral per class)
+        // 2. CHARACTER PORTRAIT DIRECTORY & MANUAL REGISTRY (male / female / neutral per class) ADD PORTRAIT
         const PORTRAIT_ASSET_BASE_DIR = './trpg/sprite/portrait/';
 
         // Manual Portrait Registry (Add class portraits here — specify male, female, and/or neutral paths):
@@ -2536,15 +2536,15 @@
                  female: 'fighter_f.png',
                  neutral: 'fighter_n.png'
             },
-            // Gaucho: {
-            //     male: 'gaucho_m.png',
-            //     female: 'gaucho_f.png',
-            //     neutral: 'gaucho_n.png'
-            // },
+            Gaucho: {
+                male: 'gaucho_m.png',
+                female: 'gaucho_f.png',
+                neutral: 'gaucho_n.png'
+            },
             Cleric: {
                 male: 'yatiri_m.png',
                 female: 'yatiri_f.png',
-                neutral: 'yatiri_f.png'
+                neutral: 'yatiri_n.png'
             }
         };
 
@@ -2681,50 +2681,70 @@
             Fighter: {
                 male: spriteSheetPreset('G', {
                     path: 'fighter_m.png',
-                    scaleG: 0.80,
+                    scaleG: 0.70,
                     aspectG: 1.00,
                     centerOffsetX: 0.00,
                     centerOffsetY: -0.20,
                 }),
                 female: spriteSheetPreset('G', {
                     path: 'fighter_f.png',
-                    scaleG: 1.0,
+                    scaleG: 0.8,
                     aspectG: 1.0,
                     centerOffsetX: 0.00,
-                    centerOffsetY: -0.20,
+                    centerOffsetY: -0.0,
                 }),
                 neutral: spriteSheetPreset('G', {
                     path: 'fighter_n.png',
-                    scaleG: 0.80,
-                    aspectG: 1.10,
+                    scaleG: 0.70,
+                    aspectG: 1.00,
                     centerOffsetX: 0.00,
                     centerOffsetY: -0.20,
                 })
             },
             Gaucho: {
-                male: spriteSheetPreset('P', {
+                male: spriteSheetPreset('G', {
                     path: 'gaucho_m.png',
-                    cellW: 88,
-                    cellH: 88
+                    scaleG: 0.70,
+                    aspectG: 1.10,
+                    centerOffsetX: 0.00,
+                    centerOffsetY: -0.20,
                 }),
-                female: spriteSheetPreset('P', {
+                female: spriteSheetPreset('G', {
                     path: 'gaucho_f.png',
-                    cellW: 88,
-                    cellH: 88
+                    scaleG: 0.80,
+                    aspectG: 1.10,
+                    centerOffsetX: 0.00,
+                    centerOffsetY: -0.10,
+                    }),
+                neutral: spriteSheetPreset('G', {
+                    path: 'gaucho_n.png',
+                    scaleG: 0.80,
+                    aspectG: 1,
+                    centerOffsetX: 0.00,
+                    centerOffsetY: -0.10,
                 })
             },
             Cleric: {
-                male: spriteSheetPreset('P', {
+                male: spriteSheetPreset('G', {
                     path: 'yatiri_m.png',
-                    cellW: 84,
-                    cellH: 84
+                    scaleG: 0.80,
+                    aspectG: 1,
+                    centerOffsetX: 0.00,
+                    centerOffsetY: -0.10,
                 }),
                 female: spriteSheetPreset('G', {
                     path: 'yatiri_f.png',
-                    scaleG: 1.00,
-                    aspectG: 1.00,
+                    scaleG: 0.80,
+                    aspectG: 1.10,
                     centerOffsetX: 0.00,
-                    centerOffsetY: -0.2,
+                    centerOffsetY: -0,
+                    }),
+                neutral: spriteSheetPreset('G', {
+                    path: 'yatiri_n.png',
+                    scaleG: 0.80,
+                    aspectG: 1.10,
+                    centerOffsetX: 0.00,
+                    centerOffsetY: -0,
                 })
             }
             // Add new sprites below:
@@ -3164,7 +3184,10 @@
                     if (hasUnitStatus(unit, 'slow')) animSpeedMult *= 0.65;
                 }
                 const frameDuration = Math.max(55, Math.min(450, baseDuration / animSpeedMult));
-                col = Math.floor(nowMs / frameDuration) % cols;
+                if (typeof unit.animPhaseOffsetMs !== 'number') {
+                    unit.animPhaseOffsetMs = Math.floor(Math.random() * 5000);
+                }
+                col = Math.floor((nowMs + unit.animPhaseOffsetMs) / frameDuration) % cols;
             }
 
             const sheetRows = Math.max(1, Number(sheet.rows) || 5);
@@ -28177,6 +28200,9 @@
             updateAiPauseButtonUI();
             resizeCanvas();
             [...southUnits, ...gameState.enemies].forEach(u => {
+                if (u) {
+                    u.animPhaseOffsetMs = Math.floor(Math.random() * 5000);
+                }
                 syncUnitZ(u);
                 if (typeof applyResilienceBattleStart === 'function') {
                     applyResilienceBattleStart(u);
