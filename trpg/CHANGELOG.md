@@ -1,5 +1,22 @@
 # Tactical RPG — Changelog
 
+## 2026-12-19
+
+### Combat, Elements & Classes
+* **Elemental System Overhaul:** Standardized Main elements to **Fire**, **Water**, **Earth**, and **Wind** (supporting both physical and magical damage), removed the **Enchanted** damage type, and added **Thunder** as a secondary element.
+* **Elemental Basic Attacks & Skills:** Basic attacks now default to a unit's Zodiac resistance element (overridden by equipped Gemstones); physical skills are non-elemental unless explicitly tagged, and **Elemental** skills copy the unit's innate or Gemstone element.
+* **Itako Adjustments:** `Jouka No Ya` overrides innate Zodiac elemental damage to **Light** (while preserving Gemstone overrides) and exempts unpossessed Itako from **Blind** accuracy penalties while keeping the status effect.
+* **Future Class & Compendium Polish:** Added the **Grey** future class (Physical/Physical/Melee with grey alien head icon) and updated **Yatiri** (`Machaj Juyay`) display labels across status modals and turn order windows.
+
+### Sprites, Portraits & Animation
+* **Submersion & Bridge Overlays:** Added `deep(1)` half-submerged and `deep(2)` fully submerged sprite clipping/tinting with surface ripples, and elevated bridge movement/target markers to the `Z = 0` deck surface.
+* **Sprite Sheet Modes (`G` & `P`):** Organized sprite sheets into **Mode G** (the `yatiri_f` standard with auto-detected cell sizing and ground-anchor bias) and **Mode P** (legacy sheets), added walk-in-place battle animation outside a unit's turn (keeping Critical HP units idle), and added a spinning stone-throw animation for **Sling** and **Boleadera** alongside Wand-aligned Rod projectiles.
+* **Character Portraits & Fallbacks:** Added a `male`/`female`/`neutral` portrait registry under `./trpg/sprite/portrait/` with portrait → south-east walking sprite → class icon fallbacks on the Roster tab, Formation tab, Turn Order HUD, and Turn Order modal, plus south-east walking previews in the Change Class modal.
+
+### UI, Camera & Controls
+* **Compendium & Gear Menu:** Moved the Compendium from a tab into the **Gear (⚙)** menu (prep only), gated **Coords**, **Compass**, and **Turn Order** toggles to in-battle state, and added a bottom **Close** button to the Turn Order & Unit Status modal.
+* **Zoom & Modal Navigation:** Raised maximum camera zoom to `4.0x`, fixed Class Flowchart modal layering above the Compendium, and added `Escape` key dismissal for the topmost open modal on desktop.
+
 ## 2026-12-18
 
 ### Movement, Facing & Animation
