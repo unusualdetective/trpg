@@ -1672,6 +1672,23 @@
         </div>
     </div>
 
+    <!-- Portrait & Sprite Lightbox Modal -->
+    <div id="portrait-detail-modal" onclick="if(event.target===this)closePortraitDetailModal()" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="bg-[#121722] border border-[#2d3a52] rounded-2xl w-full max-w-lg flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3 border-b border-[#1e2637] bg-[#0c0f17] flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="portrait-detail-icon"></span>
+                    <div class="min-w-0">
+                        <h3 id="portrait-detail-title" class="font-bold text-base text-amber-400 title-font truncate">Character Portrait</h3>
+                        <p id="portrait-detail-subtitle" class="text-[11px] text-slate-400 truncate"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePortraitDetailModal()" class="px-3 py-1 bg-rose-950/90 hover:bg-rose-900 text-rose-200 border border-rose-500/60 rounded-lg text-xs font-bold transition shrink-0">Close</button>
+            </div>
+            <div id="portrait-detail-body" class="p-4 bg-[#0e121b] space-y-3 text-xs"></div>
+        </div>
+    </div>
+
     <!-- Sprite Battle Preview Modal [TOOL-SPR-PREV-01] (Prep Only) -->
     <div id="sprite-preview-modal" onclick="if(event.target===this)closeSpritePreviewModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
         <div class="bg-[#121722] border border-[#2d3a52] rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
@@ -1835,13 +1852,13 @@
                 mods: { hp: -1, mp: 1, mdef: 1, speed: -1 }
             },
             Knight: {
-                name: 'Knight',
+                name: 'Qurubuti',
                 primaryRole: 'physical',
                 secondaryRole: 'physical',
                 tertiaryRole: 'Defense',
                 classTier: 2,
                 row: ['front', 'back'],
-                desc: 'A Defensive Unit focused on protecting weaker allies and keeping them alive. The Knight\'s skills give them Protect stacks. Whenever an ally is attacked by a basic attack or a physical skill, the Knight spends a Protect stack to attempt to intercept and block the attack. Intercepting requires a Shield to work.',
+                desc: 'An elite shield bearing bodyguard from ancient Assyria. Uses the shield to protect teammates. Their skills give them Protect stacks. Whenever an ally is attacked by a basic attack or a physical skill, the Knight spends a Protect stack to attempt to intercept and block the attack. Intercepting requires a Shield to work',
                 allowedWeapons: ['sword_1h', 'sword_2h', 'spear'],
                 allowedArmor: ['heavy'],
                 allowedOffHands: ['shield', 'bead'],
@@ -2449,7 +2466,7 @@
             Boots: [['#d97706','#fbbf24','#92400e','#b45309','#78350f','#f59e0b','#451a03'], [[30,14,42,16,0],[34,14,34,6,1],[34,30,38,42,2],[42,30,18,42,3],[64,34,4,34,4],[34,72,66,24,2],[42,72,42,8,3],[84,76,22,20,0],[88,80,14,8,5],[30,96,26,16,6],[56,100,50,12,6],[30,96,76,4,4]]],
             Gaucho: [['#7f1d1d','#dc2626','#fca5a5','#ef4444','#b91c1c','#991b1b','#fef08a'], [[24,24,80,6,0],[18,30,92,8,1],[24,32,80,4,2],[14,38,100,10,1],[20,48,88,10,3],[28,58,72,10,1],[36,68,56,10,4],[44,78,40,10,5],[50,52,28,18,0],[52,54,24,14,4],[54,56,20,4,6],[54,70,8,18,3],[48,88,12,14,1],[42,102,14,12,5],[66,70,8,18,4],[68,88,12,14,5],[72,102,14,12,0]]],
             Mage: [['#78350f','#92400e','#b45309','#d97706','#f59e0b','#a855f7','#c084fc','#e879f9','#fae8ff','#ffffff','#38bdf8'], [[18,102,14,14,0],[26,94,14,14,1],[34,86,14,14,2],[42,78,14,14,1],[50,70,14,14,2],[58,62,14,14,3],[66,54,14,14,2],[74,46,14,14,4],[92,10,12,8,5],[86,18,24,10,6],[82,28,32,12,7],[86,40,24,10,6],[92,50,12,8,5],[92,26,12,12,8],[95,29,6,6,9],[66,16,8,8,10],[112,10,8,8,10],[108,54,8,8,6]]],
-            Knight: [['#cbd5e1','#94a3b8','#64748b','#475569','#1e293b','#f59e0b','#fbbf24','#fef08a','#d97706'], [[24,12,80,10,0],[24,22,10,44,1],[94,22,10,44,2],[28,66,10,16,1],[90,66,10,16,2],[34,82,12,14,2],[82,82,12,14,3],[44,96,14,12,2],[70,96,14,12,3],[56,108,16,8,3],[34,22,60,60,4],[44,82,40,14,4],[56,96,16,12,4],[56,22,16,84,5],[34,48,60,16,6],[52,44,24,24,7],[58,50,12,12,8]]],
+            Knight: [['#78350f','#92400e','#b45309','#dc2626','#15803d','#fef08a','#2563eb','#3b82f6','#60a5fa','#451a03','#d97706'], [[44,8,40,8,0],[28,16,72,8,1],[20,24,88,12,2],[14,36,100,12,1],[10,48,108,32,0],[14,80,100,12,1],[20,92,88,12,2],[28,104,72,8,1],[44,112,40,8,0],[44,16,40,8,3],[30,24,68,8,4],[22,32,84,12,3],[18,44,92,40,4],[22,84,84,12,3],[30,96,68,8,4],[44,104,40,8,3],[52,18,8,6,5],[68,18,8,6,5],[36,26,8,6,5],[84,26,8,6,5],[24,38,8,8,5],[96,38,8,8,5],[20,60,8,8,5],[100,60,8,8,5],[24,82,8,8,5],[96,82,8,8,5],[36,96,8,6,5],[84,96,8,6,5],[52,104,8,6,5],[68,104,8,6,5],[44,26,40,8,6],[34,34,60,12,7],[28,46,72,36,6],[34,82,60,12,7],[44,94,40,8,6],[40,36,20,12,8],[52,48,24,32,9],[48,52,32,24,0],[52,52,24,24,2],[56,56,16,16,10],[58,58,8,8,5]]],
             Archer: [['#fef08a','#d97706','#f59e0b','#78350f','#b45309','#e2e8f0'], [[82,8,10,8,0],[72,12,14,10,1],[60,18,16,10,2],[50,26,14,12,1],[42,36,14,14,2],[36,48,14,32,3],[40,54,10,20,4],[42,78,14,14,2],[50,90,14,12,1],[60,100,16,10,2],[72,106,14,10,1],[82,112,10,8,0],[86,14,4,100,5]]],
             Cleric: [['#991b1b','#dc2626','#ef4444','#f59e0b','#fbbf24','#0284c7','#16a34a','#fef08a','#450a0a'], [[48,14,32,8,0],[40,22,48,10,1],[32,32,64,12,2],[24,44,80,12,3],[18,56,92,14,1],[12,70,104,16,2],[16,86,96,12,0],[24,98,80,8,4],[54,18,20,10,8],[58,20,12,6,8],[36,36,56,4,4],[28,48,72,4,5],[22,60,84,4,6],[16,74,96,4,4],[20,88,88,4,7],[30,106,68,6,4],[34,112,8,6,7],[50,112,8,6,7],[66,112,8,6,7],[82,112,8,6,7]]],
             Lancer: [['#78350f','#92400e','#b45309','#fbbf24','#ef4444','#dc2626','#cbd5e1','#f8fafc','#e2e8f0','#38bdf8','#bae6fd'], [[12,106,10,10,0],[18,100,10,10,1],[24,94,10,10,2],[30,88,10,10,1],[36,82,10,10,2],[42,76,10,10,1],[48,70,10,10,2],[54,64,10,10,1],[60,58,10,10,2],[68,48,12,12,3],[64,60,8,14,4],[60,72,8,12,5],[76,36,16,16,6],[84,28,16,16,7],[92,20,16,16,8],[100,12,16,16,9],[108,8,12,12,10]]],
@@ -2491,6 +2508,7 @@
             if (!classKey) return '';
             let resolvedKey = classKey;
             if (resolvedKey === 'Yatiri') resolvedKey = 'Cleric';
+            else if (resolvedKey === 'Qurubuti') resolvedKey = 'Knight';
             else if (resolvedKey === 'Yuxia' || resolvedKey === 'Yu Yuuxia' || resolvedKey === 'Yu Yuushia') resolvedKey = 'MagicFencer';
             else if (resolvedKey === 'Kanyuxi' || resolvedKey === 'Kanyuu Shi') resolvedKey = 'Geomancer';
             else if (resolvedKey === 'Beast Tamer') resolvedKey = 'BeastTamer';
@@ -2545,6 +2563,11 @@
                 male: 'yatiri_m.png',
                 female: 'yatiri_f.png',
                 neutral: 'yatiri_n.png'
+            },
+            Knight: {
+                male: 'qurubuti_m.png',
+                female: 'qurubuti_f.png',
+                neutral: 'qurubuti_n.png'
             }
         };
 
@@ -2593,7 +2616,7 @@
             cellW: SPRITE_SIZE_CONFIG.DEFAULT_CELL_W,
             cellH: SPRITE_SIZE_CONFIG.DEFAULT_CELL_H,
             columns: 8,
-            frameDurationMs: 190,
+            frameDurationMs: 280,
             walkCyclesPerTile: 1,
             heightInTiles: SPRITE_SIZE_CONFIG.DEFAULT_HEIGHT_IN_TILES,
             spriteSizeBoost: SPRITE_SIZE_CONFIG.GLOBAL_SIZE_BOOST,
@@ -2741,6 +2764,29 @@
                     }),
                 neutral: spriteSheetPreset('G', {
                     path: 'yatiri_n.png',
+                    scaleG: 0.80,
+                    aspectG: 1.10,
+                    centerOffsetX: 0.00,
+                    centerOffsetY: -0,
+                })
+            },
+            Knight: {
+                male: spriteSheetPreset('G', {
+                    path: 'qurubuti_m.png',
+                    scaleG: 0.80,
+                    aspectG: 1,
+                    centerOffsetX: 0.00,
+                    centerOffsetY: -0.10,
+                }),
+                female: spriteSheetPreset('G', {
+                    path: 'qurubuti_f.png',
+                    scaleG: 0.80,
+                    aspectG: 1.10,
+                    centerOffsetX: 0.00,
+                    centerOffsetY: -0,
+                    }),
+                neutral: spriteSheetPreset('G', {
+                    path: 'qurubuti_n.png',
                     scaleG: 0.80,
                     aspectG: 1.10,
                     centerOffsetX: 0.00,
@@ -3437,7 +3483,7 @@
                 if (cv.width !== sw) cv.width = sw;
                 if (cv.height !== sh) cv.height = sh;
                 const row = Math.max(0, Number(cv.getAttribute('data-sprite-row')) || 1);
-                const stepMs = Math.max(60, Number(cv.getAttribute('data-sprite-ms')) || 190);
+                const stepMs = Math.max(160, (Number(cv.getAttribute('data-sprite-ms')) || 190) * 1.6);
                 const col = Math.floor(now / stepMs) % cols;
 
                 const cCtx = cv.getContext('2d');
@@ -4914,7 +4960,7 @@
         const OFF_HAND_TYPES = {
             bracer: {
                 id: 'bracer',
-                name: 'Bracer',
+                name: 'Parry Dagger',
                 hands: 1,
                 slot: 'bracer',
                 sizeLabel: 'Medium',
@@ -6417,7 +6463,7 @@
             { slug: 'rifle', label: 'Rifle', slot: 'weapon', weaponType: 'rifle', baseCost: 85, costStep: 30, gradRules: [{ type: 'linear', stat: 'patk', base: 4, perLvl: 1, labelFn: v => `+${v} P.Atk.` }], extra: { minRange: 1, range: 4 }, tailDesc: '2-Handed. Firearm. Fires in a line; basic attacks and firearm skills cost +1 extra TP.' },
             { slug: 'staff', label: 'Staff', slot: 'weapon', weaponType: 'staff', baseCost: 55, costStep: 25, gradRules: [{ type: 'linear', stat: 'matk', base: 3, perLvl: 1, labelFn: v => `+${v} M.Atk.` }, { type: 'fixed', stat: 'block', val: 1, labelFn: v => `+${v * 5}% Block.` }], extra: { minRange: 1, range: 2 } },
             { slug: 'harp', label: 'Harp', slot: 'weapon', weaponType: 'harp', baseCost: 50, costStep: 25, gradRules: [{ type: 'linear', stat: 'matk', base: 1, perLvl: 1, labelFn: v => `+${v} M.Atk.` }], extra: { minRange: 1, range: 2, pattern: 'self_aura', element: 'song', elements: ['song'] }, tailDesc: 'Small (Size 1). Song 🎶 element. Targets all units in range. Combining with a Gemstone grants 2 elements.' },
-            { slug: 'bracer', label: 'Bracer', slot: 'bracer', offHandType: 'bracer', baseCost: 40, costStep: 20, gradRules: [{ type: 'ceilHalf', stat: 'block', minBase: 1, labelFn: v => `A bracer equipping in the Off Hand. Grants +${v} Block% grad (+${v * 5}% Block).` }] },
+            { slug: 'bracer', label: 'Parry Dagger', slot: 'bracer', offHandType: 'bracer', baseCost: 40, costStep: 20, gradRules: [{ type: 'ceilHalf', stat: 'block', minBase: 1, labelFn: v => `A parry dagger equipping in the Off Hand. Grants +${v} Block% grad (+${v * 5}% Block).` }] },
             { slug: 'shield', label: 'Shield', slot: 'shield', offHandType: 'shield', baseCost: 40, costStep: 20, gradRules: [{ type: 'ceilHalf', stat: 'block', minBase: 1, labelFn: v => `+${v * 5}% Block,` }, { type: 'fixed', stat: 'evade', val: -1, labelFn: v => `${v * 5}% Evade.` }], tailDesc: 'Off Hand.' },
             { slug: 'bead', label: 'Bead', slot: 'bead', offHandType: 'bead', baseCost: 40, costStep: 20, gradRules: [{ type: 'ceilHalf', stat: 'resist', minBase: 1, labelFn: v => `A prayer bead equipping in the Off Hand. Automatically grants +${v} Resist% grad (+${v * 5}% Resist).` }] },
             { slug: 'robes', label: 'Robes', slot: 'armor', armorType: 'light', baseCost: 50, costStep: 25, gradRules: [{ type: 'linear', stat: 'mdef', base: 1, perLvl: 1, labelFn: v => `+${v} M.Def,` }, { type: 'fixed', stat: 'evade', val: 1, labelFn: v => `+${v * 5}% Evade.` }], tailDesc: 'Robes (+1 Resist% grad from light armor). No elemental affinity.' },
@@ -6767,14 +6813,14 @@
             return {
                 [baseId]: {
                     id: baseId,
-                    name: `${tierName} Bracer`,
+                    name: `${tierName} Parry Dagger`,
                     slot: 'bracer',
                     offHandType: 'bracer',
                     level: lvl,
                     element: null,
                     cost,
                     bonusGrads: { block: blockGrad },
-                    desc: `A ${tierName.toLowerCase()} bracer equipping in the Off Hand. Grants +${blockGrad} Block% grad (+${blockGrad * 5}% Block).`
+                    desc: `A ${tierName.toLowerCase()} parry dagger equipping in the Off Hand. Grants +${blockGrad} Block% grad (+${blockGrad * 5}% Block).`
                 }
             };
         }
@@ -8213,7 +8259,7 @@
             }
             if (eqItem.slot === 'shield' || eqItem.slot === 'bracer' || eqItem.slot === 'bead' || eqItem.slot === 'offHand') {
                 const ohType = getOffHandTypeDef(eqItem);
-                const ohLabel = ohType?.name || (eqItem.slot === 'bracer' ? 'Bracers' : (eqItem.slot === 'bead' ? 'Beads' : 'Shields'));
+                const ohLabel = ohType?.name || (eqItem.slot === 'bracer' ? 'Parry Daggers' : (eqItem.slot === 'bead' ? 'Beads' : 'Shields'));
                 return {
                     key: `offhand_${ohType?.id || eqItem.slot}`,
                     mainCategory: 'Off-hands',
@@ -15195,7 +15241,7 @@
                 {
                     id: 'gaucho_melee',
                     name: 'Loadout 1 (Melee)',
-                    desc: 'Close-quarters dagger and bracer.',
+                    desc: 'Close-quarters dagger and parry dagger.',
                     mainHand: 'basic_dagger',
                     offHands: ['basic_bracer'],
                     armor: 'basic_jacket'
@@ -15576,7 +15622,7 @@
                         <div class="space-y-2.5">
                             <div class="flex items-start justify-between gap-2 border-b border-[#2d3a52] pb-2">
                                 <div class="flex items-center gap-2 min-w-0">
-                                    ${renderClassSymbolIcon(u.class, { className: 'w-8 h-8 rounded-lg bg-[#121722] border border-[#2d3a52] p-1' })}
+                                    ${renderClassChangeVisualHtml(u.class, u, 'w-10 h-10', { allowPortrait: true, allowSprite: false })}
                                     <div class="min-w-0">
                                         <div class="font-bold text-amber-400 text-sm title-font truncate">${u.name}</div>
                                         <div class="text-[11px] text-slate-300 font-semibold">${clsDef.name || u.class} • ${u.race}</div>
@@ -17030,7 +17076,7 @@
                 it => it.slot === 'shield' || it.slot === 'bracer' || it.slot === 'bead' || it.slot === 'offHand',
                 [
                     { subKey: 'offhand_shields', label: 'Shields', filterFn: it => (it.offHandType || it.slot) === 'shield' },
-                    { subKey: 'offhand_bracers', label: 'Bracers', filterFn: it => (it.offHandType || it.slot) === 'bracer' },
+                    { subKey: 'offhand_bracers', label: 'Parry Daggers', filterFn: it => (it.offHandType || it.slot) === 'bracer' },
                     { subKey: 'offhand_beads', label: 'Beads', filterFn: it => (it.offHandType || it.slot) === 'bead' }
                 ]
             );
@@ -17326,8 +17372,8 @@
                     },
                     {
                         sectionKey: 'offhand_bracers',
-                        label: 'Bracers',
-                        emptyMsg: 'No unlocked bracers yet.',
+                        label: 'Parry Daggers',
+                        emptyMsg: 'No unlocked parry daggers yet.',
                         filterFn: it => (it.offHandType || it.slot) === 'bracer'
                     },
                     {
@@ -17603,11 +17649,11 @@
             {
                 id: 'offhand_guide',
                 title: 'Off Hand, Shields, Bracers & Beads',
-                summary: 'Off-hand slot rules, shields, bracers, beads, and elemental shield resistance.',
+                summary: 'Off-hand slot rules, shields, parry daggers, beads, and elemental shield resistance.',
                 bullets: [
                     '<strong>Off-Hand Slots:</strong> Available when wielding a 1-handed weapon or no weapon (2-handed weapons occupy both hands).',
-                    '<strong>Shields, Bracers &amp; Beads:</strong> Shields grant Block% and Evade% grads (and elemental shields grant <strong>+10 Resist% grads / +50% Resist</strong> against matching elements); Bracers grant Block% grads; Beads grant Resist% grads.',
-                    '<strong>Knight Shield Synergies:</strong> Knight command skills (<em>Shield Bash</em>, <em>Sword Rend</em>, and <em>Full Defense</em>) require an equipped shield, while passives boost shield block.'
+                    '<strong>Shields, Parry Daggers &amp; Beads:</strong> Shields grant Block% and Evade% grads (and elemental shields grant <strong>+10 Resist% grads / +50% Resist</strong> against matching elements); Parry Daggers grant Block% grads; Beads grant Resist% grads.',
+                    '<strong>Qurubuti Shield Synergies:</strong> Qurubuti command skills (<em>Shield Bash</em>, <em>Weapon Rend</em>, <em>Shield Rend</em>, and <em>Full Defense</em>) require an equipped shield, while passives boost shield block.'
                 ]
             },
             {
@@ -17628,11 +17674,11 @@
                 bullets: [
                     '<strong>Buff / Debuff System:</strong> Active buffs and debuffs are tracked on each unit and supply stat modifiers (gradation, percentage, or flat) during battle. Timed entries decrement at the start of the affected unit\'s turn and expire when their turn count reaches 0.',
                     '<strong>🟢 Bless (Buff, 2 turns):</strong> Grants <strong>+2 P.Def grads</strong> (plus +50% P.Def while active). Applied by Cleric\'s <em>Bless</em>.',
-                    '<strong>🟢 Defensive Stance (Buff, 1 turn):</strong> Grants <strong>+2 Block% grads</strong> until the unit\'s next turn when a Knight with a shield ends their turn without moving or without acting (does not stack).',
+                    '<strong>🟢 Defensive Stance (Buff, 1 turn):</strong> Grants <strong>+2 Block% grads</strong> until the unit\'s next turn when a Qurubuti with a shield ends their turn without moving or without acting (does not stack).',
                     '<strong>🟢 Quick Shot (Buff, 1 turn):</strong> Grants <strong>+2 Speed grads</strong> until next turn when using Archer\'s <em>Quick Shot</em>.',
                     '<strong>🔴 Surrounded (Debuff, dynamic while sandwiched):</strong> Applied automatically when a conscious unit is sandwiched between two conscious opposing units in a straight horizontal or vertical line; grants <strong>−1 Evade% grad (−5%)</strong> and clears as soon as the unit is no longer sandwiched.',
                     '<strong>🔴 Sound Bomb (Debuff, 2 turns):</strong> Applied by Scout\'s <em>Sound Bomb</em>; inflicts <strong>−1 Evade% grad (−5%)</strong> for 2 turns and turns affected units toward the blast center.',
-                    '<strong>🔴 Sword Rend (Debuff, 2 turns):</strong> Applied by Knight\'s <em>Sword Rend</em>; inflicts <strong>−1 P.Atk grad</strong> for 2 turns.',
+                    '<strong>🔴 Weapon Rend (Debuff, 2 turns):</strong> Applied by Qurubuti\'s <em>Weapon Rend</em>; disables the target\'s equipped weapon stats for 2 turns.',
                     '<strong>🔴 To The Knee! (Debuff, 2 turns):</strong> Applied by Archer\'s <em>To The Knee!</em>; inflicts <strong>−1 Move</strong> for 2 turns.'
                 ]
             },
@@ -17726,7 +17772,7 @@
                     '<strong>Haste:</strong> boosts between-turn Action Bar gain (<code>×1.5</code> speed)',
                     '<strong>Inverted Cycle:</strong> Conditional magic status effect that inverts all elemental weaknesses and resistances (weaknesses become resistances and resistances become weaknesses).',
                     '<strong>Invisible:</strong> grants <code>+4 Evade%</code> grads and hides/protects from direct targeting until revealed or expired.',
-                    '<strong>Kagemusha:</strong> if the unit is attacked, a conscious Knight will swap places with them and receive the attack.',
+                    '<strong>Kagemusha:</strong> if the unit is attacked, a conscious Qurubuti will swap places with them and receive the attack.',
                     '<strong>Lone Wanderer:</strong> grants <code>+2 Evade%</code> grads when no allies are within range 2.',
                     '<strong>Mana Shield:</strong> redirects incoming damage to drain MP while MP remains.',    
                     '<strong>Mist Body:</strong> doubles effective <code>Evade%</code> grads (<code>×2</code>) until next turn).',
@@ -22869,14 +22915,17 @@
 
             const bmodalNameEl = document.getElementById('bmodal-name');
             const bmodalSubEl = document.getElementById('bmodal-subtitle');
-            const modalClassIcon = renderClassSymbolIcon(unit.class, {
-                className: 'w-11 h-11 rounded-lg bg-[#18202e] border border-[#2d3a52] p-1.5'
+            const modalClassVisual = renderClassChangeVisualHtml(unit.class, unit, 'w-11 h-11', {
+                allowPortrait: true,
+                allowSprite: false,
+                bgClass: 'bg-[#18202e]',
+                borderClass: 'border border-[#2d3a52]'
             });
             if (bmodalNameEl) {
                 bmodalNameEl.innerHTML = `
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="shrink-0">
-                            ${modalClassIcon || `<span class="w-11 h-11 rounded-lg bg-[#18202e] border border-[#2d3a52] flex items-center justify-center text-sm font-bold text-amber-300">${(unit.name || 'U')[0]}</span>`}
+                            ${modalClassVisual || `<span class="w-11 h-11 rounded-lg bg-[#18202e] border border-[#2d3a52] flex items-center justify-center text-sm font-bold text-amber-300">${(unit.name || 'U')[0]}</span>`}
                         </div>
                         <div class="flex-1 min-w-0 space-y-0.5">
                             <div class="flex items-baseline justify-between gap-2">
@@ -26512,7 +26561,204 @@
             setImageGalleryTab(activeImageGalleryTab || 'portraits');
         }
 
+        let portraitDetailState = {
+            classKey: 'Fighter',
+            gender: 'Female',
+            animState: 'walk',
+            facing: 'S'
+        };
+        let portraitDetailAnimFrameId = null;
+
+        function openPortraitDetailModal(classKey, gender = 'Female') {
+            portraitDetailState = {
+                classKey: classKey || 'Fighter',
+                gender: gender || 'Female',
+                animState: 'walk',
+                facing: 'S'
+            };
+            const modal = document.getElementById('portrait-detail-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            }
+            renderPortraitDetailModal();
+            startPortraitDetailAnimLoop();
+        }
+
+        function closePortraitDetailModal() {
+            if (portraitDetailAnimFrameId !== null) {
+                cancelAnimationFrame(portraitDetailAnimFrameId);
+                portraitDetailAnimFrameId = null;
+            }
+            const modal = document.getElementById('portrait-detail-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }
+        }
+
+        function togglePortraitDetailAnim() {
+            portraitDetailState.animState = portraitDetailState.animState === 'walk' ? 'idle' : 'walk';
+            renderPortraitDetailModal();
+        }
+
+        function cyclePortraitDetailFacing() {
+            const order = ['S', 'E', 'N', 'W'];
+            const idx = order.indexOf(portraitDetailState.facing);
+            portraitDetailState.facing = order[(idx + 1) % order.length];
+            renderPortraitDetailModal();
+        }
+
+        function startPortraitDetailAnimLoop() {
+            if (portraitDetailAnimFrameId !== null) return;
+            let lastDraw = 0;
+            const tick = (now = performance.now()) => {
+                const modal = document.getElementById('portrait-detail-modal');
+                if (!modal || modal.classList.contains('hidden')) {
+                    portraitDetailAnimFrameId = null;
+                    return;
+                }
+                if (now - lastDraw >= 180) {
+                    lastDraw = now;
+                    drawPortraitDetailSpriteCanvas();
+                }
+                portraitDetailAnimFrameId = requestAnimationFrame(tick);
+            };
+            portraitDetailAnimFrameId = requestAnimationFrame(tick);
+        }
+
+        function drawPortraitDetailSpriteCanvas() {
+            const cv = document.getElementById('portrait-detail-sprite-canvas');
+            if (!cv) return;
+            const sCtx = cv.getContext('2d');
+            if (!sCtx) return;
+
+            const w = cv.width;
+            const h = cv.height;
+            sCtx.clearRect(0, 0, w, h);
+            sCtx.fillStyle = '#090c13';
+            sCtx.fillRect(0, 0, w, h);
+
+            const zoom = 2.2;
+            const tw = BASE_TILE_WIDTH * zoom;
+            const th = BASE_TILE_HEIGHT * zoom;
+            const zStepPx = BASE_TILE_Z_STEP * zoom;
+            const sx = w * 0.5;
+            const sy = h * 0.68;
+
+            // Isometric grass tile
+            sCtx.beginPath();
+            sCtx.moveTo(sx, sy - th / 2);
+            sCtx.lineTo(sx + tw / 2, sy);
+            sCtx.lineTo(sx, sy + th / 2);
+            sCtx.lineTo(sx - tw / 2, sy);
+            sCtx.closePath();
+            sCtx.fillStyle = '#2e6f40';
+            sCtx.fill();
+            sCtx.strokeStyle = '#94a3b8';
+            sCtx.lineWidth = 1.4;
+            sCtx.stroke();
+
+            // Tile ring
+            sCtx.save();
+            sCtx.beginPath();
+            sCtx.ellipse(sx, sy, tw * 0.34, th * 0.34, 0, 0, Math.PI * 2);
+            sCtx.strokeStyle = '#facc15';
+            sCtx.lineWidth = 2;
+            sCtx.stroke();
+            sCtx.restore();
+
+            const mockUnit = {
+                id: 'portrait_detail_unit',
+                name: 'Preview',
+                class: portraitDetailState.classKey,
+                gender: portraitDetailState.gender,
+                facing: portraitDetailState.facing,
+                faction: 'player',
+                hpCurrent: 60,
+                hpMax: 60,
+                status: 'healthy'
+            };
+
+            const midSy = sy - zStepPx;
+            const drew = drawClampedCharacterSprite(
+                sCtx,
+                mockUnit,
+                sx,
+                midSy,
+                tw,
+                th,
+                portraitDetailState.animState,
+                portraitDetailState.facing,
+                performance.now(),
+                '#3b82f6'
+            );
+
+            if (!drew) {
+                const rasterIcon = getRasterizedClassIcon(portraitDetailState.classKey);
+                if (rasterIcon && rasterIcon.loaded && rasterIcon.canvas) {
+                    sCtx.imageSmoothingEnabled = false;
+                    sCtx.drawImage(rasterIcon.canvas, sx - 24, midSy - 24, 48, 48);
+                }
+            }
+        }
+
+        function renderPortraitDetailModal() {
+            const clsKey = portraitDetailState.classKey;
+            const clsDef = CLASSES[clsKey] || {};
+            const clsLabel = clsDef.name || clsKey;
+            const type3Label = clsDef.tertiaryRole || clsDef.primaryRole || '';
+            const mockUnit = { class: clsKey, gender: portraitDetailState.gender };
+            const portraitSrc = getUnitPortraitSrc(clsKey, mockUnit);
+            const iconFb = renderClassSymbolIcon(clsKey, { className: 'w-20 h-20 p-2' });
+
+            const iconHost = document.getElementById('portrait-detail-icon');
+            const titleEl = document.getElementById('portrait-detail-title');
+            const subEl = document.getElementById('portrait-detail-subtitle');
+            const bodyEl = document.getElementById('portrait-detail-body');
+
+            if (iconHost) {
+                iconHost.innerHTML = renderClassSymbolIcon(clsKey, { className: 'w-7 h-7 rounded-lg bg-[#18202e] border border-[#2d3a52] p-1' });
+            }
+            if (titleEl) titleEl.innerText = `${clsLabel} — ${portraitDetailState.gender}`;
+            if (subEl) subEl.innerText = type3Label ? `Role: ${type3Label}` : clsKey;
+
+            if (bodyEl) {
+                const isWalking = portraitDetailState.animState === 'walk';
+                bodyEl.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
+                        <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 flex flex-col items-center justify-between gap-2">
+                            <span class="font-bold text-amber-300 title-font self-start">Portrait</span>
+                            <div class="w-40 h-40 rounded-xl bg-[#090c13] border border-[#2d3a52] overflow-hidden flex items-center justify-center">
+                                ${portraitSrc ? `<img src="${portraitSrc}" alt="${clsLabel} ${portraitDetailState.gender}" class="w-full h-full object-cover block" style="image-rendering: pixelated;" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                                <span class="hidden inline-flex items-center justify-center w-full h-full">${iconFb}</span>` : `<span class="inline-flex items-center justify-center w-full h-full">${iconFb}</span>`}
+                            </div>
+                            <span class="text-[10px] font-mono text-slate-400 truncate max-w-full">${portraitSrc || 'Class Icon Fallback'}</span>
+                        </div>
+
+                        <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 flex flex-col items-center justify-between gap-2">
+                            <div class="w-full flex items-center justify-between">
+                                <span class="font-bold text-amber-300 title-font">Battle Sprite</span>
+                                <span class="text-[10px] font-mono text-slate-400">Facing: ${portraitDetailState.facing}</span>
+                            </div>
+                            <canvas id="portrait-detail-sprite-canvas" width="180" height="160" class="rounded-xl border border-[#2d3a52] bg-[#090c13] block"></canvas>
+                            <div class="w-full flex items-center gap-1.5">
+                                <button type="button" onclick="togglePortraitDetailAnim()" class="flex-1 py-1.5 px-2.5 rounded-lg font-bold text-[11px] border transition ${isWalking ? 'bg-amber-600 hover:bg-amber-500 text-white border-amber-400/60' : 'bg-[#121722] hover:bg-slate-800 text-slate-200 border-[#2d3a52]'}">
+                                    ${isWalking ? 'Anim: Walking' : 'Anim: Idle'}
+                                </button>
+                                <button type="button" onclick="cyclePortraitDetailFacing()" class="py-1.5 px-2.5 rounded-lg font-bold text-[11px] bg-[#121722] hover:bg-slate-800 text-sky-300 border border-[#2d3a52] transition">
+                                    Rotate
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                drawPortraitDetailSpriteCanvas();
+            }
+        }
+
         function closeImageGalleryModal() {
+            closePortraitDetailModal();
             const modal = document.getElementById('image-gallery-modal');
             if (modal) {
                 modal.classList.add('hidden');
@@ -26543,7 +26789,10 @@
                     return;
                 }
                 bodyEl.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">` + entries.map(([clsKey, pDef]) => {
-                    const clsLabel = CLASSES[clsKey]?.name || clsKey;
+                    const clsDef = CLASSES[clsKey] || {};
+                    const clsLabel = clsDef.name || clsKey;
+                    const type3Label = clsDef.tertiaryRole || clsDef.primaryRole || '';
+                    const headerIcon = renderClassSymbolIcon(clsKey, { className: 'w-6 h-6 rounded bg-[#121722] border border-[#2d3a52] p-0.5' });
                     const genders = [
                         { key: 'female', label: 'Female' },
                         { key: 'male', label: 'Male' },
@@ -26554,21 +26803,24 @@
                         const src = raw ? resolvePortraitAssetPath(raw) : '';
                         const iconFb = renderClassSymbolIcon(clsKey, { className: 'w-12 h-12 p-1.5' });
                         return `
-                            <div class="bg-[#121722] border border-[#1e2637] rounded-lg p-2 flex flex-col items-center gap-1.5 text-center">
+                            <button type="button" onclick="openPortraitDetailModal('${clsKey}', '${g.label}')" class="bg-[#121722] hover:bg-[#1a2233] border border-[#1e2637] hover:border-amber-400/70 rounded-lg p-2 flex flex-col items-center gap-1.5 text-center transition cursor-pointer">
                                 <div class="w-16 h-16 rounded-lg bg-[#090c13] border border-[#2d3a52] overflow-hidden flex items-center justify-center">
                                     ${src ? `<img src="${src}" alt="${clsLabel} ${g.label}" class="w-full h-full object-cover" style="image-rendering: pixelated;" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
                                     <span class="hidden inline-flex items-center justify-center w-full h-full">${iconFb}</span>` : `<span class="inline-flex items-center justify-center w-full h-full opacity-50">${iconFb}</span>`}
                                 </div>
                                 <div class="font-semibold text-slate-200 text-[11px]">${g.label}</div>
                                 <div class="text-[10px] font-mono text-slate-400 truncate max-w-full">${raw || 'Fallback'}</div>
-                            </div>
+                            </button>
                         `;
                     }).join('');
                     return `
                         <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-2">
-                            <div class="flex items-center justify-between border-b border-[#2d3a52] pb-1.5">
-                                <span class="font-bold text-amber-300 title-font">${clsLabel}</span>
-                                <span class="text-[10px] font-mono text-slate-400">${clsKey}</span>
+                            <div class="flex items-center justify-between gap-2 border-b border-[#2d3a52] pb-1.5">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    ${headerIcon}
+                                    <span class="font-bold text-amber-300 title-font truncate">${clsLabel}</span>
+                                </div>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#121722] border border-[#2d3a52] text-sky-300 shrink-0">${type3Label}</span>
                             </div>
                             <div class="grid grid-cols-3 gap-2">${cards}</div>
                         </div>
@@ -26718,13 +26970,18 @@
 
         function startSpritePreviewAnimLoop() {
             if (spritePreviewAnimFrameId !== null) return;
-            const tick = () => {
+            let lastDrawTime = 0;
+            const previewIntervalMs = 180;
+            const tick = (now = performance.now()) => {
                 const modal = document.getElementById('sprite-preview-modal');
                 if (!modal || modal.classList.contains('hidden')) {
                     spritePreviewAnimFrameId = null;
                     return;
                 }
-                drawSpritePreviewCanvases();
+                if (now - lastDrawTime >= previewIntervalMs) {
+                    lastDrawTime = now;
+                    drawSpritePreviewCanvases();
+                }
                 spritePreviewAnimFrameId = requestAnimationFrame(tick);
             };
             spritePreviewAnimFrameId = requestAnimationFrame(tick);
@@ -26768,7 +27025,7 @@
                 if (cv.width !== sw) cv.width = sw;
                 if (cv.height !== sh) cv.height = sh;
                 const row = Math.max(0, Number(cv.getAttribute('data-sprite-row')) || 1);
-                const stepMs = Math.max(60, Number(cv.getAttribute('data-sprite-ms')) || 190);
+                const stepMs = Math.max(160, (Number(cv.getAttribute('data-sprite-ms')) || 190) * 1.6);
                 const col = Math.floor(now / stepMs) % cols;
                 const cCtx = cv.getContext('2d');
                 if (cCtx) {
@@ -29159,7 +29416,7 @@
                 <div class="${bgClass} border rounded-xl p-2.5 space-y-1.5">
                     <div class="flex items-center gap-2">
                         <div class="shrink-0">
-                            ${renderClassSymbolIcon(activeUnit.class, { className: 'w-8 h-8 rounded-lg bg-[#121722] border border-[#2d3a52] p-1' })}
+                            ${renderClassChangeVisualHtml(activeUnit.class, activeUnit, 'w-9 h-9', { allowPortrait: true, allowSprite: false })}
                         </div>
                         <div class="flex-1 min-w-0 space-y-0.5">
                             <div class="flex items-center justify-between gap-1.5 text-xs">
@@ -29414,7 +29671,7 @@
             const canUndoMove = Boolean(unit.hasMoved && !unit.undoMoveLocked && (!unit.hasAttacked || unit.attackedBeforeMove));
             const tpStatusTag = ovTp > 0 ? ` (+${ovTp} Overflow)` : (curTp < 0 ? ' [Underflow]' : '');
 
-            if (titleEl) titleEl.innerText = `${unit.name} (Lv.${unit.level} ${unit.class})`;
+            if (titleEl) titleEl.innerText = `${unit.name} (Lv.${unit.level} ${CLASSES[unit.class]?.name || unit.class})`;
             if (subEl) {
                 subEl.innerText = (noMovesLeft && noActionsLeft)
                     ? `TP: ${curTp}/${maxTp}${tpStatusTag} (Turn Actions Complete — Choose Facing to End Turn)`
@@ -39438,6 +39695,7 @@
                 if (isOpen('faq-modal')) { closeFaqModal(); return; }
                 if (isOpen('floating-combatlog-modal')) { closeFloatingCombatLogModal(); return; }
                 if (isOpen('floating-options-modal')) { closeFloatingOptionsModal(); return; }
+                if (isOpen('portrait-detail-modal')) { closePortraitDetailModal(); return; }
                 if (isOpen('image-gallery-modal')) { closeImageGalleryModal(); return; }
                 if (isOpen('sprite-preview-modal')) { closeSpritePreviewModal(); return; }
                 if (isOpen('floating-compendium-modal')) { closeFloatingCompendiumModal(); return; }
