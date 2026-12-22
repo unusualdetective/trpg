@@ -1770,6 +1770,9 @@
         }
         // --- 1A. Classes & Races ---
         const CLASSES = {
+            
+
+        // Tier 0
             Trainee: {
                 name: 'Trainee',
                 classTier: 0,
@@ -1789,11 +1792,13 @@
                 },
                 mods: { }
             },
+
+        // Tier 1
             Fighter: {
                 name: 'Fighter',
                 primaryRole: 'physical',
                 secondaryRole: 'physical',
-                tertiaryRole: 'Close Combat',
+                tertiaryRole: 'Melee',
                 classTier: 1,
                 row: ['front'],
                 desc: 'Offensive unit focused on dealing damage',
@@ -1813,7 +1818,7 @@
                 name: 'Gaucho',
                 primaryRole: 'support',
                 secondaryRole: 'support',
-                tertiaryRole: 'Movement',
+                tertiaryRole: 'Scout',
                 classTier: 1,
                 row: ['front', 'back'],
                 desc: 'Agile plainsman who excels at mobility, lasso control, and positioning.',
@@ -1835,7 +1840,7 @@
                 name: 'Yatiri',
                 primaryRole: 'magic',
                 secondaryRole: 'magic',
-                tertiaryRole: 'Healing',
+                tertiaryRole: 'Healer',
                 classTier: 1,
                 row: ['front'],
                 desc: 'A healer from the Kallawaya tribe in Bolivia who travels the Andes in search of patients.',
@@ -1851,11 +1856,13 @@
                 },
                 mods: { hp: -1, mp: 1, mdef: 1, speed: -1 }
             },
+
+        // Tier 2
             Knight: {
                 name: 'Qurubuti',
                 primaryRole: 'physical',
-                secondaryRole: 'physical',
-                tertiaryRole: 'Defense',
+                secondaryRole: '1',
+                tertiaryRole: 'Defender',
                 classTier: 2,
                 row: ['front', 'back'],
                 desc: 'An elite shield bearing bodyguard from ancient Assyria. Uses the shield to protect teammates. Their skills give them Protect stacks. Whenever an ally is attacked by a basic attack or a physical skill, the Knight spends a Protect stack to attempt to intercept and block the attack. Intercepting requires a Shield to work',
@@ -1872,51 +1879,34 @@
                 },
                 mods: { hp: 1, pdef: 1, mdef: -1, speed: -1 }
             },
-            Archer: {
-                name: 'Archer',
-                primaryRole: 'support',
-                secondaryRole: 'support',
-                tertiaryRole: 'Ranged',
+            Monk: {
+                name: 'Monk',
+                primaryRole: 'physical',
+                secondaryRole: '2',
+                tertiaryRole: 'Glass Cannon',
                 classTier: 2,
-                row: ['back', 'front'],
-                desc: 'Ranged unit focused on pursuit',
-                allowedWeapons: ['bow', 'crossbow'],
-                allowedArmor: ['medium'],
-                allowedOffHands: ['bead'],
-                requires: { class: 'Gaucho', level: 2 },
+                row: ['front'],
+                desc: 'A unit that refines their own body as a weapon.',
+                allowedWeapons: ['claw', 'staff'],
+                allowedArmor: ['light', 'medium'],
+                allowedOffHands: ['bracer', 'bead'],
+                requiresAll: [
+                    { class: 'Fighter', level: 2 },
+                ],
                 trait: {
-                    id: 'trait_archer',
-                    name: 'Cover Shot',
-                    desc: 'If there is an obstacle tile adjacent to this unit, can hit targets behind that obstacle as if it didn\'t exist. Works with bows, crossbows, wands, and rods.',
-                    effect: 'cover_shot'
+                    id: 'trait_monk',
+                    name: 'Adrenaline Rush',
+                    desc: 'Gains +1 P.Atk grad for each 5% lost HP. Equipped staves are considered physical weapons and give P.Atk grads. Overflow effect: increase the bonus by an extra +1 P.Atk grad for each overflow point.',
+                    effect: 'adrenaline_rush'
                 },
-                mods: { pdef: -1, hit: 1, patk: 0, matk: 0, mdef: 0, move: 0, range: 0, hp: 0, mp: 0, vigor: 0, speed: 0, block: 0, crit: 0, evade: 0 }
+                mods: { pdef: 0, hit: 0, patk: 0, matk: 0, mdef: 0, move: 0, range: 0, hp: 2, mp: -2, vigor: 0, speed: 0, block: 0, crit: 0, evade: 0 }
             },
-            Mage: {
-                name: 'Mage',
-                primaryRole: 'magic',
-                secondaryRole: 'magic',
-                tertiaryRole: 'Ranged',
-                classTier: 2,
-                row: ['back'],
-                desc: 'Spellcaster who uses basic offensive spells',
-                allowedWeapons: ['wand', 'rod'],
-                allowedArmor: ['light'],
-                allowedOffHands: ['bead'],
-                requires: { class: 'Cleric', level: 2 },
-                trait: {
-                    id: 'trait_mage',
-                    name: 'Mana Boost',
-                    desc: 'Increases the power of magic skills by 5% for each 10% remaining MP. Overflow effect: this bonus increases by 5% for each overflow point (+10% for overflow 1, +15% for overflow 2 and so on).',
-                    effect: 'mana_boost'
-                },
-                mods: { hp: -1, mp: 1, matk: 1, speed: -1 }
-            },
+
             Lancer: {
                 name: 'Lancer',
                 primaryRole: 'support',
-                secondaryRole: 'physical',
-                tertiaryRole: 'Movement',
+                secondaryRole: '1',
+                tertiaryRole: 'Scout',
                 classTier: 2,
                 row: ['front', 'back'],
                 desc: 'Unit focused on catching up to enemies and dealing damage',
@@ -1935,11 +1925,77 @@
                 },
                 mods: {  mp: -1, matk: -1, speed: 1, evade: 1 }
             },
+            Archer: {
+                name: 'Archer',
+                primaryRole: 'support',
+                secondaryRole: '2',
+                tertiaryRole: 'Ranged',
+                classTier: 2,
+                row: ['back', 'front'],
+                desc: 'Ranged unit focused on pursuit',
+                allowedWeapons: ['bow', 'crossbow'],
+                allowedArmor: ['medium'],
+                allowedOffHands: ['bead'],
+                requires: { class: 'Gaucho', level: 2 },
+                trait: {
+                    id: 'trait_archer',
+                    name: 'Cover Shot',
+                    desc: 'If there is an obstacle tile adjacent to this unit, can hit targets behind that obstacle as if it didn\'t exist. Works with bows, crossbows, wands, and rods.',
+                    effect: 'cover_shot'
+                },
+                mods: { pdef: -1, hit: 1, patk: 0, matk: 0, mdef: 0, move: 0, range: 0, hp: 0, mp: 0, vigor: 0, speed: 0, block: 0, crit: 0, evade: 0 }
+            },
+
+            Bard: {
+                name: 'Bard',
+                primaryRole: 'magic',
+                secondaryRole: '1',
+                tertiaryRole: 'Buff',
+                classTier: 2,
+                row: ['back', 'front'],
+                desc: 'A singer who rallies nearby allies and shifts Inspired buffs with each song.',
+                allowedWeapons: ['dagger', 'harp'],
+                allowedArmor: ['light'],
+                allowedOffHands: ['bead'],
+                requiresAll: [
+                    { class: 'Cleric', level: 2 }
+                ],
+                trait: {
+                    id: 'trait_bard_rally',
+                    name: 'Rally',
+                    desc: 'When using a Song element skill, dynamically applies Inspired to the Rally user and allies within Manhattan range 2 (defaulting to Hit%). Rally base bonus is +1 grad. Overflow effect: Rally bonus increases by 1 grad for each overflow point. Pauses while Silenced.',
+                    effect: 'rally_inspiration'
+                },
+                mods: { hp: -1, mp: 1, matk: -1, mdef: 1 }
+            },
+            Mage: {
+                name: 'Mage',
+                primaryRole: 'magic',
+                secondaryRole: '2',
+                tertiaryRole: 'Ranged',
+                classTier: 2,
+                row: ['back'],
+                desc: 'Spellcaster who uses basic offensive spells',
+                allowedWeapons: ['wand', 'rod'],
+                allowedArmor: ['light'],
+                allowedOffHands: ['bead'],
+                requires: { class: 'Cleric', level: 2 },
+                trait: {
+                    id: 'trait_mage',
+                    name: 'Mana Boost',
+                    desc: 'Increases the power of magic skills by 5% for each 10% remaining MP. Overflow effect: this bonus increases by 5% for each overflow point (+10% for overflow 1, +15% for overflow 2 and so on).',
+                    effect: 'mana_boost'
+                },
+                mods: { hp: -1, mp: 1, matk: 1, speed: -1 }
+            },
+
+        // Tier 3
+            
             MagicFencer: {
                 name: 'Yuxia',
                 primaryRole: 'physical',
-                secondaryRole: 'magic',
-                tertiaryRole: 'Close Combat',
+                secondaryRole: '2',
+                tertiaryRole: 'Melee',
                 classTier: 3,
                 row: ['front', 'back'],
                 desc: 'A hero that controls the power of the zodiac. Can use Amulets to manipulate the signs of units on the field.',
@@ -1959,35 +2015,12 @@
                 },
                 mods: { mp: -1, patk: 1 }
             },
-            Geomancer: {
-                name: 'Kanyuxi',
-                primaryRole: 'magic',
-                secondaryRole: 'support',
-                tertiaryRole: 'Ranged',
-                classTier: 3,
-                row: ['back'],
-                desc: 'A Geomancer specialized in Feng Shui practicioner. Can read the flow of qi in the land and mold it into different forms, combining it with gemstones to unleash powerful elemental attacks',
-                allowedWeapons: ['wand', 'rod', 'staff'],
-                allowedArmor: ['light'],
-                allowedOffHands: ['bead'],
-                preferredGear: ['gemstone'],
-                requiresAll: [
-                    { class: 'Mage', level: 2 },
-                    { class: 'Cleric', level: 3 }
-                ],
-                trait: {
-                    id: 'trait_geomancer',
-                    name: 'Dragon Vein',
-                    desc: 'Recovers MP at the start of the turn equal to 1 grad% (5% Max MP) per Overflow point.',
-                    effect: 'dragon_vein'
-                },
-                mods: { mp: 2, patk: -1, speed: -1 }
-            },
+
             Shinobi: {
                 name: 'Shinobi',
                 primaryRole: 'support',
-                secondaryRole: 'physical',
-                tertiaryRole: 'Movement',
+                secondaryRole: '1',
+                tertiaryRole: 'Spy',
                 classTier: 3,
                 row: ['front', 'back'],
                 desc: 'Stealthy infiltrator using ninjutsu, evasion, and deception',
@@ -2006,32 +2039,34 @@
                 },
                 mods: { pdef: -1, hit: 0, patk: 0, matk: 0, mdef: -1, move: 0, range: 0, hp: 0, mp: 0, vigor: 0, speed: 2, block: 0, crit: 0, evade: 0 }
             },
-            Bard: {
-                name: 'Bard',
-                primaryRole: 'magic',
-                secondaryRole: 'support',
-                tertiaryRole: 'Buff',
-                classTier: 2,
-                row: ['back', 'front'],
-                desc: 'A singer who rallies nearby allies and shifts Inspired buffs with each song.',
-                allowedWeapons: ['dagger', 'harp'],
-                allowedArmor: ['light'],
-                allowedOffHands: ['bead'],
+            Cangaceiro: {
+                name: 'Cangaceiro',
+                primaryRole: 'support',
+                secondaryRole: '2',
+                tertiaryRole: 'Ranged',
+                classTier: 3,
+                row: ['front', 'back'],
+                desc: 'A unit that specializes in close quarters gun fights.',
+                allowedWeapons: ['pistol', 'musket'],
+                allowedArmor: ['medium'],
+                allowedOffHands: ['bracer'],
                 requiresAll: [
-                    { class: 'Cleric', level: 2 }
+                    { class: 'Archer', level: 2 },
+                    { class: 'Gaucho', level: 3 }
                 ],
                 trait: {
-                    id: 'trait_bard_rally',
-                    name: 'Rally',
-                    desc: 'When using a Song element skill, dynamically applies Inspired to the Rally user and allies within Manhattan range 2 (defaulting to Hit%). Rally base bonus is +1 grad. Overflow effect: Rally bonus increases by 1 grad for each overflow point. Pauses while Silenced.',
-                    effect: 'rally_inspiration'
+                    id: 'trait_cangaceiro',
+                    name: 'Pincer',
+                    desc: 'Can sandwich enemies and apply Surrounded as long as they are within weapon range (must still be on the same straight line). At the start of turn, converts all Overflow points into Hit% grads.',
+                    effect: 'cangaceiro_pincer'
                 },
-                mods: { hp: -1, mp: 1, matk: -1, mdef: 1 }
+                mods: { evade: 1, pdef: -1 }
             },
+
             Itako: {
                 name: 'Itako',
                 primaryRole: 'magic',
-                secondaryRole: 'physical',
+                secondaryRole: '1',
                 tertiaryRole: 'Healer',
                 classTier: 3,
                 row: ['back'],
@@ -2052,51 +2087,33 @@
                 },
                 mods: { hp: -2, mp: 2 }
             },
-            Monk: {
-                name: 'Monk',
-                primaryRole: 'physical',
-                secondaryRole: 'magic',
-                tertiaryRole: 'Close Combat',
-                classTier: 2,
-                row: ['front'],
-                desc: 'A unit that refines their own body as a weapon.',
-                allowedWeapons: ['claw', 'staff'],
-                allowedArmor: ['light', 'medium'],
-                allowedOffHands: ['bracer', 'bead'],
-                requiresAll: [
-                    { class: 'Fighter', level: 2 },
-                ],
-                trait: {
-                    id: 'trait_monk',
-                    name: 'Adrenaline Rush',
-                    desc: 'Gains +1 P.Atk grad for each 5% lost HP. Equipped staves are considered physical weapons and give P.Atk grads. Overflow effect: increase the bonus by an extra +1 P.Atk grad for each overflow point.',
-                    effect: 'adrenaline_rush'
-                },
-                mods: { pdef: 0, hit: 0, patk: 0, matk: 0, mdef: 0, move: 0, range: 0, hp: 2, mp: -2, vigor: 0, speed: 0, block: 0, crit: 0, evade: 0 }
-            },
-            Astrophysicist: {
-                name: 'Astrophysicist',
+            Geomancer: {
+                name: 'Kanyuxi',
                 primaryRole: 'magic',
-                secondaryRole: 'support',
-                tertiaryRole: 'Area',
-                classTier: 99,
-                isFutureClass: true,
+                secondaryRole: '2',
+                tertiaryRole: 'Magic',
+                classTier: 3,
                 row: ['back'],
-                desc: 'A unit that has mastered the use of Black Holes.',
-                allowedWeapons: ['rod'],
+                desc: 'A Geomancer specialized in Feng Shui practicioner. Can read the flow of qi in the land and mold it into different forms, combining it with gemstones to unleash powerful elemental attacks',
+                allowedWeapons: ['wand', 'rod', 'staff'],
                 allowedArmor: ['light'],
                 allowedOffHands: ['bead'],
+                preferredGear: ['gemstone'],
                 requiresAll: [
-                    { class: 'Trainee', level: 10 }
+                    { class: 'Mage', level: 2 },
+                    { class: 'Cleric', level: 3 }
                 ],
                 trait: {
-                    id: 'trait_astrophysicist',
-                    name: 'Distortion',
-                    desc: 'If this unit is attacked by an enemy, after the attack sequence is done, the unit moves to a random, free adjacent square (checking 4 orthogonal tiles first, then 8 surrounding tiles).',
-                    effect: 'distortion_blink'
+                    id: 'trait_geomancer',
+                    name: 'Dragon Vein',
+                    desc: 'Recovers MP at the start of the turn equal to 1 grad% (5% Max MP) per Overflow point.',
+                    effect: 'dragon_vein'
                 },
-                mods: { hp: -2, mp: 2, mdef: 1, speed: -1 }
+                mods: { mp: 2, patk: -1, speed: -1 }
             },
+
+        // Tier 4
+            
             Berserker: {
                 name: 'Berserkr',
                 primaryRole: 'physical',
@@ -2120,6 +2137,32 @@
                     effect: 'berserker_heavy_hitter'
                 },
                 mods: { hp: 2, pdef: -1, mdef: -1 }
+            },
+
+        // Future Classes
+            
+            Astrophysicist: {
+                name: 'Astrophysicist',
+                primaryRole: 'magic',
+                secondaryRole: 'support',
+                tertiaryRole: 'Area',
+                classTier: 99,
+                isFutureClass: true,
+                row: ['back'],
+                desc: 'A unit that has mastered the use of Black Holes.',
+                allowedWeapons: ['rod'],
+                allowedArmor: ['light'],
+                allowedOffHands: ['bead'],
+                requiresAll: [
+                    { class: 'Trainee', level: 10 }
+                ],
+                trait: {
+                    id: 'trait_astrophysicist',
+                    name: 'Distortion',
+                    desc: 'If this unit is attacked by an enemy, after the attack sequence is done, the unit moves to a random, free adjacent square (checking 4 orthogonal tiles first, then 8 surrounding tiles).',
+                    effect: 'distortion_blink'
+                },
+                mods: { hp: -2, mp: 2, mdef: 1, speed: -1 }
             },
             Werewolf: {
                 name: 'Werewolf',
@@ -2342,29 +2385,8 @@
                 ],
                 mods: {}
             },
-            Cangaceiro: {
-                name: 'Cangaceiro',
-                primaryRole: 'support',
-                secondaryRole: 'support',
-                tertiaryRole: 'Gunslinger',
-                classTier: 3,
-                row: ['front', 'back'],
-                desc: 'A unit that specializes in close quarters gun fights.',
-                allowedWeapons: ['pistol', 'musket'],
-                allowedArmor: ['medium'],
-                allowedOffHands: ['bracer'],
-                requiresAll: [
-                    { class: 'Archer', level: 2 },
-                    { class: 'Gaucho', level: 3 }
-                ],
-                trait: {
-                    id: 'trait_cangaceiro',
-                    name: 'Pincer',
-                    desc: 'Can sandwich enemies and apply Surrounded as long as they are within weapon range (must still be on the same straight line). At the start of turn, converts all Overflow points into Hit% grads.',
-                    effect: 'cangaceiro_pincer'
-                },
-                mods: { evade: 1, pdef: -1 }
-            },
+            
+
             Fireman: {
                 name: 'Fireman',
                 primaryRole: 'support',
