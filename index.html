@@ -2415,6 +2415,23 @@
                     { class: 'Trainee', level: 10 }
                 ],
                 mods: {}
+            },
+            Grenaux: {
+                name: 'Grenaux',
+                primaryRole: 'support',
+                secondaryRole: '1',
+                tertiaryRole: 'Doppler',
+                classTier: 99,
+                isFutureClass: true,
+                row: ['back', 'front'],
+                desc: 'A unit that has mastered the power of the Doppler effect',
+                allowedWeapons: ['rod', 'wand', 'harp'],
+                allowedArmor: ['light', 'medium'],
+                allowedOffHands: ['bead'],
+                requiresAll: [
+                    { class: 'Trainee', level: 10 }
+                ],
+                mods: {}
             }
         };
 
@@ -2432,6 +2449,17 @@
             magic: 2
         };
 
+        function getClassTypeRank(rawVal) {
+            if (typeof rawVal === 'number' && Number.isFinite(rawVal)) {
+                return rawVal;
+            }
+            const strVal = String(rawVal ?? '').trim().toLowerCase();
+            if (strVal !== '' && !Number.isNaN(Number(strVal))) {
+                return Number(strVal);
+            }
+            return CLASS_ROLE_SORT_ORDER[strVal] ?? 99;
+        }
+
         function getSortedClassKeys(classMap = CLASSES) {
             return Object.keys(classMap).sort((a, b) => {
                 const defA = classMap[a] || {};
@@ -2441,17 +2469,20 @@
                 const tierB = typeof defB.classTier === 'number' ? defB.classTier : 0;
                 if (tierA !== tierB) return tierA - tierB;
 
-                const type2A = CLASS_ROLE_SORT_ORDER[String(defA.secondaryRole || defA.primaryRole || '').toLowerCase()] ?? 99;
-                const type2B = CLASS_ROLE_SORT_ORDER[String(defB.secondaryRole || defB.primaryRole || '').toLowerCase()] ?? 99;
-                if (type2A !== type2B) return type2A - type2B;
-
-                const type1A = CLASS_ROLE_SORT_ORDER[String(defA.primaryRole || '').toLowerCase()] ?? 99;
-                const type1B = CLASS_ROLE_SORT_ORDER[String(defB.primaryRole || '').toLowerCase()] ?? 99;
+                const type1A = getClassTypeRank(defA.primaryRole ?? defA.type1);
+                const type1B = getClassTypeRank(defB.primaryRole ?? defB.type1);
                 if (type1A !== type1B) return type1A - type1B;
+
+                const rawType2A = defA.type2 ?? defA.secondaryRole ?? defA.primaryRole;
+                const rawType2B = defB.type2 ?? defB.secondaryRole ?? defB.primaryRole;
+                const type2A = getClassTypeRank(rawType2A);
+                const type2B = getClassTypeRank(rawType2B);
+                if (type2A !== type2B) return type2A - type2B;
 
                 return (defA.name || a).localeCompare(defB.name || b);
             });
         }
+
 
         function svgFromPixels(palette, rects) {
             const body = rects.map(([x, y, w, h, c, op]) =>
@@ -2494,7 +2525,8 @@
             Cangaceiro: [['#78350f','#92400e','#b45309','#d97706','#fbbf24','#fef08a','#451a03'], [[36,36,56,14,0],[30,50,68,22,1],[18,56,14,24,2],[96,56,14,24,2],[10,36,12,28,3],[106,36,12,28,3],[14,20,10,18,0],[104,20,10,18,0],[34,72,60,12,6],[46,56,10,10,4],[60,52,8,14,5],[72,56,10,10,4]]],
             Fireman: [['#991b1b','#dc2626','#ef4444','#fca5a5','#fbbf24','#fef08a','#450a0a'], [[44,16,40,12,0],[32,28,64,14,1],[24,42,80,14,2],[12,56,104,10,1],[20,66,88,8,0],[54,22,20,14,4],[58,25,12,8,5],[28,66,72,10,6]]],
             Hoplite: [['#fbbf24','#f59e0b','#d97706','#fef08a','#b91c1c','#991b1b','#7f1d1d','#451a03','#cbd5e1'], [[36,8,56,8,0],[28,16,72,8,1],[24,24,80,76,2],[32,16,64,84,4],[36,24,56,68,5],[44,32,40,52,6],[24,24,8,76,0],[96,24,8,76,2],[28,100,72,8,2],[36,108,56,8,7],[48,116,32,4,7],[56,28,16,68,0],[36,52,56,16,1],[52,48,24,24,3],[58,54,12,12,8]]],
-            Grey: [['#94a3b8','#cbd5e1','#e2e8f0','#64748b','#090d16','#1e293b','#f8fafc'], [[44,12,40,8,0],[32,20,64,10,1],[24,30,80,16,2],[20,46,88,20,1],[24,66,80,16,0],[30,82,68,14,0],[38,96,52,12,3],[48,108,32,10,3],[34,24,24,8,2],[28,50,24,18,4],[32,46,16,24,4],[34,50,6,6,6],[76,50,24,18,4],[80,46,16,24,4],[82,50,6,6,6],[56,80,4,6,5],[68,80,4,6,5],[52,98,24,4,5]]]
+            Grey: [['#94a3b8','#cbd5e1','#e2e8f0','#64748b','#090d16','#1e293b','#f8fafc'], [[44,12,40,8,0],[32,20,64,10,1],[24,30,80,16,2],[20,46,88,20,1],[24,66,80,16,0],[30,82,68,14,0],[38,96,52,12,3],[48,108,32,10,3],[34,24,24,8,2],[28,50,24,18,4],[32,46,16,24,4],[34,50,6,6,6],[76,50,24,18,4],[80,46,16,24,4],[82,50,6,6,6],[56,80,4,6,5],[68,80,4,6,5],[52,98,24,4,5]]],
+            Grenaux: [['#1e3a8a','#2563eb','#60a5fa','#dbeafe','#7f1d1d','#dc2626','#f87171','#fee2e2','#334155','#64748b','#94a3b8','#0f172a'], [[18,32,42,8,0],[12,40,48,36,1],[18,44,36,14,2],[22,46,16,6,3],[68,32,42,8,4],[68,40,48,36,5],[74,44,36,14,6],[90,46,16,6,7],[58,28,12,48,11],[60,32,8,40,10],[10,76,108,10,8],[18,86,92,10,9],[26,96,20,12,8],[82,96,20,12,8]]]
         };
 
         // Saved pixel-art icons reserved for future classes/items
@@ -3763,6 +3795,12 @@
             let seenNodeIds = new Set();
 
             const equippedTreeNames = new Set(getEquippedTrees(char));
+            const activeDiplomaClass = typeof getActiveDiplomaMasteredClass === 'function'
+                ? getActiveDiplomaMasteredClass(char)
+                : null;
+            const diplomaTreeKey = activeDiplomaClass && SKILL_TREES_DEF[activeDiplomaClass]
+                ? activeDiplomaClass
+                : (activeDiplomaClass ? Object.keys(SKILL_TREES_DEF).find(k => SKILL_TREES_DEF[k]?.className === activeDiplomaClass) : null);
 
             const isNodeInEquippedTree = (nodeId, lookupId = '') => {
                 for (const [treeKey, treeDef] of Object.entries(SKILL_TREES_DEF)) {
@@ -3770,12 +3808,15 @@
                         n.id === nodeId || (lookupId && (n.id === lookupId || n.actionId === lookupId))
                     );
                     if (matched) {
-                        return equippedTreeNames.has(treeKey);
+                        if (equippedTreeNames.has(treeKey)) return true;
+                        if (diplomaTreeKey && treeKey === diplomaTreeKey) {
+                            const spentInDiploma = (char.spentNodes && char.spentNodes[treeKey]) || [];
+                            return spentInDiploma.includes(nodeId);
+                        }
                     }
                 }
                 return false;
             };
-
             // 1. Check actively equipped passive slots (only if belonging to an equipped skill tree)
             const equippedPassives = Array.isArray(char.equippedPassives) ? char.equippedPassives : [];
             equippedPassives.forEach(pId => {
@@ -4457,6 +4498,11 @@
             return Boolean(item && item.slot === 'accessory' && item.accessoryType === 'zodiac_amulet');
         }
 
+        function isDiplomaAccessory(itemOrId) {
+            const item = typeof itemOrId === 'string' ? EQUIPMENT_ITEMS[itemOrId] : itemOrId;
+            return Boolean(item && item.slot === 'accessory' && item.accessoryType === 'diploma');
+        }
+
         function getEquippedZodiacAmulet(unit) {
             if (!unit || !unit.equipment) return null;
             const accIds = [unit.equipment.accessory1, unit.equipment.accessory2].filter(Boolean);
@@ -4465,6 +4511,39 @@
                 if (isZodiacAmuletAccessory(item)) return item;
             }
             return null;
+        }
+
+        function getEquippedDiplomaAccessory(unit) {
+            if (!unit || !unit.equipment) return null;
+            const accIds = [unit.equipment.accessory1, unit.equipment.accessory2].filter(Boolean);
+            for (const id of accIds) {
+                const item = EQUIPMENT_ITEMS[id];
+                if (isDiplomaAccessory(item)) return item;
+            }
+            return null;
+        }
+
+        function isUnitMasterOfClass(unit, classKey) {
+            if (!unit || !classKey) return false;
+            const cap = classKey === 'Trainee'
+                ? (typeof getTraineeMaxLevel === 'function' ? getTraineeMaxLevel() : 10)
+                : 10;
+            const lvl = classKey === 'Trainee'
+                ? (typeof getUnitTraineeClassLevel === 'function' ? getUnitTraineeClassLevel(unit) : (unit.classLevels?.Trainee || 0))
+                : ((unit.classLevels && unit.classLevels[classKey]) || 0);
+            return Boolean((unit.masteredClasses && unit.masteredClasses[classKey]) || (cap > 0 && lvl >= cap));
+        }
+
+        function getActiveDiplomaMasteredClass(unit) {
+            const diploma = getEquippedDiplomaAccessory(unit);
+            if (!diploma || !diploma.diplomaClass) return null;
+            if (!isUnitMasterOfClass(unit, diploma.diplomaClass)) return null;
+            return diploma.diplomaClass;
+        }
+
+        function hasRosterMasterForClass(classKey) {
+            if (!classKey) return false;
+            return (gameState.roster || []).some(u => isUnitMasterOfClass(u, classKey));
         }
 
         function getEquippedBootsAccessory(unit) {
@@ -7681,6 +7760,28 @@
         }
 
         // --- 1C. Equipment, Consumables & Coupons Catalogs ---
+        function generateDiplomaCatalog() {
+            const catalog = {};
+            Object.entries(CLASSES || {}).forEach(([classKey, classDef]) => {
+                if (!classDef || classKey === 'Trainee' || isFutureClass(classKey)) return;
+                const displayName = classDef.name || classKey;
+                const id = `diploma_${classKey.toLowerCase()}`;
+                catalog[id] = {
+                    id,
+                    name: `${displayName}'s Diploma`,
+                    slot: 'accessory',
+                    accessoryType: 'diploma',
+                    diplomaClass: classKey,
+                    level: 0,
+                    element: null,
+                    cost: 90,
+                    bonusGrads: {},
+                    desc: `Accessory (Diploma, Lv. 0). Allows equipping unlocked passives from the ${displayName} class while using another class, provided the wearer has Mastered ${displayName} (otherwise has no effect). Limit 1 Diploma per unit.`
+                };
+            });
+            return catalog;
+        }
+
         const EQUIPMENT_ITEMS = {
             ...generateGearCatalogFromSpecs(STANDARD_GEAR_SPECS, GEAR_LEVEL_RANGE),
             ...generateRodCatalog(GEAR_LEVEL_RANGE),
@@ -7689,8 +7790,10 @@
             ...generateCoatingCatalog(),
             ...generateGemstoneCatalog(),
             ...generateBacklogAccessoryCatalog(),
-            ...generateZodiacAmuletCatalog()
+            ...generateZodiacAmuletCatalog(),
+            ...generateDiplomaCatalog()
         };
+
 
         function potion(level = 0) {
             const lvl = Math.max(0, Math.min(3, parseInt(level, 10) || 0));
@@ -8212,10 +8315,11 @@
             { key: 'zodiac_amulet', label: 'Amulets',   order: 1 },
             { key: 'boots',         label: 'Boots',     order: 2 },
             { key: 'coating',       label: 'Coating',   order: 3 },
-            { key: 'gemstone',      label: 'Gemstones', order: 4 },
-            { key: 'ring',          label: 'Rings',     order: 5 },
-            { key: 'vial',          label: 'Vials',     order: 6 },
-            { key: 'other',         label: 'Other',     order: 7 }
+            { key: 'diploma',       label: 'Diplomas',  order: 4 },
+            { key: 'gemstone',      label: 'Gemstones', order: 5 },
+            { key: 'ring',          label: 'Rings',     order: 6 },
+            { key: 'vial',          label: 'Vials',     order: 7 },
+            { key: 'other',         label: 'Other',     order: 8 }
         ];
 
         function getCouponAccessorySubgroupMeta(eqItem) {
@@ -8223,10 +8327,11 @@
             if (rawType === 'zodiac_amulet' || rawType === 'amulet') return COUPON_ACCESSORY_SUBGROUPS[0];
             if (rawType === 'boots')    return COUPON_ACCESSORY_SUBGROUPS[1];
             if (rawType === 'coating')  return COUPON_ACCESSORY_SUBGROUPS[2];
-            if (rawType === 'gemstone') return COUPON_ACCESSORY_SUBGROUPS[3];
-            if (rawType === 'ring')     return COUPON_ACCESSORY_SUBGROUPS[4];
-            if (rawType === 'vial')     return COUPON_ACCESSORY_SUBGROUPS[5];
-            return COUPON_ACCESSORY_SUBGROUPS[6];
+            if (rawType === 'diploma')  return COUPON_ACCESSORY_SUBGROUPS[3];
+            if (rawType === 'gemstone') return COUPON_ACCESSORY_SUBGROUPS[4];
+            if (rawType === 'ring')     return COUPON_ACCESSORY_SUBGROUPS[5];
+            if (rawType === 'vial')     return COUPON_ACCESSORY_SUBGROUPS[6];
+            return COUPON_ACCESSORY_SUBGROUPS[7];
         }
 
         function getCouponGearGroupMeta(eqItem) {
@@ -8642,7 +8747,20 @@
             const couponId = activeCouponModalId;
             const selectEl = document.getElementById('cmodal-item-select');
             const targetEquipId = (selectEl && selectEl.value) || couponRedeemSelection[couponId];
+            const targetEquip = EQUIPMENT_ITEMS[targetEquipId];
             closeCouponRedeemModal();
+
+            if (targetEquip && isDiplomaAccessory(targetEquip) && !hasRosterMasterForClass(targetEquip.diplomaClass)) {
+                const clsName = CLASSES[targetEquip.diplomaClass]?.name || targetEquip.diplomaClass;
+                openConfirmActionModal(
+                    'No Master on Roster',
+                    `No unit on your roster is currently a Master in ${clsName}. ${targetEquip.name} will have no effect until a unit masters ${clsName}. Redeem anyway?`,
+                    'Confirm Redeem',
+                    'bg-emerald-700 hover:bg-emerald-600',
+                    () => redeemGearCoupon(couponId, targetEquipId)
+                );
+                return;
+            }
             redeemGearCoupon(couponId, targetEquipId);
         }
 
@@ -11677,6 +11795,11 @@
                 className: 'Grey',
                 nodes: []
             },
+            Grenaux: {
+                name: 'Doppler Shift',
+                className: 'Grenaux',
+                nodes: []
+            },
             Cangaceiro: {
                 name: 'Cangaço',
                 className: 'Cangaceiro',
@@ -14514,8 +14637,9 @@
                 eq.armor = chosenArmor.id;
             }
 
-            // Step 8: Accessories & Gemstone rolls
-            const accPool = pool.filter(it => it.slot === 'accessory');
+            // Step 8: Accessories & Gemstone rolls (AI units never equip Diplomas)
+            const accPool = pool.filter(it => it.slot === 'accessory' && !isDiplomaAccessory(it));
+
             const gemPool = typeof isGemstoneAccessory === 'function'
                 ? accPool.filter(it => isGemstoneAccessory(it))
                 : [];
@@ -16524,6 +16648,7 @@
             accessories: false,
             acc_vials: false,
             acc_coating: false,
+            acc_diplomas: false,
             acc_gemstones: false,
             acc_boots: false,
             acc_rings: false,
@@ -17067,7 +17192,7 @@
             );
 
             const isKnownAccessorySubType = (it) =>
-                ['vial', 'coating', 'gemstone', 'boots', 'ring', 'zodiac_amulet', 'amulet'].includes(String(it?.accessoryType || '').toLowerCase());
+                ['vial', 'coating', 'diploma', 'gemstone', 'boots', 'ring', 'zodiac_amulet', 'amulet'].includes(String(it?.accessoryType || '').toLowerCase());
 
             const hasAccessories = renderStashTypedGearSection(
                 'accessories',
@@ -17076,12 +17201,14 @@
                     { subKey: 'acc_amulets', label: 'Amulets', filterFn: it => it.accessoryType === 'zodiac_amulet' || it.accessoryType === 'amulet' },
                     { subKey: 'acc_boots', label: 'Boots', filterFn: it => it.accessoryType === 'boots' },
                     { subKey: 'acc_coating', label: 'Coating', filterFn: it => it.accessoryType === 'coating' },
+                    { subKey: 'acc_diplomas', label: 'Diplomas', filterFn: it => it.accessoryType === 'diploma' },
                     { subKey: 'acc_gemstones', label: 'Gemstones', filterFn: it => it.accessoryType === 'gemstone' },
                     { subKey: 'acc_rings', label: 'Rings', filterFn: it => it.accessoryType === 'ring' },
                     { subKey: 'acc_vials', label: 'Vials', filterFn: it => it.accessoryType === 'vial' },
                     { subKey: 'acc_others', label: 'Others', filterFn: it => !isKnownAccessorySubType(it) }
                 ]
             );
+
 
             // Hide empty sections completely
             const hasWeapons = renderedSubsections.length > 0;
@@ -17406,7 +17533,7 @@
             const accessoriesContainer = document.getElementById('shop-body-accessories');
             if (accessoriesContainer) {
                 const isKnownShopAccessorySubType = (it) =>
-                    ['vial', 'coating', 'gemstone', 'boots', 'ring', 'zodiac_amulet', 'amulet'].includes(String(it?.accessoryType || '').toLowerCase());
+                    ['vial', 'coating', 'diploma', 'gemstone', 'boots', 'ring', 'zodiac_amulet', 'amulet'].includes(String(it?.accessoryType || '').toLowerCase());
 
                 const accessorySubsections = [
                     {
@@ -17426,6 +17553,12 @@
                         label: 'Coating',
                         emptyMsg: 'No unlocked coatings yet.',
                         filterFn: it => it.accessoryType === 'coating'
+                    },
+                    {
+                        sectionKey: 'acc_diplomas',
+                        label: 'Diplomas',
+                        emptyMsg: 'No unlocked diplomas yet.',
+                        filterFn: it => it.accessoryType === 'diploma'
                     },
                     {
                         sectionKey: 'acc_gemstones',
@@ -17536,15 +17669,32 @@
                 showModal("Notice", `Not enough gold! ${item.name} costs ${price} Gold.`);
                 return;
             }
-            gameState.gold -= price;
-            ensureGameStash().push(itemId);
-            if (item.category === 'other') {
-                unlockCouponAndNextTier(itemId);
+            const finalizePurchase = () => {
+                if (gameState.gold < price) return;
+                gameState.gold -= price;
+                ensureGameStash().push(itemId);
+                if (item.category === 'other') {
+                    unlockCouponAndNextTier(itemId);
+                }
+                autoSavePrepState('buy_item');
+                refreshActivePrepTabViews();
+                logMessage(`Purchased ${item.name} for ${price}G!`);
+            };
+
+            if (isDiplomaAccessory(item) && !hasRosterMasterForClass(item.diplomaClass)) {
+                const clsName = CLASSES[item.diplomaClass]?.name || item.diplomaClass;
+                openConfirmActionModal(
+                    'No Master on Roster',
+                    `No unit on your roster is currently a Master in ${clsName}. ${item.name} will have no effect until a unit masters ${clsName}. Buy anyway for ${price}G?`,
+                    'Confirm Purchase',
+                    'bg-amber-600 hover:bg-amber-500',
+                    finalizePurchase
+                );
+                return;
             }
-            autoSavePrepState('buy_item');
-            refreshActivePrepTabViews();
-            logMessage(`Purchased ${item.name} for ${price}G!`);
+            finalizePurchase();
         }
+
 
         // --- 4D. Compendium & Phase Banner Renderers ---
         const COMPENDIUM_ENTRIES = [
@@ -21422,14 +21572,24 @@
                     });
 
                     let unlockedPassives = [];
-                    getEquippedTrees(char).forEach(treeName => {
+                    const passiveSourceTrees = new Set(getEquippedTrees(char));
+                    const activeDiplomaCls = typeof getActiveDiplomaMasteredClass === 'function'
+                        ? getActiveDiplomaMasteredClass(char)
+                        : null;
+                    if (activeDiplomaCls) {
+                        const dipTree = SKILL_TREES_DEF[activeDiplomaCls]
+                            ? activeDiplomaCls
+                            : Object.keys(SKILL_TREES_DEF).find(k => SKILL_TREES_DEF[k]?.className === activeDiplomaCls);
+                        if (dipTree) passiveSourceTrees.add(dipTree);
+                    }
+                    passiveSourceTrees.forEach(treeName => {
                         if (!SKILL_TREES_DEF[treeName]) return;
                         const spent = (char.spentNodes && char.spentNodes[treeName]) || [];
                         SKILL_TREES_DEF[treeName].nodes.forEach(node => {
                             if (node.type === 'passive' && spent.includes(node.id)) {
                                 unlockedPassives.push({
                                     id: node.id,
-                                    name: node.name,
+                                    name: `${node.name}${!getEquippedTrees(char).includes(treeName) ? ` (${CLASSES[treeName]?.name || treeName} Diploma)` : ''}`,
                                     isCounter: isCounterPassiveNode(node),
                                     isDualWield: isDualWieldPassiveNode(node)
                                 });
@@ -22403,6 +22563,7 @@
                             if (isBootsAccessory(item) && otherItemId && isBootsAccessory(otherItemId)) return false;
                             if (isRingAccessory(item) && otherItemId && isRingAccessory(otherItemId)) return false;
                             if (isZodiacAmuletAccessory(item) && otherItemId && isZodiacAmuletAccessory(otherItemId)) return false;
+                            if (isDiplomaAccessory(item) && otherItemId && isDiplomaAccessory(otherItemId)) return false;
                         }
                         return true;
                     }
@@ -22552,6 +22713,10 @@
             }
 
             stash.push(prevItemId);
+            if (isDiplomaAccessory(prevItemId) && Array.isArray(char.equippedPassives)) {
+                const validPassiveIds = new Set(getActiveCharacterPassives(char).map(n => n.id));
+                char.equippedPassives = char.equippedPassives.map(pid => (pid && !validPassiveIds.has(pid)) ? '' : pid);
+            }
             refreshEquipmentViews(char);
         }
 
@@ -32444,11 +32609,17 @@
 
             let cameraDone = false;
             let flashDone = false;
+            let introFinished = false;
+            const introTurnGen = activeTurnGenerationId;
 
             const proceedAfterTurnStartIntro = () => {
-                if (!cameraDone || !flashDone) return;
+                if (introFinished || !cameraDone || !flashDone) return;
+                if (introTurnGen !== activeTurnGenerationId) return;
+                introFinished = true;
+                clearTimeout(introGuardTimer);
                 isTurnTransitioning = false;
                 if (gameState.phase !== 'battle') return;
+                if (gameState.turnOrder?.[0]?.unit?.id !== current.unit.id) return;
 
                 if (isUnitUnconscious(current.unit)) {
                     if (typeof current.unit.koTimer !== 'number') current.unit.koTimer = 3;
@@ -32494,6 +32665,7 @@
                     updateCommandsTab();
                     setTimeout(() => {
                         if (gameState.phase !== 'battle' || scheduledTurnGen !== activeTurnGenerationId) return;
+                        if (gameState.turnOrder?.[0]?.unit?.id !== current.unit.id) return;
                         if (current.unit.hasMoved || current.unit.hasAttacked) return;
                         executeEnemyAI(current.unit);
                     }, 350);
@@ -32509,7 +32681,6 @@
             }, 3000);
 
             const guardedProceed = () => {
-                if (cameraDone && flashDone) clearTimeout(introGuardTimer);
                 proceedAfterTurnStartIntro();
             };
 
@@ -32525,61 +32696,66 @@
         }
 
         function endUnitTurn() {
-            if (endedTurnGenerationId === activeTurnGenerationId) {
-                return;
-            }
             if (pendingBoardActionToastCallback !== null || boardActionToastQueue.length > 0) {
                 return;
             }
-            if (isBattleBetweenTurnsPaused()) {
-                pendingPausedEndTurn = true;
-                isTurnTransitioning = false;
-                updateCommandsTab();
+            if (endedTurnGenerationId === activeTurnGenerationId && !pendingPausedEndTurn) {
                 return;
             }
 
-            endedTurnGenerationId = activeTurnGenerationId;
             isTurnTransitioning = false;
-
             const current = gameState.turnOrder[0];
-            if (current && current.unit) {
-                lastActedTurnUnitId = current.unit.id;
-                applyBushCoverOnTurnEnd(current.unit);
-                applyGauchoSteadfastTurnEndEffect(current.unit);
-                applyKnightDefensiveStanceIfEligible(current.unit);
-                applyLavaTurnEndEffect(current.unit);
-                applyPoisonTurnEndEffect(current.unit);
-                applyGloryOfBloodTurnEndEffect(current.unit);
-                applyInspiredTurnEndEffect(current.unit);
-                if (typeof applyWuXingTurnEndEffect === 'function') {
-                    applyWuXingTurnEndEffect(current.unit);
-                }
-                if (typeof tickUnitRentEquipment === 'function') {
-                    tickUnitRentEquipment(current.unit);
-                }
-                current.unit.tempTurnMoveBonus = 0;
-                // Rule 13: Unit acts for 2 turns while invisible, then effect ends immediately
-                if (isUnitInvisible(current.unit) && current.unit.startedTurnInvisible) {
-                    const prevTurns = typeof current.unit.invisibleTurnsRemaining === 'number'
-                        ? current.unit.invisibleTurnsRemaining
-                        : 2;
-                    const nextTurns = prevTurns - 1;
-                    if (nextTurns <= 0) {
-                        revealInvisibleUnit(current.unit, 'duration expired');
-                    } else {
-                        current.unit.invisibleTurnsRemaining = nextTurns;
+
+            // Run end-of-turn effects and update the Battle Log BEFORE applying pause
+            if (endedTurnGenerationId !== activeTurnGenerationId) {
+                endedTurnGenerationId = activeTurnGenerationId;
+                if (current && current.unit) {
+                    lastActedTurnUnitId = current.unit.id;
+                    applyBushCoverOnTurnEnd(current.unit);
+                    applyGauchoSteadfastTurnEndEffect(current.unit);
+                    applyKnightDefensiveStanceIfEligible(current.unit);
+                    applyLavaTurnEndEffect(current.unit);
+                    applyPoisonTurnEndEffect(current.unit);
+                    applyGloryOfBloodTurnEndEffect(current.unit);
+                    applyInspiredTurnEndEffect(current.unit);
+                    if (typeof applyWuXingTurnEndEffect === 'function') {
+                        applyWuXingTurnEndEffect(current.unit);
                     }
-                }
-                if (current.unit.fullDefenseActive) {
-                    if (current.unit.turnStartCountedFullDefense) {
-                        current.unit.fullDefenseActive = false;
-                        current.unit.turnStartCountedFullDefense = false;
-                    } else {
-                        current.unit.turnStartCountedFullDefense = true;
+                    if (typeof tickUnitRentEquipment === 'function') {
+                        tickUnitRentEquipment(current.unit);
                     }
+                    current.unit.tempTurnMoveBonus = 0;
+                    // Rule 13: Unit acts for 2 turns while invisible, then effect ends immediately
+                    if (isUnitInvisible(current.unit) && current.unit.startedTurnInvisible) {
+                        const prevTurns = typeof current.unit.invisibleTurnsRemaining === 'number'
+                            ? current.unit.invisibleTurnsRemaining
+                            : 2;
+                        const nextTurns = prevTurns - 1;
+                        if (nextTurns <= 0) {
+                            revealInvisibleUnit(current.unit, 'duration expired');
+                        } else {
+                            current.unit.invisibleTurnsRemaining = nextTurns;
+                        }
+                    }
+                    if (current.unit.fullDefenseActive) {
+                        if (current.unit.turnStartCountedFullDefense) {
+                            current.unit.fullDefenseActive = false;
+                            current.unit.turnStartCountedFullDefense = false;
+                        } else {
+                            current.unit.turnStartCountedFullDefense = true;
+                        }
+                    }
+                    finalizeTurnLog(current.unit);
                 }
-                finalizeTurnLog(current.unit);
             }
+
+            // Now that the turn has finished and the log is updated, pause before advancing to the next unit
+            if (isBattleBetweenTurnsPaused()) {
+                pendingPausedEndTurn = true;
+                updateCommandsTab();
+                return;
+            }
+            pendingPausedEndTurn = false;
             const finishedId = current ? current.unit.id : null;
 
             // Reset Overflow to 0 at end of turn and reset Action Bar to 0 + 5 per positive unspent TP (up to 10)
@@ -32887,6 +33063,7 @@
 
         function previewAiMovementRangeThenMove(aiUnit, moveFn) {
             if (typeof moveFn !== 'function') return;
+            const scheduledTurnGen = activeTurnGenerationId;
             const { enabled, durationMs } = typeof getAiGridDisplayOptions === 'function'
                 ? getAiGridDisplayOptions()
                 : { enabled: true, durationMs: 500 };
@@ -32907,13 +33084,15 @@
             reachableTiles = tiles;
             setTimeout(() => {
                 reachableTiles = [];
-                if (gameState.phase !== 'battle') return;
+                if (gameState.phase !== 'battle' || scheduledTurnGen !== activeTurnGenerationId) return;
+                if (gameState.turnOrder?.[0]?.unit?.id !== aiUnit.id) return;
                 moveFn();
             }, durationMs);
         }
 
         function previewAiAttackRangeThenAttack(aiUnit, actionArg, attackFn) {
             if (typeof attackFn !== 'function') return;
+            const scheduledTurnGen = activeTurnGenerationId;
             const { enabled, durationMs } = typeof getAiGridDisplayOptions === 'function'
                 ? getAiGridDisplayOptions()
                 : { enabled: true, durationMs: 500 };
@@ -32944,7 +33123,8 @@
             attackableTiles = tiles;
             setTimeout(() => {
                 attackableTiles = [];
-                if (gameState.phase !== 'battle') return;
+                if (gameState.phase !== 'battle' || scheduledTurnGen !== activeTurnGenerationId) return;
+                if (gameState.turnOrder?.[0]?.unit?.id !== aiUnit.id) return;
                 attackFn();
             }, durationMs);
         }
@@ -33271,11 +33451,31 @@
         }
 
         function executeEnemyAI(enemy) {
+            if (!enemy || gameState.phase !== 'battle') return;
+            if (gameState.turnOrder?.[0]?.unit?.id !== enemy.id) return;
+
             const AI_DECISION_TIMEOUT_MS = 3000;
+            const aiEntryTurnGen = activeTurnGenerationId;
             let decisionSettled = false;
             let aiDecisionTimerId = null;
 
+            const isStillMyTurn = () =>
+                gameState.phase === 'battle' &&
+                aiEntryTurnGen === activeTurnGenerationId &&
+                gameState.turnOrder?.[0]?.unit?.id === enemy.id;
+
+            const markAiMoveCompleted = (unitObj) => {
+                if (!unitObj) return;
+                unitObj.movesUsedThisTurn = (unitObj.movesUsedThisTurn || 0) + 1;
+                unitObj.hasMoved = unitObj.movesUsedThisTurn >= getClassMaxMovesPerTurn(unitObj);
+                if (enemy && enemy.id !== unitObj.id) {
+                    enemy.movesUsedThisTurn = (enemy.movesUsedThisTurn || 0) + 1;
+                    enemy.hasMoved = enemy.movesUsedThisTurn >= getClassMaxMovesPerTurn(enemy);
+                }
+            };
+
             const isNorthEnemy = enemy.faction === 'enemy';
+
             const teamMind = getAiTeamMindController(isNorthEnemy);
             const isAllyUnit = (u) => isNorthEnemy ? (u.faction === 'enemy') : (u.faction !== 'enemy');
 
@@ -33624,14 +33824,14 @@
             aiDecisionTimerId = setTimeout(() => {
                 if (decisionSettled) return;
                 clearDecisionGuard();
-                if (gameState.phase !== 'battle' || enemy.hasMoved || enemy.hasAttacked) return;
+                if (!isStillMyTurn() || enemy.hasMoved || enemy.hasAttacked) return;
                 const retreatTile = getUnitCurrentTp(enemy) >= 1 ? getAiRetreatTile(enemy, deployed) : null;
                 if (retreatTile && (retreatTile.x !== enemy.x || retreatTile.y !== enemy.y)) {
                     recordTurnEvent(`Decision timed out (>3s) → Retreating to (${retreatTile.x}, ${retreatTile.y})`);
                     previewAiMovementRangeThenMove(enemy, () => {
                         animateUnitMove(enemy, retreatTile.x, retreatTile.y, () => {
                             spendUnitTp(enemy, 1);
-                            enemy.hasMoved = true;
+                            markAiMoveCompleted(enemy);
                             recordTurnEvent(`Moved to (${enemy.x}, ${enemy.y}) (-1 TP)`);
                             finishEnemyTurn(true);
                         });
@@ -33672,8 +33872,8 @@
             }
 
             const aiCurrentTp = getUnitCurrentTp(actingEntity);
-            const canAiSpendMoveTp = !actingEntity.hasMoved && !enemy.hasMoved && aiCurrentTp >= 1;
-            const candidateTiles = (canAiSpendMoveTp
+            const actorMovesUsed = Math.max(actingEntity.movesUsedThisTurn ?? 0, actingEntity.hasMoved ? 1 : 0);
+            const canAiSpendMoveTp = actorMovesUsed < getClassMaxMovesPerTurn(actingEntity) && !actingEntity.hasMoved && !enemy.hasMoved && aiCurrentTp >= 1;            const candidateTiles = (canAiSpendMoveTp
                 ? [{ x: actingEntity.x, y: actingEntity.y }, ...getReachableTiles(actingEntity)]
                 : [{ x: actingEntity.x, y: actingEntity.y }])
                 .filter(t => !isColumnTile(t.x, t.y) && canUnitMoveToHazardTile(actingEntity, t.x, t.y));
@@ -35517,14 +35717,14 @@
                 };
 
                 commitAiDecision(() => {
-                    const alreadyMovedThisTurn = Boolean(actingEntity.hasMoved || enemy.hasMoved);
+                    const curMovesCount = Math.max(actingEntity.movesUsedThisTurn ?? 0, actingEntity.hasMoved ? 1 : 0);
+                    const alreadyMovedThisTurn = curMovesCount >= getClassMaxMovesPerTurn(actingEntity) || Boolean(actingEntity.hasMoved || enemy.hasMoved);
                     const canActorMove = !alreadyMovedThisTurn && !isUnitParalyzed(actingEntity) && getUnitCurrentTp(actingEntity) >= 1;
                     if (canActorMove && (bestPlan.tile.x !== actingEntity.x || bestPlan.tile.y !== actingEntity.y)) {
                         previewAiMovementRangeThenMove(actingEntity, () => {
                             animateUnitMove(actingEntity, bestPlan.tile.x, bestPlan.tile.y, () => {
                                 spendUnitTp(actingEntity, 1);
-                                actingEntity.hasMoved = true;
-                                enemy.hasMoved = true;
+                                markAiMoveCompleted(actingEntity);
                                 recordTurnEvent(`${actingEntity.name} moved to (${actingEntity.x}, ${actingEntity.y}) (-1 TP)`);
                                 performAttackAfterMove();
                             });
@@ -35811,14 +36011,14 @@
                 }
 
                 commitAiDecision(() => {
-                    const alreadyMovedThisTurn = Boolean(actingEntity.hasMoved || enemy.hasMoved);
+                    const curStepMoves = Math.max(actingEntity.movesUsedThisTurn ?? 0, actingEntity.hasMoved ? 1 : 0);
+                    const alreadyMovedThisTurn = curStepMoves >= getClassMaxMovesPerTurn(actingEntity) || Boolean(actingEntity.hasMoved || enemy.hasMoved);
                     const canStepMove = !alreadyMovedThisTurn && !isUnitParalyzed(actingEntity) && getUnitCurrentTp(actingEntity) >= 1;
                     if (canStepMove && bestStep && (bestStep.x !== actingEntity.x || bestStep.y !== actingEntity.y)) {
                         previewAiMovementRangeThenMove(actingEntity, () => {
                             animateUnitMove(actingEntity, bestStep.x, bestStep.y, () => {
                                 spendUnitTp(actingEntity, 1);
-                                actingEntity.hasMoved = true;
-                                enemy.hasMoved = true;
+                                markAiMoveCompleted(actingEntity);
                                 recordTurnEvent(`${actingEntity.name} moved to (${actingEntity.x}, ${actingEntity.y}) (-1 TP)`);
                                 finishAiPlanTurn(true);
                             });
@@ -35826,8 +36026,7 @@
                     } else {
                         finishAiPlanTurn(false);
                     }
-                });
-            }
+                });            }
         }
 
         function areUnitsTeammates(unitA, unitB) {
@@ -44759,12 +44958,6 @@
                     if (tRow.cols) {
                         cellContent = tRow.cols[col.key] || '';
                     } else {
-                        const roleOrder = { physical: 0, support: 1, magic: 2 };
-                        const getRoleRank = (roleVal) => {
-                            const norm = String(roleVal || '').toLowerCase();
-                            return roleOrder[norm] !== undefined ? roleOrder[norm] : 99;
-                        };
-
                         const matching = Object.keys(CLASSES)
                             .filter(k =>
                                 k !== 'Trainee' &&
@@ -44775,10 +44968,10 @@
                             .sort((a, b) => {
                                 const defA = CLASSES[a] || {};
                                 const defB = CLASSES[b] || {};
-                                const type2Diff = getRoleRank(defA.secondaryRole || defA.primaryRole) - getRoleRank(defB.secondaryRole || defB.primaryRole);
-                                if (type2Diff !== 0) return type2Diff;
-                                const type1Diff = getRoleRank(defA.primaryRole) - getRoleRank(defB.primaryRole);
+                                const type1Diff = getClassTypeRank(defA.primaryRole ?? defA.type1) - getClassTypeRank(defB.primaryRole ?? defB.type1);
                                 if (type1Diff !== 0) return type1Diff;
+                                const type2Diff = getClassTypeRank(defA.type2 ?? defA.secondaryRole ?? defA.primaryRole) - getClassTypeRank(defB.type2 ?? defB.secondaryRole ?? defB.primaryRole);
+                                if (type2Diff !== 0) return type2Diff;
                                 return (defA.name || a).localeCompare(defB.name || b);
                             });
 
