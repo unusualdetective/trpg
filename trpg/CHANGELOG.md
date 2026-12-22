@@ -1,23 +1,40 @@
 # Tactical RPG — Changelog
 
-## 2026-12-19
+## v0.11.0 — 2026-12-22
 
-### Combat, Elements & Classes
+### Classes, Accessories & Progression
+* **Class Graphics:** Added graphics for the Qurubiti and Monk classes.
+
+* **Class Diplomas (New Accessory Type):** Added Lv. 0 per-class **Diplomas** (e.g., *Fighter's Diploma*, *Gaucho's Diploma*) along with a dedicated **Diplomas** subsection in the Shop, Stash, and Coupon Redemption modal. Equipping a Diploma allows a unit to equip unlocked passives from that class while using another class, provided the wearer has **Mastered** the Diploma's class (AI units never equip Diplomas).
+* **Diploma Purchase & Redemption Warning:** Added a confirmation modal when buying or redeeming a Diploma with Gear Coupons if no unit on your roster is currently a Master in that class.
+* **Future Class — Grenaux:** Added **Grenaux** (*"A unit that has mastered the power of the Doppler effect"*) to Future Classes with a half-blue, half-red police lightbar pixel-art icon and the **Doppler Shift** tree placeholder.
+* **Class Sorting & Numeric `type 2`:** Updated class sorting across the roster and Class Flowchart to accept numeric values for `type 2` and order classes by `type 1` first, then `type 2`.
+
+### Battle Engine & Bug Fixes
+* **Turn Ownership & Single-Move Enforcement:** Fixed race conditions in turn-start intro timers and AI decision/grid preview callbacks so units cannot act outside their turn or move more than once per turn.
+* **Post-Log Battle Pause:** Adjusted pause timing at the end of a turn so the current turn finishes resolving and updates the **Battle Log** before the pause takes hold.
+
+## v0.10.0 — 2026-12-19
+
+### Classes, Equipment & Balance
+* **Qurubuti Class & Icon:** Renamed **Knight** to **Qurubuti** (*"An elite shield bearing bodyguard from ancient Assyria. Uses the shield to protect teammates."*) and updated its pixel-art class icon to a round bronze-rimmed Assyrian shield with a red-and-green chevron border and cobalt-blue face.
+* **Parry Daggers:** Renamed the **Bracer** off-hand equipment category and all tiered items (`Basic Parry Dagger` through `Divine Parry Dagger`) to **Parry Dagger**.
 * **Elemental System Overhaul:** Standardized Main elements to **Fire**, **Water**, **Earth**, and **Wind** (supporting both physical and magical damage), removed the **Enchanted** damage type, and added **Thunder** as a secondary element.
 * **Elemental Basic Attacks & Skills:** Basic attacks now default to a unit's Zodiac resistance element (overridden by equipped Gemstones); physical skills are non-elemental unless explicitly tagged, and **Elemental** skills copy the unit's innate or Gemstone element.
 * **Itako Adjustments:** `Jouka No Ya` overrides innate Zodiac elemental damage to **Light** (while preserving Gemstone overrides) and exempts unpossessed Itako from **Blind** accuracy penalties while keeping the status effect.
-* **Future Class & Compendium Polish:** Added the **Grey** future class (Physical/Physical/Melee with grey alien head icon) and updated **Yatiri** (`Machaj Juyay`) display labels across status modals and turn order windows.
+* **Future Class & Compendium Polish:** Added the **Grey** future class (Physical/Physical/Melee with grey alien head icon) and updated **Yatiri** (`Machaj Juyay`) and **Qurubuti** display labels across status modals and turn order windows.
 
-### Sprites, Portraits & Animation
+### Portraits, Sprites & Image Gallery
+* **Portraits in Hire & Battle Status Cards:** Updated the **Hire Unit** modal, active unit battle HUD card, and full battle unit status modal to display character portraits (`male`/`female`/`neutral`) with automatic fallback to the class icon.
+* **Image Gallery Enhancements:** Added class icons beside each class header and displayed each class's `type 3` role tag on the right; clicking any portrait now opens a larger detail modal showing the portrait alongside an interactive battle sprite preview with **Walking / Idle** animation and **Rotate** controls.
 * **Submersion & Bridge Overlays:** Added `deep(1)` half-submerged and `deep(2)` fully submerged sprite clipping/tinting with surface ripples, and elevated bridge movement/target markers to the `Z = 0` deck surface.
-* **Sprite Sheet Modes (`G` & `P`):** Organized sprite sheets into **Mode G** (the `yatiri_f` standard with auto-detected cell sizing and ground-anchor bias) and **Mode P** (legacy sheets), added walk-in-place battle animation outside a unit's turn (keeping Critical HP units idle), and added a spinning stone-throw animation for **Sling** and **Boleadera** alongside Wand-aligned Rod projectiles.
-* **Character Portraits & Fallbacks:** Added a `male`/`female`/`neutral` portrait registry under `./trpg/sprite/portrait/` with portrait → south-east walking sprite → class icon fallbacks on the Roster tab, Formation tab, Turn Order HUD, and Turn Order modal, plus south-east walking previews in the Change Class modal.
+* **Sprite Sheet Modes (`G` & `P`) & Preview Tool:** Organized sprite sheets into **Mode G** (standard auto-cell format with per-variant `scaleG`, `aspectG`, `centerOffsetX`, and `centerOffsetY`) and **Mode P** (legacy sheets), added a **Sprite Preview** modal in the Gear menu with live scale/offset tweaking, and added a spinning stone-throw animation for **Sling** and **Boleadera**.
 
 ### UI, Camera & Controls
 * **Compendium & Gear Menu:** Moved the Compendium from a tab into the **Gear (⚙)** menu (prep only), gated **Coords**, **Compass**, and **Turn Order** toggles to in-battle state, and added a bottom **Close** button to the Turn Order & Unit Status modal.
-* **Zoom & Modal Navigation:** Raised maximum camera zoom to `4.0x`, fixed Class Flowchart modal layering above the Compendium, and added `Escape` key dismissal for the topmost open modal on desktop.
+* **Zoom & Modal Navigation:** Raised maximum camera zoom to `4.0x`, fixed Class Flowchart modal layering, and added `Escape` key dismissal for the topmost open modal on desktop.
 
-## 2026-12-18
+## v0.9.0 — 2026-12-18
 
 ### Movement, Facing & Animation
 * **Step-Aligned Walk Cycle:** Updated `animateUnitMove` and `drawClampedCharacterSprite` to drive walking frames from per-move progression and keep facing direction locked to each step along the path.
@@ -28,7 +45,7 @@
 * **Toast Layout:** Moved the yellow toast prompt (`Tap to continue ▸` / auto-continue hint) onto its own new line.
 * **River & Bridge Rendering:** Added `Z = -1` dirt/sand banks and `Z = -2` river surface handling on the River map, and kept the `Z = -1` to `-2` hollow space under bridge tiles clear of liquid cascades.
 
-## 2026-12-17
+## v0.8.0 — 2026-12-17
 
 ### Gameplay, Classes & Combat
 * **Gaucho — Steadfast Trait Rework:** Grants **Move +1**, and at the end of the turn grants **+1 Speed grad** per **Overflow** point for each adjacent enemy unit with **Surrounded**.
