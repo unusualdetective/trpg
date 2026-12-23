@@ -3,14 +3,19 @@
 ## v0.11.0 — 2026-12-22
 
 ### Classes, Accessories & Progression
-* **Class Graphics:** Added graphics for the Qurubiti and Monk classes.
-
+* **Class Graphics:** Added graphics for the Qurubiti, Monk, and Aswaran classes.
 * **Class Diplomas (New Accessory Type):** Added Lv. 0 per-class **Diplomas** (e.g., *Fighter's Diploma*, *Gaucho's Diploma*) along with a dedicated **Diplomas** subsection in the Shop, Stash, and Coupon Redemption modal. Equipping a Diploma allows a unit to equip unlocked passives from that class while using another class, provided the wearer has **Mastered** the Diploma's class (AI units never equip Diplomas).
 * **Diploma Purchase & Redemption Warning:** Added a confirmation modal when buying or redeeming a Diploma with Gear Coupons if no unit on your roster is currently a Master in that class.
 * **Future Class — Grenaux:** Added **Grenaux** (*"A unit that has mastered the power of the Doppler effect"*) to Future Classes with a half-blue, half-red police lightbar pixel-art icon and the **Doppler Shift** tree placeholder.
 * **Class Sorting & Numeric `type 2`:** Updated class sorting across the roster and Class Flowchart to accept numeric values for `type 2` and order classes by `type 1` first, then `type 2`.
 
-### Battle Engine & Bug Fixes
+### Terrain, Biomes & Visuals
+* **New Fantasy & Sky Biomes:** Added **Candy Land**, **Underwater**, and **Airship** as aesthetic battle biomes with custom backgrounds, dynamic environmental lighting, and Choose Map filtering.
+* **Empty Tiles (Pit / Void Holes):** Added the `empty` tile type (used in Airship deck gaps), blocking normal unit movement unless a unit has a traversal passive/accessory while allowing projectiles and line-of-fire attacks to pass through normally.
+* **Refined Stone-Throw Animation:** Updated the spinning stone projectile for **Sling** and **Boleadera** with a smaller, crisper pebble silhouette and motion trail.
+
+### Skills, AI & Battle Engine
+* **Sling & Lasso Shot Reworks:** Updated **Lasso Shot** to use **Line of Fire** targeting and pull the target **1 tile closer**, and updated AI behavior so **Sling** is only used when no other action can hit the target and **Lasso Shot** is skipped if the target cannot move.
 * **Turn Ownership & Single-Move Enforcement:** Fixed race conditions in turn-start intro timers and AI decision/grid preview callbacks so units cannot act outside their turn or move more than once per turn.
 * **Post-Log Battle Pause:** Adjusted pause timing at the end of a turn so the current turn finishes resolving and updates the **Battle Log** before the pause takes hold.
 
