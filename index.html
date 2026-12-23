@@ -380,7 +380,22 @@
             </div>
         </div>
 
-        <!-- Victory / Defeat Summary Modal -->
+        <!-- Battle Transition Loading Screen Overlay -->
+    <div id="battle-loading-overlay" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-950/95 backdrop-blur-sm select-none">
+        <div class="w-full max-w-md mx-4 p-6 rounded-2xl bg-slate-900/95 border border-slate-700/80 shadow-2xl text-center">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xl mb-3 animate-pulse">
+                ⚔️
+            </div>
+            <h3 id="battle-loading-title" class="text-lg font-bold tracking-wide text-slate-100">Preparing Battlefield...</h3>
+            <p id="battle-loading-subtitle" class="text-xs text-slate-400 mt-1">Loading terrain, backgrounds, and unit sprites</p>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-4 border border-slate-700/70">
+                <div id="battle-loading-bar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 transition-all duration-150" style="width: 15%"></div>
+            </div>
+            <div id="battle-loading-percent" class="text-[11px] font-mono text-slate-400 mt-2">0%</div>
+        </div>
+    </div>
+
+    <!-- Victory / Defeat Summary Modal -->
         <div id="battle-banner" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-40 flex items-center justify-center p-4 hidden">
             <div class="bg-[#121722] border border-[#2d3a52] rounded-2xl w-full max-w-lg flex flex-col shadow-2xl overflow-hidden">
                 <div class="px-5 py-3.5 border-b border-[#1e2637] bg-[#0c0f17] flex items-center justify-between">
@@ -674,7 +689,7 @@
 
                     <div class="bg-[#121722] p-4 rounded-xl border border-[#1e2637] space-y-3 max-w-md mx-auto shadow-md">
                         <h3 class="font-bold text-sm text-amber-400 title-font">Battle HUD & Messages</h3>
-                        <div class="grid grid-cols-3 gap-2 text-xs pb-2 border-b border-[#1e2637]">
+                        <div class="grid grid-cols-3 gap-2 text-xs">
                             <button type="button" id="btn-opt-toggle-coords" onclick="toggleHudElementOption('showCoordWindow')" class="py-1.5 px-2 rounded-lg font-bold border transition text-center">
                                 Coords: ON
                             </button>
@@ -683,6 +698,11 @@
                             </button>
                             <button type="button" id="btn-opt-toggle-turn-order" onclick="toggleHudElementOption('showTurnOrder')" class="py-1.5 px-2 rounded-lg font-bold border transition text-center">
                                 Turn Order: ON
+                            </button>
+                        </div>
+                        <div class="pb-2 border-b border-[#1e2637]">
+                            <button type="button" id="btn-opt-toggle-loading-screen" onclick="toggleBattleLoadingScreenOption()" class="w-full py-1.5 px-2 rounded-lg text-xs font-bold border transition text-center">
+                                Battle Loading Screen: ON
                             </button>
                         </div>
                         <h3 class="font-bold text-xs text-amber-400/90 title-font pt-0.5">Enemy Movement & Action Grids</h3>
@@ -1479,7 +1499,7 @@
                 <!-- Terrain Section -->
                 <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-2">
                     <div class="text-xs font-bold text-amber-300 title-font border-b border-[#2d3a52] pb-1.5">Terrain</div>
-                    <div class="grid grid-cols-2 gap-2 py-1">
+                    <div class="space-y-2 py-1">
                         <div class="space-y-1">
                             <label for="cfg-tileset" class="block text-[11px] font-semibold text-slate-300">Tileset</label>
                             <select id="cfg-tileset" onchange="onTilesetOptionChange()" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 font-medium focus:outline-none focus:border-amber-500">
@@ -1494,23 +1514,43 @@
                                 <option value="snow">Snow</option>
                             </select>
                         </div>
-                        <div class="space-y-1">
-                            <label for="cfg-battle-background" class="block text-[11px] font-semibold text-slate-300">Battle Background</label>
-                            <select id="cfg-battle-background" onchange="onBattleBackgroundOptionChange()" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 font-medium focus:outline-none focus:border-amber-500">
-                                <option value="dark" selected>Dark</option>
-                                <option value="sky">Sky</option>
-                                <option value="forest">Forest</option>
-                                <option value="desert">Desert</option>
-                                <option value="mountain">Mountain</option>
-                                <option value="river">River</option>
-                                <option value="volcano">Volcano</option>
-                                <option value="ruins">Ruins</option>
-                                <option value="village">Village</option>
-                                <option value="castle">Castle</option>
-                                <option value="candy_land">Candy Land</option>
-                                <option value="underwater">Underwater</option>
-                                <option value="airship">Airship</option>
-                            </select>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="space-y-1">
+                                <label for="cfg-battle-background-day" class="block text-[11px] font-semibold text-amber-300">☀️ Day Background</label>
+                                <select id="cfg-battle-background-day" onchange="onBattleBackgroundOptionChange('day')" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 font-medium focus:outline-none focus:border-amber-500">
+                                    <option value="dark" selected>Dark</option>
+                                    <option value="sky">Sky</option>
+                                    <option value="forest">Forest</option>
+                                    <option value="desert">Desert</option>
+                                    <option value="mountain">Mountain</option>
+                                    <option value="river">River</option>
+                                    <option value="volcano">Volcano</option>
+                                    <option value="ruins">Ruins</option>
+                                    <option value="village">Village</option>
+                                    <option value="castle">Castle</option>
+                                    <option value="candy_land">Candy Land</option>
+                                    <option value="underwater">Underwater</option>
+                                    <option value="airship">Airship</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1">
+                                <label for="cfg-battle-background-night" class="block text-[11px] font-semibold text-sky-300">🌙 Night Background</label>
+                                <select id="cfg-battle-background-night" onchange="onBattleBackgroundOptionChange('night')" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 font-medium focus:outline-none focus:border-sky-400">
+                                    <option value="dark" selected>Dark</option>
+                                    <option value="sky">Sky</option>
+                                    <option value="forest">Forest</option>
+                                    <option value="desert">Desert</option>
+                                    <option value="mountain">Mountain</option>
+                                    <option value="river">River</option>
+                                    <option value="volcano">Volcano</option>
+                                    <option value="ruins">Ruins</option>
+                                    <option value="village">Village</option>
+                                    <option value="castle">Castle</option>
+                                    <option value="candy_land">Candy Land</option>
+                                    <option value="underwater">Underwater</option>
+                                    <option value="airship">Airship</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                     <label class="flex items-center justify-between gap-2 py-1 px-2 rounded-lg bg-[#121722] border border-[#1e2637] cursor-pointer hover:border-[#2d3a52] transition">
@@ -12478,6 +12518,7 @@
                 actionToastDurationSec: 3,
                 showCoordWindow: true,
                 battleBackground: 'dark',
+                battleLoadingScreen: true,
                 showAiGrids: true,
                 aiGridDurationMs: 500,
                 showCharacterSprites: true
@@ -18324,11 +18365,244 @@
             renderOptionsTab();
         }
 
-        const BATTLE_BACKGROUNDS = ['dark', 'sky', 'forest', 'desert', 'mountain', 'river', 'volcano', 'ruins', 'village', 'castle', 'candy_land', 'underwater', 'airship'];
+        const BATTLE_BACKGROUND_BASE_DIR = './trpg/sprite/background/';
 
-        function getBattleBackgroundId() {
-            const bg = gameState?.options?.battleBackground;
-            return BATTLE_BACKGROUNDS.includes(bg) ? bg : 'dark';
+        // Toggle backgrounds as you add PNGs to ./trpg/sprite/background/
+        // Formats supported per background id:
+        // - true                          -> loads `${bgId}-day.png` and `${bgId}-night.png`
+        // - { day: true, night: true }    -> enables specific time-of-day PNGs (or custom filenames)
+        // - 'custom.png'                  -> uses a single shared PNG for both day and night
+        const READY_BATTLE_BACKGROUNDS = {
+            sky: { day: true, night: true }
+            // forest: { day: true, night: true },
+            // desert: { day: true, night: true },
+            // mountain: { day: true, night: true },
+            // river: { day: true, night: true },
+            // volcano: { day: true, night: true },
+            // ruins: { day: true, night: true },
+            // village: { day: true, night: true },
+            // castle: { day: true, night: true },
+            // candy_land: { day: true, night: true },
+            // underwater: { day: true, night: true },
+            // airship: { day: true, night: true }
+        };
+
+        const BATTLE_BACKGROUNDS = ['dark', 'sky', 'forest', 'desert', 'mountain', 'river', 'volcano', 'ruins', 'village', 'castle', 'candy_land', 'underwater', 'airship'];
+        const battleBackgroundImageCache = new Map();
+
+        function isBattleBackgroundNightTime() {
+            const tod = String(gameState?.battleConfig?.lightMode || gameState?.battleConfig?.timeOfDay || gameState?.options?.timeOfDay || 'day').toLowerCase();
+            return tod === 'night';
+        }
+
+        function getMapResolvedBattleBackground(
+            mapId = (gameState?.battleConfig?.selectedMap || gameState?.battleConfig?.mapId),
+            timeKey = (isBattleBackgroundNightTime() ? 'night' : 'day')
+        ) {
+            const cfg = gameState?.battleConfig || {};
+            const opts = gameState?.options || {};
+            if (cfg.useCustomTerrainSettings) {
+                const rawCustom = timeKey === 'night'
+                    ? (cfg.nightBattleBackground || opts.nightBattleBackground || cfg.dayBattleBackground || opts.battleBackground)
+                    : (cfg.dayBattleBackground || opts.dayBattleBackground || opts.battleBackground);
+                return BATTLE_BACKGROUNDS.includes(rawCustom) ? rawCustom : 'dark';
+            }
+            const mapDef = mapId && typeof BATTLE_MAPS !== 'undefined' ? BATTLE_MAPS[mapId] : null;
+            if (mapDef) {
+                const mapTimeBg = timeKey === 'night'
+                    ? (mapDef.nightBattleBackground || mapDef.battleBackground)
+                    : (mapDef.dayBattleBackground || mapDef.battleBackground);
+                if (mapTimeBg && BATTLE_BACKGROUNDS.includes(mapTimeBg)) {
+                    return mapTimeBg;
+                }
+            }
+            const fallbackBg = opts.battleBackground;
+            return BATTLE_BACKGROUNDS.includes(fallbackBg) ? fallbackBg : 'dark';
+        }
+
+        function syncBattleBackgroundWithMapAndTime() {
+            if (!gameState) return;
+            if (!gameState.options) gameState.options = {};
+            const resolvedBg = getMapResolvedBattleBackground();
+            if (BATTLE_BACKGROUNDS.includes(resolvedBg)) {
+                gameState.options.battleBackground = resolvedBg;
+            }
+            if (typeof applyBattleBackgroundStyle === 'function') {
+                applyBattleBackgroundStyle();
+            }
+        }
+
+        let activeTimeOfDayFlash = null;
+
+        function triggerTimeOfDayCameraFlash(nextTimeOfDay = 'day', durationMs = 950) {
+            const normalized = String(nextTimeOfDay || 'day').toLowerCase() === 'night' ? 'night' : 'day';
+            activeTimeOfDayFlash = {
+                targetTime: normalized,
+                startTimeMs: performance.now(),
+                durationMs: Math.max(300, Number(durationMs) || 950),
+                swapped: false
+            };
+        }
+
+        function setBattleTimeOfDay(nextTimeOfDay, { withFlash = true, durationMs = 950 } = {}) {
+            const normalized = String(nextTimeOfDay || 'day').toLowerCase() === 'night' ? 'night' : 'day';
+            if (!gameState.battleConfig) gameState.battleConfig = {};
+            if (!gameState.options) gameState.options = {};
+            const prevTime = String(gameState.battleConfig.timeOfDay || gameState.options.timeOfDay || 'day').toLowerCase();
+
+            // Pre-warm target time-of-day background PNG immediately
+            const bgId = getMapResolvedBattleBackground();
+            getCachedBattleBackgroundImage(bgId, normalized);
+
+            if (withFlash && gameState.phase === 'battle' && prevTime !== normalized) {
+                triggerTimeOfDayCameraFlash(normalized, durationMs);
+            } else {
+                gameState.battleConfig.timeOfDay = normalized;
+                gameState.options.timeOfDay = normalized;
+                syncBattleBackgroundWithMapAndTime();
+            }
+        }
+
+        function renderTimeOfDayCameraFlashOverlay(w, h, nowMs) {
+            if (!activeTimeOfDayFlash) return;
+            const elapsed = nowMs - activeTimeOfDayFlash.startTimeMs;
+            const progress = Math.max(0, Math.min(1, elapsed / activeTimeOfDayFlash.durationMs));
+
+            // Peak brightness at 32% of the flash, swapping the background & lighting right at peak blinding glare
+            const peakRatio = 0.32;
+            if (!activeTimeOfDayFlash.swapped && progress >= peakRatio) {
+                activeTimeOfDayFlash.swapped = true;
+                if (gameState?.battleConfig) gameState.battleConfig.timeOfDay = activeTimeOfDayFlash.targetTime;
+                if (gameState?.options) gameState.options.timeOfDay = activeTimeOfDayFlash.targetTime;
+                syncBattleBackgroundWithMapAndTime();
+            }
+
+            let alpha = 0;
+            if (progress < peakRatio) {
+                const t = progress / peakRatio;
+                alpha = t * t;
+            } else {
+                const t = (progress - peakRatio) / (1 - peakRatio);
+                alpha = Math.pow(1 - t, 1.65);
+            }
+
+            const isDayFlash = activeTimeOfDayFlash.targetTime === 'day';
+            ctx.save();
+            // Radial lens-flare bloom + full-screen sunlight/moonlight wash
+            const cx = w * 0.5;
+            const cy = h * 0.28;
+            const maxR = Math.hypot(w, h) * 0.85;
+            const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+            if (isDayFlash) {
+                grad.addColorStop(0, `rgba(255, 254, 240, ${Math.min(1, alpha * 1.15).toFixed(3)})`);
+                grad.addColorStop(0.45, `rgba(254, 240, 138, ${(alpha * 0.94).toFixed(3)})`);
+                grad.addColorStop(1, `rgba(251, 191, 36, ${(alpha * 0.86).toFixed(3)})`);
+            } else {
+                grad.addColorStop(0, `rgba(224, 242, 254, ${Math.min(1, alpha * 1.05).toFixed(3)})`);
+                grad.addColorStop(0.5, `rgba(125, 211, 252, ${(alpha * 0.85).toFixed(3)})`);
+                grad.addColorStop(1, `rgba(30, 58, 138, ${(alpha * 0.82).toFixed(3)})`);
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+            ctx.restore();
+
+            if (progress >= 1) {
+                activeTimeOfDayFlash = null;
+            }
+        }
+
+        function getBattleBackgroundAssetPath(bgId, timeKey = isBattleBackgroundNightTime() ? 'night' : 'day') {
+            const entry = READY_BATTLE_BACKGROUNDS[bgId];
+            if (!entry) return '';
+
+            let fileName = '';
+            if (entry === true) {
+                fileName = `${bgId}-${timeKey}.png`;
+            } else if (typeof entry === 'string' && entry.trim()) {
+                fileName = entry.trim();
+            } else if (typeof entry === 'object') {
+                const subEntry = entry[timeKey];
+                if (!subEntry) return '';
+                fileName = typeof subEntry === 'string' && subEntry.trim()
+                    ? subEntry.trim()
+                    : `${bgId}-${timeKey}.png`;
+            }
+
+            if (!fileName) return '';
+            if (fileName.startsWith('./') || fileName.startsWith('../') || fileName.startsWith('/') || /^https?:\/\//i.test(fileName)) {
+                return fileName;
+            }
+            const baseDir = BATTLE_BACKGROUND_BASE_DIR.endsWith('/')
+                ? BATTLE_BACKGROUND_BASE_DIR
+                : `${BATTLE_BACKGROUND_BASE_DIR}/`;
+            return `${baseDir}${fileName}`;
+        }
+
+        function getCachedBattleBackgroundImage(bgId, timeKey = isBattleBackgroundNightTime() ? 'night' : 'day') {
+            const src = getBattleBackgroundAssetPath(bgId, timeKey);
+            if (!src || typeof Image === 'undefined') return null;
+            if (battleBackgroundImageCache.has(src)) {
+                return battleBackgroundImageCache.get(src);
+            }
+            const entry = { img: new Image(), loaded: false, failed: false };
+            entry.img.onload = () => {
+                if (entry.img.naturalWidth > 0 && entry.img.naturalHeight > 0) {
+                    entry.loaded = true;
+                } else {
+                    entry.failed = true;
+                }
+            };
+            entry.img.onerror = () => {
+                entry.failed = true;
+            };
+            entry.img.src = src;
+            battleBackgroundImageCache.set(src, entry);
+            return entry;
+        }
+
+        function drawPixelArtBattleBackground(bgId, w, h, px, py) {
+            const primaryTimeKey = isBattleBackgroundNightTime() ? 'night' : 'day';
+            const fallbackTimeKey = primaryTimeKey === 'night' ? 'day' : 'night';
+
+            // 1. Try requested time of day (e.g. night), 2. fallback to opposite time of day (e.g. day), 3. caller falls back to old procedural graphics
+            let cached = getCachedBattleBackgroundImage(bgId, primaryTimeKey);
+            if (!cached || cached.failed || !cached.loaded || !cached.img.naturalWidth) {
+                cached = getCachedBattleBackgroundImage(bgId, fallbackTimeKey);
+            }
+            if (!cached || cached.failed || !cached.loaded || !cached.img.naturalWidth) {
+                return false;
+            }
+
+            const img = cached.img;
+            const iw = img.naturalWidth;
+            const ih = img.naturalHeight;
+
+            // Cover-fit with ~12% overscan so subtle camera parallax never exposes borders
+            const overscan = 1.12;
+            const scale = Math.max((w * overscan) / iw, (h * overscan) / ih);
+            const drawW = iw * scale;
+            const drawH = ih * scale;
+
+            const maxPanX = Math.max(0, (drawW - w) * 0.5);
+            const maxPanY = Math.max(0, (drawH - h) * 0.5);
+            const panX = Math.max(-maxPanX, Math.min(maxPanX, px * 0.45));
+            const panY = Math.max(-maxPanY, Math.min(maxPanY, py * 0.45));
+
+            const drawX = (w - drawW) * 0.5 + panX;
+            const drawY = (h - drawH) * 0.5 + panY;
+
+            ctx.save();
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(img, Math.round(drawX), Math.round(drawY), Math.round(drawW), Math.round(drawH));
+            ctx.restore();
+            return true;
+        }
+
+        function getBattleBackgroundId(timeKey = (isBattleBackgroundNightTime() ? 'night' : 'day')) {
+            return getMapResolvedBattleBackground(
+                gameState?.battleConfig?.selectedMap || gameState?.battleConfig?.mapId,
+                timeKey
+            );
         }
 
         function applyBattleBackgroundStyle() {
@@ -18346,14 +18620,32 @@
             gameState.battleConfig.tileset = (sel && REGULAR_TILE_TEXTURES.includes(sel.value)) ? sel.value : 'grass';
         }
 
-        function onBattleBackgroundOptionChange() {
-            const sel = document.getElementById('cfg-battle-background');
+        function onBattleBackgroundOptionChange(targetTime = null) {
+            if (!gameState.battleConfig) gameState.battleConfig = {};
             if (!gameState.options) {
                 gameState.options = { autoDismissActionToast: true, actionToastDurationSec: 3, showCoordWindow: true, battleBackground: 'dark' };
             }
-            const val = sel ? sel.value : 'dark';
-            gameState.options.battleBackground = BATTLE_BACKGROUNDS.includes(val) ? val : 'dark';
-            applyBattleBackgroundStyle();
+            const daySel = document.getElementById('cfg-battle-background-day');
+            const nightSel = document.getElementById('cfg-battle-background-night');
+
+            if (daySel && BATTLE_BACKGROUNDS.includes(daySel.value)) {
+                gameState.battleConfig.dayBattleBackground = daySel.value;
+                gameState.options.dayBattleBackground = daySel.value;
+            }
+            if (nightSel && BATTLE_BACKGROUNDS.includes(nightSel.value)) {
+                gameState.battleConfig.nightBattleBackground = nightSel.value;
+                gameState.options.nightBattleBackground = nightSel.value;
+            }
+
+            if (targetTime === 'day' && daySel && BATTLE_BACKGROUNDS.includes(daySel.value)) {
+                gameState.battleConfig.dayBattleBackground = daySel.value;
+                gameState.options.dayBattleBackground = daySel.value;
+            } else if (targetTime === 'night' && nightSel && BATTLE_BACKGROUNDS.includes(nightSel.value)) {
+                gameState.battleConfig.nightBattleBackground = nightSel.value;
+                gameState.options.nightBattleBackground = nightSel.value;
+            }
+
+            syncBattleBackgroundWithMapAndTime();
         }
 
         let cachedBgGradient = { key: '', grad: null };
@@ -18383,6 +18675,11 @@
                 return;
             }
 
+            if (drawPixelArtBattleBackground(bgId, w, h, px, py)) {
+                return;
+            }
+
+            // Fallback to existing procedural background renderer when no PNG is registered/loaded for this bgId + timeOfDay
             ctx.save();
 
             if (bgId === 'forest') {
@@ -18755,6 +19052,17 @@
                 : 'px-3 py-1.5 rounded-lg text-xs font-bold border transition shrink-0 bg-slate-900 text-slate-400 border-slate-700 hover:bg-slate-800';
         }
 
+        function isBattleLoadingScreenEnabled() {
+            return gameState?.options?.battleLoadingScreen !== false;
+        }
+
+        function toggleBattleLoadingScreenOption() {
+            if (!gameState.options) gameState.options = {};
+            gameState.options.battleLoadingScreen = !isBattleLoadingScreenEnabled();
+            if (typeof autoSavePrepState === 'function') autoSavePrepState('toggle_loading_screen');
+            renderOptionsTab();
+        }
+
         function renderOptionsTab() {
             syncExperimentalOptionsUI();
             const opts = getActionToastOptions();
@@ -18779,9 +19087,12 @@
             syncHudBtn('btn-opt-toggle-coords', 'Coords', gameState.options.showCoordWindow !== false);
             syncHudBtn('btn-opt-toggle-compass', 'Compass', gameState.options.showCompass !== false);
             syncHudBtn('btn-opt-toggle-turn-order', 'Turn Order', gameState.options.showTurnOrder !== false);
+            syncHudBtn('btn-opt-toggle-loading-screen', 'Battle Loading Screen', isBattleLoadingScreenEnabled());
 
-            const bgSel = document.getElementById('cfg-battle-background');
-            if (bgSel) bgSel.value = getBattleBackgroundId();
+            const bgDaySel = document.getElementById('cfg-battle-background-day');
+            const bgNightSel = document.getElementById('cfg-battle-background-night');
+            if (bgDaySel) bgDaySel.value = getBattleBackgroundId('day');
+            if (bgNightSel) bgNightSel.value = getBattleBackgroundId('night');
             applyBattleBackgroundStyle();
             updateCoordWindowDisplay(
                 document.getElementById('coord-val-x')?.innerText || 0,
@@ -23492,15 +23803,11 @@
 
             const ctrlSel = document.getElementById('cfg-south-controller');
             const gridSel = document.getElementById('cfg-grid-size');
-            const bgSel = document.getElementById('cfg-battle-background');
-            if (bgSel) {
-                const chosenBg = BATTLE_BACKGROUNDS.includes(bgSel.value) ? bgSel.value : 'dark';
-                if (!gameState.options) {
-                    gameState.options = { autoDismissActionToast: true, actionToastDurationSec: 3, showCoordWindow: true, battleBackground: 'dark' };
-                }
-                gameState.options.battleBackground = chosenBg;
-                applyBattleBackgroundStyle();
-            }
+            const bgDaySel = document.getElementById('cfg-battle-background-day');
+            const bgNightSel = document.getElementById('cfg-battle-background-night');
+            if (bgDaySel) bgDaySel.value = getBattleBackgroundId('day');
+            if (bgNightSel) bgNightSel.value = getBattleBackgroundId('night');
+            syncBattleBackgroundWithMapAndTime();
             const tilesetSel = document.getElementById('cfg-tileset');
             const enemySel = document.getElementById('cfg-enemy-count');
 
@@ -23576,6 +23883,11 @@
         }
 
         function confirmStartBattleFromConfig() {
+            if (!gameState.battleConfig) gameState.battleConfig = {};
+            const lightModeEl = document.getElementById('cfg-light-mode');
+            if (lightModeEl && (lightModeEl.value === 'day' || lightModeEl.value === 'night')) {
+                gameState.battleConfig.lightMode = lightModeEl.value;
+            }
             if (!isCustomTerrainSettingsEnabled()) {
                 applyMapDefaultSettings(getSelectedBattleMapId());
             }
@@ -23629,6 +23941,8 @@
                 numTeams: 2,
                 selectedMap: getSelectedBattleMapId(),
                 useCustomTerrainSettings: isCustomTerrainSettingsEnabled(),
+                dayBattleBackground: getBattleBackgroundId('day'),
+                nightBattleBackground: getBattleBackgroundId('night'),
                 generateRoads: Boolean(gameState.battleConfig?.generateRoads),
                 roadType: ROAD_TILE_TEXTURES.includes(gameState.battleConfig?.roadType) ? gameState.battleConfig.roadType : 'dirt_road',
                 lightMode: getBattleLightMode(),
@@ -24008,25 +24322,27 @@
         }
 
         const BRIDGE_MATERIALS = ['stone_road', 'ruined_road', 'dirt_road', 'wood'];
-        const BRIDGE_LIQUIDS = ['water', 'lava', 'marsh'];
+        const BRIDGE_LIQUIDS = ['water', 'lava', 'marsh', 'empty', 'none'];
 
         function bridge(material = 'stone_road', liquid = 'water') {
             const rawMat = String(material || 'stone_road').toLowerCase();
             const resolvedMat = BRIDGE_MATERIALS.includes(rawMat) ? rawMat : 'stone_road';
-            const rawLiq = String(liquid || 'water').toLowerCase();
-            const resolvedLiq = BRIDGE_LIQUIDS.includes(rawLiq) ? rawLiq : 'water';
+            const rawLiq = liquid === null ? 'empty' : String(liquid || 'water').toLowerCase();
+            const isEmptyBelow = rawLiq === 'empty' || rawLiq === 'none' || rawLiq === '';
+            const resolvedLiq = isEmptyBelow ? null : (BRIDGE_LIQUIDS.includes(rawLiq) ? rawLiq : 'water');
 
             return {
                 type: 'bridge',
                 material: resolvedMat,
                 liquid: resolvedLiq,
+                isEmptyBelow,
                 deckTopZ: 0,       // Material sheet spans Z = 0 to -1
                 deckBottomZ: -1,
                 gapTopZ: -1,       // Empty gap spans Z = -1 to -2
                 gapBottomZ: -2,
-                liquidTopZ: -2,    // Liquid sheet spans Z = -2 to -4 (deep 2)
-                liquidBottomZ: -4,
-                liquidDepth: 2
+                liquidTopZ: resolvedLiq ? -2 : -1,
+                liquidBottomZ: resolvedLiq ? -4 : -1,
+                liquidDepth: resolvedLiq ? 2 : 0
             };
         }
 
@@ -24037,8 +24353,15 @@
             const ix = Math.round(x);
             const iy = Math.round(y);
             const raw = gameState.bridgeTiles[`${ix},${iy}`];
-            if (!raw || typeof raw !== 'object') return null;
-            return bridge(raw.material || 'stone_road', raw.liquid || 'water');
+            if (!raw) return null;
+            if (raw === true) {
+                return bridge('wood', 'empty');
+            }
+            if (typeof raw !== 'object') return null;
+            const liqVal = (raw.liquid === null || raw.liquid === 'empty' || raw.liquid === 'none' || raw.isEmptyBelow)
+                ? 'empty'
+                : (raw.liquid || 'water');
+            return bridge(raw.material || 'stone_road', liqVal);
         }
 
         function isBridgeTile(x, y) {
@@ -24054,6 +24377,14 @@
                 ? getRegularTileTexture(x, y)
                 : (gameState?.battleConfig?.tileset || 'grass');
             return isRoadTileTexture(tex);
+        }
+
+        function isBridgeOverEmptyTile(x, y) {
+            return Boolean(isBridgeTile(x, y) && isEmptyTile(x, y));
+        }
+
+        function isTileVoidWithoutBridge(x, y) {
+            return Boolean(isEmptyTile(x, y) && !isBridgeTile(x, y));
         }
 
         function isEmptyTile(x, y) {
@@ -24075,6 +24406,7 @@
         }
 
         function canUnitStepOnEmptyTile(unit, x, y) {
+            if (isBridgeTile(x, y)) return true;
             if (isEmptyTile(x, y) && !canUnitTraverseEmptyTile(unit)) {
                 return false;
             }
@@ -25181,6 +25513,17 @@
                 dynamicLighting: 'airship',
                 desc: 'Wooden sky-vessel deck sailing high above a sea of clouds (aesthetic biome).'
             },
+            sky_island: {
+                id: 'sky_island',
+                name: 'Sky Island',
+                section: 'fantasy',
+                biome: 'fantasy',
+                hasRoad: true,
+                tileset: 'grass',
+                battleBackground: 'sky',
+                dynamicLighting: 'none',
+                desc: 'Floating islands suspended over open sky, linked by bridges across empty void tiles.'
+            },
             house_experimental: {
                 id: 'house_experimental',
                 name: 'House - EXPERIMENTAL',
@@ -25344,6 +25687,12 @@
             const mapDef = BATTLE_MAPS[mapId] || BATTLE_MAPS.grasslands;
             if (!gameState.battleConfig) gameState.battleConfig = {};
             const cfg = gameState.battleConfig;
+            const lightModeSel = document.getElementById('cfg-light-mode');
+            if (lightModeSel && (lightModeSel.value === 'day' || lightModeSel.value === 'night')) {
+                cfg.lightMode = lightModeSel.value;
+            } else if (cfg.lightMode !== 'day' && cfg.lightMode !== 'night') {
+                cfg.lightMode = 'day';
+            }
 
             cfg.selectedMap = mapDef.id;
             cfg.tileset = mapDef.tileset || 'grass';
@@ -25364,8 +25713,14 @@
             if (!gameState.options) {
                 gameState.options = { autoDismissActionToast: true, actionToastDurationSec: 3, showCoordWindow: true, battleBackground: 'dark' };
             }
-            gameState.options.battleBackground = mapDef.battleBackground || 'dark';
-            if (typeof applyBattleBackgroundStyle === 'function') applyBattleBackgroundStyle();
+            const defaultDayBg = mapDef.dayBattleBackground || mapDef.battleBackground || 'dark';
+            const defaultNightBg = mapDef.nightBattleBackground || mapDef.battleBackground || 'dark';
+            cfg.dayBattleBackground = defaultDayBg;
+            cfg.nightBattleBackground = defaultNightBg;
+            gameState.options.dayBattleBackground = defaultDayBg;
+            gameState.options.nightBattleBackground = defaultNightBg;
+            gameState.options.battleBackground = isBattleBackgroundNightTime() ? defaultNightBg : defaultDayBg;
+            syncBattleBackgroundWithMapAndTime();
 
             if (mapDef.section === 'woods' || mapDef.biome === 'forest') {
                 cfg.tileset = 'grass';
@@ -25482,6 +25837,22 @@
                 cfg.generateRoads = false;
                 cfg.generateTrees = true;
                 cfg.obstacleStructure = 'none';
+            } else if (mapDef.id === 'sky_island') {
+                cfg.tileset = mapDef.tileset;
+                cfg.dynamicLighting = mapDef.dynamicLighting;
+                gameState.options.battleBackground = mapDef.battleBackground;
+                if (typeof applyBattleBackgroundStyle === 'function') applyBattleBackgroundStyle();
+                cfg.liquidsEnabled = false;
+                cfg.selectedLiquids = [];
+                cfg.generateWater = false;
+                cfg.generateLava = false;
+                cfg.generateMarsh = false;
+                cfg.generateBushes = false;
+                cfg.generateRoads = false;
+                cfg.generateTrees = false;
+                cfg.obstacleStructure = 'none';
+                cfg.generateEmptyHoles = false;
+                cfg.skyIslandLayout = true;
             } else if (mapDef.id === 'candy_land' || mapDef.id === 'underwater' || mapDef.id === 'airship') {
                 cfg.tileset = mapDef.tileset;
                 cfg.dynamicLighting = mapDef.dynamicLighting;
@@ -25497,6 +25868,7 @@
                 cfg.generateTrees = false;
                 cfg.obstacleStructure = 'none';
                 cfg.generateEmptyHoles = mapDef.id === 'airship';
+                cfg.skyIslandLayout = false;
             } else if (mapDef.id === 'house_experimental') {
                 cfg.liquidsEnabled = false;
                 cfg.selectedLiquids = [];
@@ -25516,8 +25888,10 @@
 
             const tilesetSel = document.getElementById('cfg-tileset');
             if (tilesetSel) tilesetSel.value = cfg.tileset;
-            const bgSel = document.getElementById('cfg-battle-background');
-            if (bgSel) bgSel.value = gameState.options.battleBackground;
+            const bgDaySel = document.getElementById('cfg-battle-background-day');
+            if (bgDaySel) bgDaySel.value = cfg.dayBattleBackground || gameState.options.battleBackground;
+            const bgNightSel = document.getElementById('cfg-battle-background-night');
+            if (bgNightSel) bgNightSel.value = cfg.nightBattleBackground || gameState.options.battleBackground;
             const lightSel = document.getElementById('cfg-dynamic-lighting');
             if (lightSel) lightSel.value = cfg.dynamicLighting;
         }
@@ -25543,10 +25917,10 @@
             if (tilesetSel) {
                 tilesetSel.value = REGULAR_TILE_TEXTURES.includes(gameState.battleConfig?.tileset) ? gameState.battleConfig.tileset : 'grass';
             }
-            const bgSel = document.getElementById('cfg-battle-background');
-            if (bgSel) {
-                bgSel.value = getBattleBackgroundId();
-            }
+            const bgDaySel = document.getElementById('cfg-battle-background-day');
+            const bgNightSel = document.getElementById('cfg-battle-background-night');
+            if (bgDaySel) bgDaySel.value = getBattleBackgroundId('day');
+            if (bgNightSel) bgNightSel.value = getBattleBackgroundId('night');
             syncCustomTerrainSettingsUI();
             syncAllTerrainConfigCheckboxes();
             const modal = document.getElementById('terrain-config-modal');
@@ -28208,7 +28582,128 @@
         // === SECTION 6: BATTLE ENGINE, TURN QUEUE & AI                         ===
         // =========================================================================
         // --- 6A. Battle Setup, Enemy Generation & Consumables ---
+        function waitForImageEntryReady(entry, timeoutMs = 2500) {
+            if (!entry || entry.loaded || entry.failed) return Promise.resolve();
+            return new Promise(resolve => {
+                let settled = false;
+                const finish = () => {
+                    if (settled) return;
+                    settled = true;
+                    resolve();
+                };
+                const timer = setTimeout(finish, timeoutMs);
+                const prevLoad = entry.img.onload;
+                const prevError = entry.img.onerror;
+                entry.img.onload = (...args) => {
+                    if (typeof prevLoad === 'function') prevLoad(...args);
+                    clearTimeout(timer);
+                    finish();
+                };
+                entry.img.onerror = (...args) => {
+                    if (typeof prevError === 'function') prevError(...args);
+                    clearTimeout(timer);
+                    finish();
+                };
+            });
+        }
+
+        function collectBattleAssetPromises() {
+            const tasks = [];
+            const dayBgId = getBattleBackgroundId('day');
+            const nightBgId = getBattleBackgroundId('night');
+            const bgDayPrimary = getCachedBattleBackgroundImage(dayBgId, 'day');
+            const bgDayFallback = getCachedBattleBackgroundImage(dayBgId, 'night');
+            const bgNightPrimary = getCachedBattleBackgroundImage(nightBgId, 'night');
+            const bgNightFallback = getCachedBattleBackgroundImage(nightBgId, 'day');
+            [bgDayPrimary, bgDayFallback, bgNightPrimary, bgNightFallback].forEach(entry => {
+                if (entry) tasks.push(waitForImageEntryReady(entry));
+            });
+
+            const units = [
+                ...(gameState?.roster || []),
+                ...(gameState?.enemies || [])
+            ];
+            if (typeof getCharacterSpriteSheet === 'function' && typeof getCachedSpriteImage === 'function') {
+                const seenKeys = new Set();
+                units.forEach(u => {
+                    if (!u) return;
+                    const sheet = getCharacterSpriteSheet(u.class, u);
+                    const dedupeKey = `${sheet?.src || ''}|${u.class || ''}`;
+                    if (sheet && sheet.src && !seenKeys.has(dedupeKey)) {
+                        seenKeys.add(dedupeKey);
+                        const cached = getCachedSpriteImage(sheet.src, u.class);
+                        if (cached) tasks.push(waitForImageEntryReady(cached));
+                    }
+                });
+            }
+            return tasks;
+        }
+
+        async function runWithBattleLoadingScreen(titleText, subtitleText, workFn) {
+            syncBattleBackgroundWithMapAndTime();
+            if (!isBattleLoadingScreenEnabled()) {
+                if (typeof workFn === 'function') workFn();
+                return;
+            }
+
+            const overlay = document.getElementById('battle-loading-overlay');
+            const titleEl = document.getElementById('battle-loading-title');
+            const subEl = document.getElementById('battle-loading-subtitle');
+            const barEl = document.getElementById('battle-loading-bar');
+            const pctEl = document.getElementById('battle-loading-percent');
+
+            if (titleEl) titleEl.textContent = titleText || 'Loading...';
+            if (subEl) subEl.textContent = subtitleText || 'Preparing battle assets...';
+            if (barEl) barEl.style.width = '12%';
+            if (pctEl) pctEl.textContent = '12%';
+            if (overlay) {
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+            }
+
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+            const tasks = collectBattleAssetPromises();
+            let completed = 0;
+            const total = Math.max(1, tasks.length);
+            const updateProgress = () => {
+                const ratio = Math.min(1, completed / total);
+                const pct = Math.round(20 + ratio * 75);
+                if (barEl) barEl.style.width = `${pct}%`;
+                if (pctEl) pctEl.textContent = `${pct}%`;
+            };
+
+            const trackedTasks = tasks.map(p => p.then(() => {
+                completed++;
+                updateProgress();
+            }));
+
+            const minDelay = new Promise(r => setTimeout(r, 380));
+            await Promise.all([...trackedTasks, minDelay]);
+
+            if (typeof workFn === 'function') {
+                workFn();
+            }
+
+            if (barEl) barEl.style.width = '100%';
+            if (pctEl) pctEl.textContent = '100%';
+            await new Promise(r => setTimeout(r, 120));
+
+            if (overlay) {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            }
+        }
+
         function startBattle() {
+            runWithBattleLoadingScreen(
+                'Entering Battle...',
+                'Loading map background, lighting, and unit sprites...',
+                () => startBattleImmediate()
+            );
+        }
+
+        function startBattleImmediate() {
             const cfg = gameState.battleConfig || {};
             const selectedGridSize = [7, 9, 11, 13, 15, 17, 19].includes(parseInt(cfg.gridSize, 10))
                 ? parseInt(cfg.gridSize, 10)
@@ -28231,6 +28726,7 @@
                 cfg.generateSlants = false;
                 cfg.generateStairs = false;
             }
+            syncBattleBackgroundWithMapAndTime();
 
             const isWetlandsMap = !useCustomOverride && selectedMapId === 'wetlands';
             const isForestMap = !useCustomOverride && selectedMapId === 'forest';
@@ -28483,7 +28979,144 @@
                     : 'square';
                 gameState.obstacleTiles[k] = { type: obsType, visualHeight: visH, visualTexture: visTex };
             });
-            if (cfg.generateEmptyHoles) {
+            if (cfg.skyIslandLayout) {
+                // Each party starts on its own large floating island separated by a sky chasm, linked by 1–3 bridges
+                const zones = generateCardinalSpawnZones(GRID_SIZE);
+                const activeSides = getActiveSpawnSides(cfg);
+                const isMultiCardinal = activeSides.includes('east') || activeSides.includes('west');
+                const mid = Math.floor(GRID_SIZE / 2);
+                const chasmHalf = GRID_SIZE <= 9 ? 1 : (GRID_SIZE <= 15 ? 2 : 2);
+                const skyBridgeMat = Math.random() < 0.5 ? 'wood' : 'stone_road';
+
+                for (let y = 0; y < GRID_SIZE; y++) {
+                    for (let x = 0; x < GRID_SIZE; x++) {
+                        gameState.emptyTiles[`${x},${y}`] = true;
+                        if (gameState.gridHeights) gameState.gridHeights[`${x},${y}`] = 0;
+                    }
+                }
+
+                const carveIslandCell = (x, y) => {
+                    if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) return;
+                    const k = `${x},${y}`;
+                    delete gameState.emptyTiles[k];
+                    if (gameState.tileTextures) {
+                        gameState.tileTextures[k] = Math.random() < 0.14 ? 'dirt' : 'grass';
+                    }
+                };
+
+                const placeSpanBridge = (colX, yStart, yEnd, width = 1) => {
+                    const yMin = Math.max(0, Math.min(yStart, yEnd));
+                    const yMax = Math.min(GRID_SIZE - 1, Math.max(yStart, yEnd));
+                    for (let w = 0; w < width; w++) {
+                        const bx = Math.min(GRID_SIZE - 1, Math.max(0, colX + w));
+                        for (let by = yMin; by <= yMax; by++) {
+                            const k = `${bx},${by}`;
+                            delete gameState.emptyTiles[k];
+                            gameState.bridgeTiles[k] = bridge(skyBridgeMat, 'empty');
+                        }
+                    }
+                };
+
+                const placeHorizBridge = (rowY, xStart, xEnd, width = 1) => {
+                    const xMin = Math.max(0, Math.min(xStart, xEnd));
+                    const xMax = Math.min(GRID_SIZE - 1, Math.max(xStart, xEnd));
+                    for (let w = 0; w < width; w++) {
+                        const by = Math.min(GRID_SIZE - 1, Math.max(0, rowY + w));
+                        for (let bx = xMin; bx <= xMax; bx++) {
+                            const k = `${bx},${by}`;
+                            delete gameState.emptyTiles[k];
+                            gameState.bridgeTiles[k] = bridge(skyBridgeMat, 'empty');
+                        }
+                    }
+                };
+
+                if (!isMultiCardinal) {
+                    // Two large floating landmasses (North island & South island) with organic cliff edges
+                    const northEdgeBase = Math.max(2, mid - chasmHalf);
+                    const southEdgeBase = Math.min(GRID_SIZE - 3, mid + chasmHalf);
+
+                    for (let x = 0; x < GRID_SIZE; x++) {
+                        const distFromCenter = Math.abs(x - mid);
+                        const edgeTaper = Math.floor(distFromCenter / 4);
+                        const wave = Math.round(Math.sin(x * 0.85) * 0.6);
+
+                        const northMaxY = Math.max(2, Math.min(mid - 1, northEdgeBase - edgeTaper + wave));
+                        const southMinY = Math.min(GRID_SIZE - 3, Math.max(mid + 1, southEdgeBase + edgeTaper - wave));
+
+                        for (let y = 0; y <= northMaxY; y++) carveIslandCell(x, y);
+                        for (let y = southMinY; y < GRID_SIZE; y++) carveIslandCell(x, y);
+                    }
+
+                    // Ensure full spawn boxes + 1-tile buffer around both parties are solid island ground
+                    ['north', 'south'].forEach(sideKey => {
+                        (zones.sides[sideKey]?.all || []).forEach(pt => {
+                            for (let dy = -1; dy <= 1; dy++) {
+                                for (let dx = -1; dx <= 1; dx++) {
+                                    carveIslandCell(pt.x + dx, pt.y + dy);
+                                }
+                            }
+                        });
+                    });
+
+                    // Connect the two big islands with 1 central bridge or 2 flanking bridges
+                    const useTwinBridges = GRID_SIZE >= 11 && Math.random() < 0.6;
+                    const bridgeCols = useTwinBridges
+                        ? [Math.max(2, mid - 3), Math.min(GRID_SIZE - 3, mid + 2)]
+                        : [mid];
+                    const bridgeWidth = (!useTwinBridges && GRID_SIZE >= 13) ? 2 : 1;
+
+                    bridgeCols.forEach(bCol => {
+                        let topAnchorY = mid - 1;
+                        while (topAnchorY > 0 && isEmptyTile(bCol, topAnchorY)) topAnchorY--;
+                        let botAnchorY = mid + 1;
+                        while (botAnchorY < GRID_SIZE - 1 && isEmptyTile(bCol, botAnchorY)) botAnchorY++;
+                        placeSpanBridge(bCol, topAnchorY + 1, botAnchorY - 1, bridgeWidth);
+                    });
+                } else {
+                    // 3–4 Team Cardinal layout: large floating island for each active cardinal side + central bridge hub
+                    const islandRadius = Math.max(2, Math.floor(GRID_SIZE * 0.22));
+                    const hubRadius = GRID_SIZE <= 9 ? 1 : 2;
+
+                    for (let dy = -hubRadius; dy <= hubRadius; dy++) {
+                        for (let dx = -hubRadius; dx <= hubRadius; dx++) {
+                            if (Math.abs(dx) + Math.abs(dy) <= hubRadius + 1) {
+                                carveIslandCell(mid + dx, mid + dy);
+                            }
+                        }
+                    }
+
+                    activeSides.forEach(sideKey => {
+                        const sidePts = zones.sides[sideKey]?.all || [];
+                        if (sidePts.length === 0) return;
+                        const cx = Math.round(sidePts.reduce((s, p) => s + p.x, 0) / sidePts.length);
+                        const cy = Math.round(sidePts.reduce((s, p) => s + p.y, 0) / sidePts.length);
+
+                        for (let dy = -islandRadius; dy <= islandRadius; dy++) {
+                            for (let dx = -islandRadius; dx <= islandRadius; dx++) {
+                                if (Math.abs(dx) + Math.abs(dy) <= islandRadius + 1) {
+                                    carveIslandCell(cx + dx, cy + dy);
+                                }
+                            }
+                        }
+                        sidePts.forEach(pt => {
+                            for (let dy = -1; dy <= 1; dy++) {
+                                for (let dx = -1; dx <= 1; dx++) {
+                                    carveIslandCell(pt.x + dx, pt.y + dy);
+                                }
+                            }
+                        });
+
+                        if (sideKey === 'north') placeSpanBridge(mid, cy + islandRadius, mid - hubRadius, 1);
+                        if (sideKey === 'south') placeSpanBridge(mid, mid + hubRadius, cy - islandRadius, 1);
+                        if (sideKey === 'west')  placeHorizBridge(mid, cx + islandRadius, mid - hubRadius, 1);
+                        if (sideKey === 'east')  placeHorizBridge(mid, mid + hubRadius, cx - islandRadius, 1);
+                    });
+                }
+
+                protectedSpawns.forEach(key => {
+                    delete gameState.emptyTiles[key];
+                });
+            } else if (cfg.generateEmptyHoles) {
                 const holeCount = Math.max(4, Math.floor(GRID_SIZE * 0.65));
                 const candidates = getShuffledEligibleCoords(GRID_SIZE, protectedSpawns);
                 let placedHoles = 0;
@@ -29259,6 +29892,14 @@
         }
 
         function returnToPrep() {
+            runWithBattleLoadingScreen(
+                'Returning to Camp...',
+                'Wrapping up battle state and restoring preparation view...',
+                () => returnToPrepImmediate()
+            );
+        }
+
+        function returnToPrepImmediate() {
             if (boardActionToastTimerId) {
                 clearTimeout(boardActionToastTimerId);
                 boardActionToastTimerId = null;
@@ -38443,6 +39084,7 @@
 
         function canUnitStandOnTile(unit, tx, ty) {
             if (tx < 0 || tx >= GRID_SIZE || ty < 0 || ty >= GRID_SIZE) return false;
+            if (isBridgeTile(tx, ty)) return true;
             if (!canUnitStepOnEmptyTile(unit, tx, ty)) return false;
             if (isColumnTile(tx, ty)) return false;
             if (!canUnitMoveToHazardTile(unit, tx, ty)) return false;
@@ -40547,6 +41189,7 @@
             const getRotatedCell = (viewX, viewY) => {
                 if (viewX < 0 || viewX >= GRID_SIZE || viewY < 0 || viewY >= GRID_SIZE) return null;
                 const logical = unrotateGridCoords(viewX, viewY, rotSteps);
+                if (isTileVoidWithoutBridge(logical.x, logical.y)) return null;
                 return snapCells[logical.y * GRID_SIZE + logical.x] || null;
             };
 
@@ -40868,24 +41511,7 @@
                 for (let ry = ryStart; ry <= ryEnd; ry++) {
                     const rx = diag - ry;
                     const { x, y } = unrotateGridCoords(rx, ry, rotSteps);
-                    if (isEmptyTile(x, y)) {
-                        const emptySx = centerX + (rx - ry) * (tw / 2);
-                        const emptySy = centerY + (rx + ry) * (th / 2);
-                        ctx.save();
-                        ctx.beginPath();
-                        ctx.moveTo(emptySx, emptySy);
-                        ctx.lineTo(emptySx + tw / 2, emptySy + th / 2);
-                        ctx.lineTo(emptySx, emptySy + th);
-                        ctx.lineTo(emptySx - tw / 2, emptySy + th / 2);
-                        ctx.closePath();
-                        ctx.fillStyle = 'rgba(2, 6, 23, 0.34)';
-                        ctx.fill();
-                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
-                        ctx.lineWidth = Math.max(1, gameState.zoom);
-                        ctx.setLineDash([3 * gameState.zoom, 3 * gameState.zoom]);
-                        ctx.stroke();
-                        ctx.restore();
-
+                    if (isTileVoidWithoutBridge(x, y)) {
                         const cellUnits = unitsByRotatedCell.get(`${rx},${ry}`);
                         if (cellUnits && cellUnits.length > 0) {
                             for (let uIdx = 0; uIdx < cellUnits.length; uIdx++) {
@@ -41410,12 +42036,12 @@
                     const grasslandsDirtBorderDropPx = 0;
 
                     const isBridgeCell = typeof isBridgeTile === 'function' && isBridgeTile(x, y);
-                    const isOuterRightEdge = rx === GRID_SIZE - 1;
-                    const rightNbrCell = !isOuterRightEdge ? getRotatedCell(rx + 1, ry) : null;
+                    const rightNbrCell = rx < GRID_SIZE - 1 ? getRotatedCell(rx + 1, ry) : null;
+                    const isRightVoidOrOuter = !rightNbrCell;
                     const rightNbrSlanted = Boolean(rightNbrCell && rightNbrCell.isSlanted);
-                    const frontRightNeighborZ = isOuterRightEdge
+                    const frontRightNeighborZ = isRightVoidOrOuter
                         ? (minBoardZ - 1)
-                        : ((rightNbrCell ? rightNbrCell.bottomZ : 0) - (rightNbrSlanted ? 1 : 0));
+                        : ((rightNbrCell.bottomZ ?? 0) - (rightNbrSlanted ? 1 : 0));
                     if (!isBridgeCell && (tileZ > frontRightNeighborZ || grasslandsDirtBorderDropPx > 0)) {
                         const dropPx = grasslandsDirtBorderDropPx > 0
                             ? grasslandsDirtBorderDropPx
@@ -41442,7 +42068,7 @@
                         ctx.strokeStyle = rightStroke;
                         ctx.stroke();
 
-                        if (isLiquidTile && !isOuterRightEdge) {
+                        if (isLiquidTile && !isRightVoidOrOuter) {
                             const liqKind = isWater ? 'water' : (isLava ? 'lava' : 'marsh');
                             const liqDepth = isWater ? getWaterTileDepth(x, y) : (isLava ? getLavaTileDepth(x, y) : getMarshTileDepth(x, y));
                             const liqObj = terrain_liquid(liqKind, tileZ, liqDepth);
@@ -41452,12 +42078,12 @@
                         }
                     }
 
-                    const isOuterLeftEdge = ry === GRID_SIZE - 1;
-                    const leftNbrCell = !isOuterLeftEdge ? getRotatedCell(rx, ry + 1) : null;
+                    const leftNbrCell = ry < GRID_SIZE - 1 ? getRotatedCell(rx, ry + 1) : null;
+                    const isLeftVoidOrOuter = !leftNbrCell;
                     const leftNbrSlanted = Boolean(leftNbrCell && leftNbrCell.isSlanted);
-                    const frontLeftNeighborZ = isOuterLeftEdge
+                    const frontLeftNeighborZ = isLeftVoidOrOuter
                         ? (minBoardZ - 1)
-                        : ((leftNbrCell ? leftNbrCell.bottomZ : 0) - (leftNbrSlanted ? 1 : 0));
+                        : ((leftNbrCell.bottomZ ?? 0) - (leftNbrSlanted ? 1 : 0));
                     if (!isBridgeCell && (tileZ > frontLeftNeighborZ || grasslandsDirtBorderDropPx > 0)) {
                         const dropPx = grasslandsDirtBorderDropPx > 0
                             ? grasslandsDirtBorderDropPx
@@ -41484,7 +42110,7 @@
                         ctx.strokeStyle = leftStroke;
                         ctx.stroke();
 
-                        if (isLiquidTile && !isOuterLeftEdge) {
+                        if (isLiquidTile && !isLeftVoidOrOuter) {
                             const liqKind = isWater ? 'water' : (isLava ? 'lava' : 'marsh');
                             const liqDepth = isWater ? getWaterTileDepth(x, y) : (isLava ? getLavaTileDepth(x, y) : getMarshTileDepth(x, y));
                             const liqObj = terrain_liquid(liqKind, tileZ, liqDepth);
@@ -41525,62 +42151,64 @@
                         const deckBottomSy = centerY + (rx + ry) * (th / 2) - (bridgeInfo.deckBottomZ * zStepPx); // Z = -1
                         const deckTopSy = centerY + (rx + ry) * (th / 2) - (bridgeInfo.deckTopZ * zStepPx);       // Z = 0
                         const pulse = 0.5 + 0.5 * Math.sin(frameNowMs * 0.003 + (x + y) * 0.65);
-
-                        // 1. Riverbed & deep-2 liquid sheet underneath (Z = -2 to -4)
                         const prevTexBridge = gameState.tileTextures ? gameState.tileTextures[`${x},${y}`] : undefined;
                         if (!gameState.tileTextures) gameState.tileTextures = {};
-                        gameState.tileTextures[`${x},${y}`] = 'dirt';
-                        renderRegularTileSurface(ctx, x, y, sx, liqBottomSy, tw, th, true);
 
-                        if (bridgeInfo.liquid === 'lava') {
-                            drawLiquidFillColumn(liqTopSy, liqBottomSy, true, 0.72);
-                            const lavaPts = [
-                                { x: sx,          y: liqTopSy },
-                                { x: sx + tw / 2, y: liqTopSy + th / 2 },
-                                { x: sx,          y: liqTopSy + th },
-                                { x: sx - tw / 2, y: liqTopSy + th / 2 }
-                            ];
-                            drawLavaTileSurface(ctx, lavaPts, 2, frameNowMs, []);
-                        } else if (bridgeInfo.liquid === 'marsh') {
-                            ctx.save();
-                            ctx.beginPath();
-                            ctx.moveTo(sx - tw / 2, liqTopSy + th / 2);
-                            ctx.lineTo(sx, liqTopSy + th);
-                            ctx.lineTo(sx + tw / 2, liqTopSy + th / 2);
-                            ctx.lineTo(sx + tw / 2, liqBottomSy + th / 2);
-                            ctx.lineTo(sx, liqBottomSy + th);
-                            ctx.lineTo(sx - tw / 2, liqBottomSy + th / 2);
-                            ctx.closePath();
-                            ctx.fillStyle = 'rgba(101, 163, 13, 0.52)';
-                            ctx.fill();
+                        // 1. Riverbed & deep-2 liquid sheet underneath (skipped when bridge spans over empty void)
+                        if (!bridgeInfo.isEmptyBelow && bridgeInfo.liquid) {
+                            gameState.tileTextures[`${x},${y}`] = 'dirt';
+                            renderRegularTileSurface(ctx, x, y, sx, liqBottomSy, tw, th, true);
 
-                            ctx.beginPath();
-                            ctx.moveTo(sx, liqTopSy);
-                            ctx.lineTo(sx + tw / 2, liqTopSy + th / 2);
-                            ctx.lineTo(sx, liqTopSy + th);
-                            ctx.lineTo(sx - tw / 2, liqTopSy + th / 2);
-                            ctx.closePath();
-                            ctx.fillStyle = `rgba(132, 204, 22, ${(0.30 + pulse * 0.10).toFixed(3)})`;
-                            ctx.fill();
-                            ctx.strokeStyle = `rgba(190, 242, 100, ${(0.50 + pulse * 0.18).toFixed(3)})`;
-                            ctx.lineWidth = 1;
-                            ctx.stroke();
-                            ctx.restore();
-                        } else {
-                            drawLiquidFillColumn(liqTopSy, liqBottomSy, false, 0.85);
-                            ctx.save();
-                            ctx.beginPath();
-                            ctx.moveTo(sx, liqTopSy);
-                            ctx.lineTo(sx + tw / 2, liqTopSy + th / 2);
-                            ctx.lineTo(sx, liqTopSy + th);
-                            ctx.lineTo(sx - tw / 2, liqTopSy + th / 2);
-                            ctx.closePath();
-                            ctx.fillStyle = `rgba(56, 189, 248, ${(0.24 + pulse * 0.10).toFixed(3)})`;
-                            ctx.fill();
-                            ctx.strokeStyle = `rgba(186, 230, 253, ${(0.42 + pulse * 0.18).toFixed(3)})`;
-                            ctx.lineWidth = 1;
-                            ctx.stroke();
-                            ctx.restore();
+                            if (bridgeInfo.liquid === 'lava') {
+                                drawLiquidFillColumn(liqTopSy, liqBottomSy, true, 0.72);
+                                const lavaPts = [
+                                    { x: sx,          y: liqTopSy },
+                                    { x: sx + tw / 2, y: liqTopSy + th / 2 },
+                                    { x: sx,          y: liqTopSy + th },
+                                    { x: sx - tw / 2, y: liqTopSy + th / 2 }
+                                ];
+                                drawLavaTileSurface(ctx, lavaPts, 2, frameNowMs, []);
+                            } else if (bridgeInfo.liquid === 'marsh') {
+                                ctx.save();
+                                ctx.beginPath();
+                                ctx.moveTo(sx - tw / 2, liqTopSy + th / 2);
+                                ctx.lineTo(sx, liqTopSy + th);
+                                ctx.lineTo(sx + tw / 2, liqTopSy + th / 2);
+                                ctx.lineTo(sx + tw / 2, liqBottomSy + th / 2);
+                                ctx.lineTo(sx, liqBottomSy + th);
+                                ctx.lineTo(sx - tw / 2, liqBottomSy + th / 2);
+                                ctx.closePath();
+                                ctx.fillStyle = 'rgba(101, 163, 13, 0.52)';
+                                ctx.fill();
+
+                                ctx.beginPath();
+                                ctx.moveTo(sx, liqTopSy);
+                                ctx.lineTo(sx + tw / 2, liqTopSy + th / 2);
+                                ctx.lineTo(sx, liqTopSy + th);
+                                ctx.lineTo(sx - tw / 2, liqTopSy + th / 2);
+                                ctx.closePath();
+                                ctx.fillStyle = `rgba(132, 204, 22, ${(0.30 + pulse * 0.10).toFixed(3)})`;
+                                ctx.fill();
+                                ctx.strokeStyle = `rgba(190, 242, 100, ${(0.50 + pulse * 0.18).toFixed(3)})`;
+                                ctx.lineWidth = 1;
+                                ctx.stroke();
+                                ctx.restore();
+                            } else {
+                                drawLiquidFillColumn(liqTopSy, liqBottomSy, false, 0.85);
+                                ctx.save();
+                                ctx.beginPath();
+                                ctx.moveTo(sx, liqTopSy);
+                                ctx.lineTo(sx + tw / 2, liqTopSy + th / 2);
+                                ctx.lineTo(sx, liqTopSy + th);
+                                ctx.lineTo(sx - tw / 2, liqTopSy + th / 2);
+                                ctx.closePath();
+                                ctx.fillStyle = `rgba(56, 189, 248, ${(0.24 + pulse * 0.10).toFixed(3)})`;
+                                ctx.fill();
+                                ctx.strokeStyle = `rgba(186, 230, 253, ${(0.42 + pulse * 0.18).toFixed(3)})`;
+                                ctx.lineWidth = 1;
+                                ctx.stroke();
+                                ctx.restore();
+                            }
                         }
 
                         // 2. Open 1-unit hollow gap (Z = -1 to -2) with dark archway shadow, then suspended Bridge Deck Sheet (Z = 0 to -1)
@@ -41637,10 +42265,11 @@
                             gameState.tileTextures[`${x},${y}`] = prevTexBridge;
                         }
 
-                        // Guardrails along any bridge edge adjacent to water/liquid
+                        // Guardrails along any bridge edge adjacent to water/liquid or empty sky void
                         const isLiquidNeighbor = (nx, ny) => {
-                            if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) return false;
+                            if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) return Boolean(bridgeInfo.isEmptyBelow);
                             if (isBridgeTile(nx, ny)) return false;
+                            if (typeof isEmptyTile === 'function' && isEmptyTile(nx, ny)) return true;
                             return (typeof isWaterTile === 'function' && isWaterTile(nx, ny)) ||
                                 (typeof isLavaTile === 'function' && isLavaTile(nx, ny)) ||
                                 (typeof isMarshTile === 'function' && isMarshTile(nx, ny));
@@ -43197,6 +43826,7 @@
             drawDynamicEnvironmentLighting(ctx, canvas, centerX, centerY, tw, th, frameNowMs);
 
             ctx.restore();
+            renderTimeOfDayCameraFlashOverlay(canvas.width, canvas.height, frameNowMs);
         }
 
         function drawDayNightLightingOverlay(context, targetCanvas, boardCenterX, boardCenterY, tw, th, timeMs = performance.now()) {
