@@ -1428,6 +1428,7 @@
                         <option value="plains">Plains / Wetlands</option>
                         <option value="forest">Woods / Forest</option>
                         <option value="desert">Desert</option>
+                        <option value="fantasy">Candy Land / Underwater / Airship</option>
                         <option value="road">Has Roads</option>
                     </select>
                 </div>
@@ -1506,6 +1507,9 @@
                                 <option value="ruins">Ruins</option>
                                 <option value="village">Village</option>
                                 <option value="castle">Castle</option>
+                                <option value="candy_land">Candy Land</option>
+                                <option value="underwater">Underwater</option>
+                                <option value="airship">Airship</option>
                             </select>
                         </div>
                     </div>
@@ -1529,6 +1533,9 @@
                             <option value="rain">Rain (Downpour)</option>
                             <option value="storm">Storm (Tempest &amp; Lightning)</option>
                             <option value="snow">Snow (Falling Snowflakes)</option>
+                            <option value="candy_land">Candy Land (Pastel Glow &amp; Sugar Sparkles)</option>
+                            <option value="underwater">Underwater (Abyssal Caustics &amp; Bubbles)</option>
+                            <option value="airship">Airship (High-Altitude Sunbeams &amp; Wind)</option>
                         </select>
                     </div>
                     <label class="flex items-center justify-between gap-2 py-1 px-2 rounded-lg bg-[#121722] border border-[#1e2637] cursor-pointer hover:border-[#2d3a52] transition">
@@ -1903,13 +1910,13 @@
             },
 
             Lancer: {
-                name: 'Lancer',
+                name: 'Aswaran',
                 primaryRole: 'support',
                 secondaryRole: '1',
                 tertiaryRole: 'Scout',
                 classTier: 2,
                 row: ['front', 'back'],
-                desc: 'Unit focused on catching up to enemies and dealing damage',
+                desc: 'A lancer from the Sasanian Empire. Moves fast into enemy territory to disrupt formations.',
                 allowedWeapons: ['sword_1h', 'sword_2h', 'spear'],
                 allowedArmor: ['medium'],
                 allowedOffHands: ['shield', 'bead'],
@@ -2454,6 +2461,23 @@
                     { class: 'Trainee', level: 10 }
                 ],
                 mods: {}
+            },
+            Gladiator: {
+                name: 'Gladiator',
+                primaryRole: 'physical',
+                secondaryRole: '2',
+                tertiaryRole: 'Melee',
+                classTier: 99,
+                isFutureClass: true,
+                row: ['front'],
+                desc: 'A unit that gets more powerful when surrounded by allies that cheer him in battle.',
+                allowedWeapons: ['sword_1h', 'sword_2h', 'spear', 'claw'],
+                allowedArmor: ['light', 'medium'],
+                allowedOffHands: ['shield', 'bracer', 'bead'],
+                requiresAll: [
+                    { class: 'Trainee', level: 10 }
+                ],
+                mods: {}
             }
         };
 
@@ -2522,7 +2546,7 @@
             Knight: [['#78350f','#92400e','#b45309','#dc2626','#15803d','#fef08a','#2563eb','#3b82f6','#60a5fa','#451a03','#d97706'], [[44,8,40,8,0],[28,16,72,8,1],[20,24,88,12,2],[14,36,100,12,1],[10,48,108,32,0],[14,80,100,12,1],[20,92,88,12,2],[28,104,72,8,1],[44,112,40,8,0],[44,16,40,8,3],[30,24,68,8,4],[22,32,84,12,3],[18,44,92,40,4],[22,84,84,12,3],[30,96,68,8,4],[44,104,40,8,3],[52,18,8,6,5],[68,18,8,6,5],[36,26,8,6,5],[84,26,8,6,5],[24,38,8,8,5],[96,38,8,8,5],[20,60,8,8,5],[100,60,8,8,5],[24,82,8,8,5],[96,82,8,8,5],[36,96,8,6,5],[84,96,8,6,5],[52,104,8,6,5],[68,104,8,6,5],[44,26,40,8,6],[34,34,60,12,7],[28,46,72,36,6],[34,82,60,12,7],[44,94,40,8,6],[40,36,20,12,8],[52,48,24,32,9],[48,52,32,24,0],[52,52,24,24,2],[56,56,16,16,10],[58,58,8,8,5]]],
             Archer: [['#fef08a','#d97706','#f59e0b','#78350f','#b45309','#e2e8f0'], [[82,8,10,8,0],[72,12,14,10,1],[60,18,16,10,2],[50,26,14,12,1],[42,36,14,14,2],[36,48,14,32,3],[40,54,10,20,4],[42,78,14,14,2],[50,90,14,12,1],[60,100,16,10,2],[72,106,14,10,1],[82,112,10,8,0],[86,14,4,100,5]]],
             Cleric: [['#991b1b','#dc2626','#ef4444','#f59e0b','#fbbf24','#0284c7','#16a34a','#fef08a','#450a0a'], [[48,14,32,8,0],[40,22,48,10,1],[32,32,64,12,2],[24,44,80,12,3],[18,56,92,14,1],[12,70,104,16,2],[16,86,96,12,0],[24,98,80,8,4],[54,18,20,10,8],[58,20,12,6,8],[36,36,56,4,4],[28,48,72,4,5],[22,60,84,4,6],[16,74,96,4,4],[20,88,88,4,7],[30,106,68,6,4],[34,112,8,6,7],[50,112,8,6,7],[66,112,8,6,7],[82,112,8,6,7]]],
-            Lancer: [['#78350f','#92400e','#b45309','#fbbf24','#ef4444','#dc2626','#cbd5e1','#f8fafc','#e2e8f0','#38bdf8','#bae6fd'], [[12,106,10,10,0],[18,100,10,10,1],[24,94,10,10,2],[30,88,10,10,1],[36,82,10,10,2],[42,76,10,10,1],[48,70,10,10,2],[54,64,10,10,1],[60,58,10,10,2],[68,48,12,12,3],[64,60,8,14,4],[60,72,8,12,5],[76,36,16,16,6],[84,28,16,16,7],[92,20,16,16,8],[100,12,16,16,9],[108,8,12,12,10]]],
+            Lancer: [['#92400e','#b45309','#d97706','#fbbf24','#fef08a','#dc2626','#be123c','#2563eb','#60a5fa','#94a3b8','#e2e8f0','#f8fafc'], [[10,108,10,10,3],[16,102,10,10,0],[22,96,10,10,1],[28,90,10,10,2],[34,84,10,10,1],[40,78,10,10,2],[46,72,10,10,1],[52,66,10,10,2],[58,60,10,10,3],[66,48,14,14,3],[70,52,6,6,4],[62,62,10,12,5],[58,72,10,12,6],[54,82,8,10,5],[72,58,10,12,7],[78,66,8,10,8],[76,38,16,16,9],[84,30,16,16,10],[92,22,16,16,11],[100,14,16,16,10],[108,8,12,12,11]]],
             MagicFencer: [['#94a3b8','#f8fafc','#0f172a'], [[46,8,36,4,0],[34,12,12,4,0],[82,12,12,4,0],[26,16,8,6,0],[94,16,8,6,0],[18,22,8,8,0],[102,22,8,8,0],[12,30,6,16,0],[110,30,6,16,0],[8,46,4,36,0],[116,46,4,36,0],[12,82,6,16,0],[110,82,6,16,0],[18,98,8,8,0],[102,98,8,8,0],[26,106,8,6,0],[94,106,8,6,0],[34,112,12,4,0],[82,112,12,4,0],[46,116,36,4,0],[46,12,36,4,1],[34,16,46,6,1],[26,22,58,8,1],[18,30,68,16,1],[12,46,68,12,1],[12,58,54,12,1],[12,70,38,12,1],[18,82,26,16,1],[26,98,22,8,1],[34,106,18,6,1],[80,16,14,6,2],[84,22,18,8,2],[86,30,24,16,2],[80,46,36,12,2],[66,58,50,12,2],[50,70,66,12,2],[44,82,66,16,2],[48,98,54,8,2],[52,106,42,6,2],[46,112,36,4,2],[56,32,16,16,2],[56,80,16,16,1]]],
             Geomancer: [['#f59e0b','#d97706','#b45309','#1e293b','#fde047','#fbbf24','#38bdf8','#bae6fd','#ffffff'], [[42,8,44,8,0],[30,16,12,8,1],[86,16,12,8,1],[18,24,12,14,1],[98,24,12,14,1],[8,38,10,52,2],[110,38,10,52,2],[18,90,12,14,1],[98,90,12,14,1],[30,104,12,8,1],[86,104,12,8,1],[42,112,44,8,0],[42,16,44,96,3],[30,24,68,80,3],[18,38,92,52,3],[52,24,24,4,4],[52,32,24,4,4],[52,92,9,4,4],[67,92,9,4,4],[52,100,9,4,4],[67,100,9,4,4],[24,52,4,24,4],[32,52,4,9,4],[32,67,4,9,4],[100,52,4,24,4],[92,52,4,9,4],[92,67,4,9,4],[32,32,8,8,5],[88,32,8,8,5],[32,88,8,8,5],[88,88,8,8,5],[48,48,32,32,6],[52,52,24,24,7],[56,56,8,8,8]]],
             Shinobi: [['#f8fafc','#94a3b8','#cbd5e1','#64748b','#475569','#334155','#0f172a'], [[60,8,8,32,0],[54,18,6,22,1],[68,18,6,22,2],[48,28,6,12,3],[74,28,6,12,1],[60,88,8,32,2],[54,88,6,22,3],[68,88,6,22,1],[48,88,6,12,4],[74,88,6,12,3],[8,60,32,8,2],[18,54,22,6,1],[18,68,22,6,3],[28,48,12,6,3],[28,74,12,6,4],[88,60,32,8,0],[88,54,22,6,2],[88,68,22,6,1],[88,48,12,6,1],[88,74,12,6,3],[40,40,48,48,5],[44,44,40,40,3],[48,48,32,32,1],[56,56,16,16,6]]],
@@ -2548,12 +2572,18 @@
             Fireman: [['#991b1b','#dc2626','#ef4444','#fca5a5','#fbbf24','#fef08a','#450a0a'], [[44,16,40,12,0],[32,28,64,14,1],[24,42,80,14,2],[12,56,104,10,1],[20,66,88,8,0],[54,22,20,14,4],[58,25,12,8,5],[28,66,72,10,6]]],
             Hoplite: [['#fbbf24','#f59e0b','#d97706','#fef08a','#b91c1c','#991b1b','#7f1d1d','#451a03','#cbd5e1'], [[36,8,56,8,0],[28,16,72,8,1],[24,24,80,76,2],[32,16,64,84,4],[36,24,56,68,5],[44,32,40,52,6],[24,24,8,76,0],[96,24,8,76,2],[28,100,72,8,2],[36,108,56,8,7],[48,116,32,4,7],[56,28,16,68,0],[36,52,56,16,1],[52,48,24,24,3],[58,54,12,12,8]]],
             Grey: [['#94a3b8','#cbd5e1','#e2e8f0','#64748b','#090d16','#1e293b','#f8fafc'], [[44,12,40,8,0],[32,20,64,10,1],[24,30,80,16,2],[20,46,88,20,1],[24,66,80,16,0],[30,82,68,14,0],[38,96,52,12,3],[48,108,32,10,3],[34,24,24,8,2],[28,50,24,18,4],[32,46,16,24,4],[34,50,6,6,6],[76,50,24,18,4],[80,46,16,24,4],[82,50,6,6,6],[56,80,4,6,5],[68,80,4,6,5],[52,98,24,4,5]]],
-            Grenaux: [['#1e3a8a','#2563eb','#60a5fa','#dbeafe','#7f1d1d','#dc2626','#f87171','#fee2e2','#334155','#64748b','#94a3b8','#0f172a'], [[18,32,42,8,0],[12,40,48,36,1],[18,44,36,14,2],[22,46,16,6,3],[68,32,42,8,4],[68,40,48,36,5],[74,44,36,14,6],[90,46,16,6,7],[58,28,12,48,11],[60,32,8,40,10],[10,76,108,10,8],[18,86,92,10,9],[26,96,20,12,8],[82,96,20,12,8]]]
+            Grenaux: [['#1e3a8a','#2563eb','#60a5fa','#dbeafe','#7f1d1d','#dc2626','#f87171','#fee2e2','#334155','#64748b','#94a3b8','#0f172a'], [[18,32,42,8,0],[12,40,48,36,1],[18,44,36,14,2],[22,46,16,6,3],[68,32,42,8,4],[68,40,48,36,5],[74,44,36,14,6],[90,46,16,6,7],[58,28,12,48,11],[60,32,8,40,10],[10,76,108,10,8],[18,86,92,10,9],[26,96,20,12,8],[82,96,20,12,8]]],
+            Gladiator: [['#d97706','#f59e0b','#fbbf24','#fef08a','#92400e','#b91c1c','#dc2626','#94a3b8','#e2e8f0','#451a03'], [[42,14,44,8,0],[32,22,64,12,1],[28,34,72,22,2],[24,56,12,24,0],[92,56,12,24,0],[40,36,18,16,9],[70,36,18,16,9],[58,36,12,44,1],[44,52,40,10,1],[38,62,52,18,4],[46,10,36,4,5],[52,6,24,4,6],[14,44,10,44,7],[16,36,6,8,8],[12,88,14,8,0],[16,96,6,14,4]]]
         };
 
         // Saved pixel-art icons reserved for future classes/items
         const SAVED_ICON_DEFS = {
             Ankh: [['#fbbf24','#fef08a','#f59e0b','#d97706','#38bdf8'], [[46,8,36,8,0],[50,8,28,4,1],[38,14,10,8,0],[80,14,10,8,2],[34,22,10,22,0],[84,22,10,22,2],[40,44,12,8,3],[76,44,12,8,3],[20,52,88,14,0],[24,52,80,4,1],[20,62,88,4,3],[56,52,16,66,2],[56,66,8,52,0],[60,55,8,8,4]]]
+        };
+
+        // Saved pixel-art weapon icons reserved for future weapon icon implementation
+        const WEAPON_ICON_DEFS = {
+            spear: [['#78350f','#92400e','#b45309','#fbbf24','#ef4444','#dc2626','#cbd5e1','#f8fafc','#e2e8f0','#38bdf8','#bae6fd'], [[12,106,10,10,0],[18,100,10,10,1],[24,94,10,10,2],[30,88,10,10,1],[36,82,10,10,2],[42,76,10,10,1],[48,70,10,10,2],[54,64,10,10,1],[60,58,10,10,2],[68,48,12,12,3],[64,60,8,14,4],[60,72,8,12,5],[76,36,16,16,6],[84,28,16,16,7],[92,20,16,16,8],[100,12,16,16,9],[108,8,12,12,10]]]
         };
 
         const CLASS_ICONS = {};
@@ -2563,6 +2593,7 @@
             let resolvedKey = classKey;
             if (resolvedKey === 'Yatiri') resolvedKey = 'Cleric';
             else if (resolvedKey === 'Qurubuti') resolvedKey = 'Knight';
+            else if (resolvedKey === 'Aswaran') resolvedKey = 'Lancer';
             else if (resolvedKey === 'Yuxia' || resolvedKey === 'Yu Yuuxia' || resolvedKey === 'Yu Yuushia') resolvedKey = 'MagicFencer';
             else if (resolvedKey === 'Kanyuxi' || resolvedKey === 'Kanyuu Shi') resolvedKey = 'Geomancer';
             else if (resolvedKey === 'Beast Tamer') resolvedKey = 'BeastTamer';
@@ -2606,7 +2637,8 @@
             Gaucho:  { male: true, female: true, neutral: true },
             Cleric:  { male: true, female: true, neutral: true },
             Knight:  { male: true, female: true, neutral: true },
-            Monk:    { male: true, female: true, neutral: true }
+            Monk:    { male: true, female: true, neutral: true },
+            Lancer:  { male: true, female: true, neutral: true }
         };
 
         const READY_SPRITE_CLASSES = {
@@ -2614,7 +2646,8 @@
             Gaucho:  { male: true, female: true, neutral: true },
             Cleric:  { male: true, female: true, neutral: true },
             Knight:  { male: true, female: true, neutral: true },
-            Monk:    { male: true, female: true, neutral: true }
+            Monk:    { male: true, female: true, neutral: true },
+            Lancer:  { male: true, female: true, neutral: true }
         };
 
         function isCharacterAssetReady(registryMap, classKey, genderKey = 'neutral') {
@@ -2812,6 +2845,11 @@
                 male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.15 },
                 female:  { scaleG: 0.80, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: 0.00 },
                 neutral: { scaleG: 0.80, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: 0.00 }
+            },
+            Lancer: {
+                male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
+                female:  { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
+                neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
             }
         };
 
@@ -10628,11 +10666,11 @@
                 ]
             },
             Gaucho: {
-                name: 'Gaucho',
+                name: 'Ginete',
                 className: 'Gaucho',
                 nodes: [
                     { id: 't1', name: 'Machete Dance', cost: 0, tier: 0, desc: 'Requires Physical Weapon. Swift piercing thrust (125% power, +1 Crit% grad, Weapon Range, 0 MP, 80% Hit Chance)', type: 'action', actionId: 'viper_strike', actionData: { name: 'Machete Dance', type: 'attack', requiresPhysicalWeapon: true, useWeaponRange: true, mult: 1.25, costMp: 0, hitChance: 80, crit: true, bonusCritGrads: 1 }, isFreeCommand: true },
-                    { id: 't3_lasso_shot', name: 'Lasso Shot', cost: 2, tier: 1, requires: 't1', desc: 'Range 1–3, line of sight, single target, 6 MP, 80% Hit Chance. Deals no damage; pulls the target to the closest available tile in the same direction (skipping tiles the target cannot normally step in).', type: 'action', actionId: 'gaucho_lasso_shot', actionData: { name: 'Lasso Shot', type: 'attack', weaponDamageType: 'physical', mult: 0, noDamage: true, minRange: 1, range: 3, direction: 'diagonal', costMp: 6, hitChance: 80, lassoPull: true } },
+                    { id: 't3_lasso_shot', name: 'Lasso Shot', cost: 2, tier: 1, requires: 't1', desc: 'Range 1–3, line of fire, single target, 6 MP, 80% Hit Chance. Deals no damage; pulls the target 1 tile closer to you.', type: 'action', actionId: 'gaucho_lasso_shot', actionData: { name: 'Lasso Shot', type: 'attack', weaponDamageType: 'physical', mult: 0, noDamage: true, minRange: 1, range: 3, direction: 'line', isLineOfFire: true, costMp: 6, hitChance: 80, lassoPull: true } },
                     { id: 't6', name: 'Pathfinder', cost: 4, tier: 1, requires: ['t1'], desc: '+1 Move', type: 'passive', stat: 'move', val: 1 },
                     { id: 't4_full_shear', name: 'Full Shear', cost: 2, tier: 1, requires: 't1', desc: 'High MP (12 MP), Range: Weapon (can target self), 75% Hit Chance. Target\'s P.Def and M.Def grads given by equipment become 0 until target\'s next turn. If used on self, 100% Hit% and grants Move +3 for that turn only.', type: 'action', actionId: 'gaucho_full_shear', actionData: { name: 'Full Shear', type: 'attack', weaponDamageType: 'physical', useWeaponRange: true, allowSelf: true, mult: 0, noDamage: true, costMp: 12, hitChance: 75, fullShear: true } },
                     { id: 't4_lasso_capture', name: 'Boleadera',cost: 1, tier: 2, requires: 't3_lasso_shot', desc: 'Range 1–3, line of sight, single target, 8 MP, 80% Hit Chance. Deals no damage; inflicts Paralysis for 2 turns.', type: 'action', actionId: 'gaucho_lasso_capture', actionData: { name: 'Boleadera', type: 'attack', weaponDamageType: 'physical', mult: 0, noDamage: true, minRange: 1, range: 3, direction: 'diagonal', costMp: 8, hitChance: 80, inflictStatus: 'paralysis', inflictStatusTurns: 2 } },
@@ -11822,8 +11860,13 @@
                 className: 'Grenaux',
                 nodes: []
             },
+            Gladiator: {
+                name: 'Arena',
+                className: 'Gladiator',
+                nodes: []
+            },
             Cangaceiro: {
-                name: 'Cangaço',
+                name: 'Assault',
                 className: 'Cangaceiro',
                 nodes: [
                     {
@@ -18281,7 +18324,7 @@
             renderOptionsTab();
         }
 
-        const BATTLE_BACKGROUNDS = ['dark', 'sky', 'forest', 'desert', 'mountain', 'river', 'volcano', 'ruins', 'village', 'castle'];
+        const BATTLE_BACKGROUNDS = ['dark', 'sky', 'forest', 'desert', 'mountain', 'river', 'volcano', 'ruins', 'village', 'castle', 'candy_land', 'underwater', 'airship'];
 
         function getBattleBackgroundId() {
             const bg = gameState?.options?.battleBackground;
@@ -18527,6 +18570,111 @@
                     ctx.fill();
                     ctx.fillStyle = 'rgba(51, 65, 85, 0.42)';
                 });
+            } else if (bgId === 'candy_land') {
+                ctx.fillStyle = getCachedVerticalGradient(bgId, h, [[0, '#831843'], [0.45, '#ec4899'], [0.78, '#f9a8d4'], [1, '#fef08a']]);
+                ctx.fillRect(0, 0, w, h);
+
+                // Pastel frosting hills
+                ctx.fillStyle = 'rgba(253, 242, 248, 0.36)';
+                ctx.beginPath();
+                ctx.moveTo(0, h * 0.76);
+                ctx.quadraticCurveTo(w * 0.25 + px * 0.6, h * 0.58 + py * 0.4, w * 0.52 + px * 0.6, h * 0.76);
+                ctx.quadraticCurveTo(w * 0.78 + px * 0.6, h * 0.60 + py * 0.4, w, h * 0.78);
+                ctx.lineTo(w, h);
+                ctx.lineTo(0, h);
+                ctx.closePath();
+                ctx.fill();
+
+                // Giant striped lollipops & candy canes along the horizon
+                const lollipops = [
+                    { rx: 0.14, ry: 0.64, r: 22, c1: '#fb7185', c2: '#fef08a' },
+                    { rx: 0.26, ry: 0.70, r: 17, c1: '#38bdf8', c2: '#ffffff' },
+                    { rx: 0.76, ry: 0.66, r: 20, c1: '#c084fc', c2: '#fbcfe8' },
+                    { rx: 0.88, ry: 0.62, r: 24, c1: '#34d399', c2: '#fef9c3' }
+                ];
+                lollipops.forEach(lp => {
+                    const lx = w * lp.rx + px * 0.5;
+                    const ly = h * lp.ry + py * 0.4;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+                    ctx.fillRect(lx - 2.5, ly, 5, h - ly);
+
+                    ctx.beginPath();
+                    ctx.arc(lx, ly, lp.r, 0, Math.PI * 2);
+                    ctx.fillStyle = lp.c1;
+                    ctx.fill();
+                    ctx.strokeStyle = lp.c2;
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.arc(lx, ly, lp.r * 0.58, 0.3, Math.PI * 1.65);
+                    ctx.stroke();
+                });
+            } else if (bgId === 'underwater') {
+                ctx.fillStyle = getCachedVerticalGradient(bgId, h, [[0, '#083344'], [0.38, '#0e7490'], [0.75, '#155e75'], [1, '#042f2e']]);
+                ctx.fillRect(0, 0, w, h);
+
+                // Sunlit surface glow & descending god-rays
+                const surfGrad = ctx.createRadialGradient(w * 0.5 + px * 0.3, 0, 10, w * 0.5, 0, h * 0.75);
+                surfGrad.addColorStop(0, 'rgba(165, 243, 252, 0.32)');
+                surfGrad.addColorStop(1, 'rgba(14, 116, 144, 0)');
+                ctx.fillStyle = surfGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Coral reef silhouettes & swaying kelp fronds along the seabed
+                ctx.fillStyle = 'rgba(6, 78, 59, 0.48)';
+                ctx.beginPath();
+                ctx.moveTo(0, h * 0.82);
+                ctx.quadraticCurveTo(w * 0.35 + px * 0.5, h * 0.74 + py * 0.3, w * 0.7 + px * 0.5, h * 0.83);
+                ctx.lineTo(w, h * 0.79);
+                ctx.lineTo(w, h);
+                ctx.lineTo(0, h);
+                ctx.closePath();
+                ctx.fill();
+
+                const kelpXs = [0.09, 0.16, 0.23, 0.77, 0.84, 0.91];
+                kelpXs.forEach((ratio, idx) => {
+                    const kx = w * ratio + px * 0.55;
+                    const kBaseY = h * 0.92;
+                    const kTopY = h * (0.42 + (idx % 3) * 0.08);
+                    ctx.strokeStyle = idx % 2 === 0 ? 'rgba(20, 184, 166, 0.42)' : 'rgba(16, 185, 129, 0.38)';
+                    ctx.lineWidth = 6;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(kx, kBaseY);
+                    ctx.bezierCurveTo(kx - 14, (kBaseY + kTopY) * 0.66, kx + 14, (kBaseY + kTopY) * 0.33, kx, kTopY);
+                    ctx.stroke();
+                });
+            } else if (bgId === 'airship') {
+                ctx.fillStyle = getCachedVerticalGradient(bgId, h, [[0, '#1e3a8a'], [0.42, '#0284c7'], [0.75, '#7dd3fc'], [1, '#e0f2fe']]);
+                ctx.fillRect(0, 0, w, h);
+
+                // Distant sister airship silhouette on the horizon
+                const shipX = w * 0.78 + px * 0.45;
+                const shipY = h * 0.28 + py * 0.3;
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.32)';
+                ctx.beginPath();
+                ctx.ellipse(shipX, shipY, 54, 18, -0.05, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(shipX - 24, shipY + 17, 48, 9);
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(shipX - 20, shipY + 14);
+                ctx.lineTo(shipX - 18, shipY + 18);
+                ctx.moveTo(shipX + 20, shipY + 14);
+                ctx.lineTo(shipX + 18, shipY + 18);
+                ctx.stroke();
+
+                // Billowing sea of clouds below the deck
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+                for (let c = 0; c < 7; c++) {
+                    const cx = ((w * (0.08 + c * 0.16) + px * 0.8) % (w + 220) + (w + 220)) % (w + 220) - 110;
+                    const cy = h * (0.74 + (c % 3) * 0.06) + py * 0.5;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+                    ctx.arc(cx + 34, cy - 10, 48, 0, Math.PI * 2);
+                    ctx.arc(cx + 72, cy + 4, 38, 0, Math.PI * 2);
+                    ctx.fill();
+                }
             }
 
             ctx.restore();
@@ -18685,6 +18833,7 @@
         }
 
         function getTileStepMoveCost(fromX, fromY, toX, toY, unit = null) {
+            if (!canUnitStepOnEmptyTile(unit, toX, toY)) return Infinity;
             if (unit && !canUnitMoveToHazardTile(unit, toX, toY)) return Infinity;
             if (unit && typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(unit, 'pegasus_boots')) {
                 const dx = Math.abs(toX - fromX);
@@ -18775,6 +18924,7 @@
                         const dist = Math.abs(x - unit.x) + Math.abs(y - unit.y);
                         if (dist > moveRange) continue;
                         if (occupiedSet.has(`${x},${y}`)) continue;
+                        if (!canUnitStepOnEmptyTile(unit, x, y)) continue;
                         if (getTileObstacleInfo(x, y).blocksMovement) continue;
                         if (!canUnitMoveToHazardTile(unit, x, y)) continue;
                         // Can jump over liquids (water/lava/marsh), but cannot jump over Columns
@@ -23906,6 +24056,31 @@
             return isRoadTileTexture(tex);
         }
 
+        function isEmptyTile(x, y) {
+            if (!gameState || !gameState.emptyTiles) return false;
+            return Boolean(gameState.emptyTiles[`${Math.round(x)},${Math.round(y)}`]);
+        }
+
+        function canUnitTraverseEmptyTile(unit) {
+            if (!unit) return false;
+            // Future accessories/passives (e.g., Flight / Hover Boots) can hook in here
+            if (typeof hasEquippedPassiveEffect === 'function' && hasEquippedPassiveEffect(unit, 'traverse_empty')) {
+                return true;
+            }
+            const eq = unit.equipment || {};
+            const accItems = [eq.accessory1, eq.accessory2]
+                .map(id => (id && typeof EQUIPMENT_ITEMS !== 'undefined') ? EQUIPMENT_ITEMS[id] : null)
+                .filter(Boolean);
+            return accItems.some(it => Boolean(it.allowEmptyTile || it.hover || it.flight));
+        }
+
+        function canUnitStepOnEmptyTile(unit, x, y) {
+            if (isEmptyTile(x, y) && !canUnitTraverseEmptyTile(unit)) {
+                return false;
+            }
+            return true;
+        }
+
         function renderRegularTileSurface(ctx, x, y, sx, sy, tw, th, isMeadowTile) {
             const tileTex = isMeadowTile ? getRegularTileTexture(x, y) : null;
             const texPalette = {
@@ -24588,7 +24763,7 @@
             syncAllTerrainConfigCheckboxes();
         }
 
-        const DYNAMIC_LIGHTING_MODES = ['none', 'forest', 'deep_forest', 'desert', 'volcano', 'mist', 'rain', 'storm', 'snow'];
+        const DYNAMIC_LIGHTING_MODES = ['none', 'forest', 'deep_forest', 'desert', 'volcano', 'mist', 'rain', 'storm', 'snow', 'candy_land', 'underwater', 'airship'];
 
         function ensureDynamicLightingState() {
             if (!gameState.battleConfig) gameState.battleConfig = {};
@@ -24973,6 +25148,39 @@
                 dynamicLighting: 'desert',
                 desc: 'Coastal desert sands bordering rolling water along one shore with scattered palm trees.'
             },
+            candy_land: {
+                id: 'candy_land',
+                name: 'Candy Land',
+                section: 'fantasy',
+                biome: 'fantasy',
+                hasRoad: false,
+                tileset: 'snow',
+                battleBackground: 'candy_land',
+                dynamicLighting: 'candy_land',
+                desc: 'Sweet pastel frosting fields under sugar-sparkle skies (aesthetic biome).'
+            },
+            underwater: {
+                id: 'underwater',
+                name: 'Underwater',
+                section: 'fantasy',
+                biome: 'fantasy',
+                hasRoad: false,
+                tileset: 'sand',
+                battleBackground: 'underwater',
+                dynamicLighting: 'underwater',
+                desc: 'Sunken ocean floor lit by shimmering sea caustics and rising bubbles (aesthetic biome).'
+            },
+            airship: {
+                id: 'airship',
+                name: 'Airship',
+                section: 'fantasy',
+                biome: 'fantasy',
+                hasRoad: false,
+                tileset: 'wood',
+                battleBackground: 'airship',
+                dynamicLighting: 'airship',
+                desc: 'Wooden sky-vessel deck sailing high above a sea of clouds (aesthetic biome).'
+            },
             house_experimental: {
                 id: 'house_experimental',
                 name: 'House - EXPERIMENTAL',
@@ -24990,6 +25198,7 @@
             { id: 'prairie', label: 'Prairie' },
             { id: 'woods', label: 'Woods' },
             { id: 'desert', label: 'Desert' },
+            { id: 'fantasy', label: 'Fantasy & Sky' },
             { id: 'experimental', label: 'Experimental' }
         ];
 
@@ -24997,6 +25206,7 @@
             prairie: true,
             woods: true,
             desert: true,
+            fantasy: true,
             experimental: false
         };
 
@@ -25028,6 +25238,7 @@
                 if (filterVal === 'plains') return m.biome === 'plains';
                 if (filterVal === 'forest') return m.biome === 'forest';
                 if (filterVal === 'desert') return m.biome === 'desert';
+                if (filterVal === 'fantasy') return m.biome === 'fantasy';
                 if (filterVal === 'road') return Boolean(m.hasRoad);
                 return true;
             });
@@ -25271,6 +25482,21 @@
                 cfg.generateRoads = false;
                 cfg.generateTrees = true;
                 cfg.obstacleStructure = 'none';
+            } else if (mapDef.id === 'candy_land' || mapDef.id === 'underwater' || mapDef.id === 'airship') {
+                cfg.tileset = mapDef.tileset;
+                cfg.dynamicLighting = mapDef.dynamicLighting;
+                gameState.options.battleBackground = mapDef.battleBackground;
+                if (typeof applyBattleBackgroundStyle === 'function') applyBattleBackgroundStyle();
+                cfg.liquidsEnabled = false;
+                cfg.selectedLiquids = [];
+                cfg.generateWater = false;
+                cfg.generateLava = false;
+                cfg.generateMarsh = false;
+                cfg.generateBushes = false;
+                cfg.generateRoads = false;
+                cfg.generateTrees = false;
+                cfg.obstacleStructure = 'none';
+                cfg.generateEmptyHoles = mapDef.id === 'airship';
             } else if (mapDef.id === 'house_experimental') {
                 cfg.liquidsEnabled = false;
                 cfg.selectedLiquids = [];
@@ -27805,6 +28031,7 @@
             const isBlockedTile = (x, y) => {
                 if (x < 0 || x >= size || y < 0 || y >= size) return true;
                 const k = `${x},${y}`;
+                if (gameState.emptyTiles && gameState.emptyTiles[k]) return true;
                 if (gameState.columnTiles && gameState.columnTiles[k]) return true;
                 if (gameState.obstacleTiles && gameState.obstacleTiles[k]) return true;
                 if (gameState.tileWallpapers && gameState.tileWallpapers[k]) return true;
@@ -27817,6 +28044,7 @@
             const clearTileForWalkablePath = (x, y) => {
                 if (x < 0 || x >= size || y < 0 || y >= size) return;
                 const k = `${x},${y}`;
+                if (gameState.emptyTiles) delete gameState.emptyTiles[k];
                 if (gameState.columnTiles) delete gameState.columnTiles[k];
                 if (gameState.obstacleTiles) delete gameState.obstacleTiles[k];
                 if (gameState.bushTiles) delete gameState.bushTiles[k];
@@ -27994,6 +28222,7 @@
             gameState.tileSlants = {};
             gameState.liquidSheetHeights = {};
             gameState.bridgeTiles = {};
+            gameState.emptyTiles = {};
             const useCustomOverride = Boolean(cfg.useCustomTerrainSettings);
             const selectedMapId = getSelectedBattleMapId();
             if (!useCustomOverride) {
@@ -28254,9 +28483,23 @@
                     : 'square';
                 gameState.obstacleTiles[k] = { type: obsType, visualHeight: visH, visualTexture: visTex };
             });
+            if (cfg.generateEmptyHoles) {
+                const holeCount = Math.max(4, Math.floor(GRID_SIZE * 0.65));
+                const candidates = getShuffledEligibleCoords(GRID_SIZE, protectedSpawns);
+                let placedHoles = 0;
+                for (let i = 0; i < candidates.length && placedHoles < holeCount; i++) {
+                    const { x: hx, y: hy, key: hKey } = candidates[i];
+                    if (gameState.obstacleTiles[hKey] || gameState.waterTiles?.[hKey] || gameState.lavaTiles?.[hKey] || gameState.marshTiles?.[hKey] || isRoadTile(hx, hy)) continue;
+                    gameState.emptyTiles[hKey] = true;
+                    if (gameState.gridHeights) gameState.gridHeights[hKey] = 0;
+                    placedHoles++;
+                }
+            }
+
             ensureSpawnPathsToCenterAndStructure(GRID_SIZE, getActiveSpawnSides(cfg));
 
             const blockedForBushes = new Set([
+                ...(gameState.emptyTiles ? Object.keys(gameState.emptyTiles) : []),
                 ...(gameState.columnTiles ? Object.keys(gameState.columnTiles) : []),
                 ...(gameState.obstacleTiles ? Object.keys(gameState.obstacleTiles) : []),
                 ...Object.keys(allLiquidsForObstacles)
@@ -34210,16 +34453,24 @@
                 }
 
                 if (isSling) {
-                    const canReachTargetWithOtherAttack = Boolean(
+                    const canHitTargetWithAnythingElse = Boolean(
                         targetObj &&
                         typeof targetObj.x === 'number' &&
                         precomputedAttacks.some(m => {
                             if (!m || !m.atk) return false;
                             if (m.atk.actionId === 'sling' || m.atk.name === 'Sling') return false;
-                            return isTargetInActionRange(moveTile, targetObj.x, targetObj.y, m.atkMaxR, m.atkDir, m.atkMinR);
+                            if (m.isHealAction) return false;
+                            if (m.atk.lassoPull && !getLassoPullDestinationTile({ ...actor, x: moveTile.x, y: moveTile.y }, targetObj)) return false;
+                            if (!isTargetInActionRange(moveTile, targetObj.x, targetObj.y, m.atkMaxR, m.atkDir, m.atkMinR)) return false;
+                            if (!hasClearWaterPath(moveTile, targetObj.x, targetObj.y, m.atk.isBasic ? null : m.atk)) return false;
+                            if (m.usesLoF) {
+                                const lineCheck = resolveLineProjectileTarget(moveTile, { x: targetObj.x, y: targetObj.y }, m.atkMaxR);
+                                return Boolean(lineCheck.hitUnit && lineCheck.hitUnit.id === targetObj.id);
+                            }
+                            return true;
                         })
                     );
-                    if (canReachTargetWithOtherAttack) {
+                    if (canHitTargetWithAnythingElse) {
                         return -9999;
                     }
                 }
@@ -34275,29 +34526,12 @@
                         }
                     }
 
-                    // 2. Lasso Shot: pull high-priority/backline-threatening enemies into allied reach OR pull slower allies forward
+                    // 2. Lasso Shot: pull target 1 tile closer; AI skips it if the target won't move
                     if (isLassoShot && targetObj && typeof targetObj.x === 'number') {
-                        const pullDx = targetObj.x - moveTile.x;
-                        const pullDy = targetObj.y - moveTile.y;
-                        const steps = Math.max(Math.abs(pullDx), Math.abs(pullDy));
-                        let landingTile = null;
-                        if (steps > 1) {
-                            for (let s = 1; s < steps; s++) {
-                                const tx = Math.round(moveTile.x + (pullDx * s) / steps);
-                                const ty = Math.round(moveTile.y + (pullDy * s) / steps);
-                                if (tx === moveTile.x && ty === moveTile.y) continue;
-                                if (tx < 0 || tx >= GRID_SIZE || ty < 0 || ty >= GRID_SIZE) continue;
-                                if (isColumnTile(tx, ty) || isObstacleTile(tx, ty)) continue;
-                                if (!canUnitMoveToHazardTile(targetObj, tx, ty)) continue;
-                                if (!livingUnitByCoord.has(`${tx},${ty}`)) {
-                                    landingTile = { x: tx, y: ty };
-                                    break;
-                                }
-                            }
-                        }
+                        const landingTile = getLassoPullDestinationTile({ ...actor, x: moveTile.x, y: moveTile.y }, targetObj);
 
                         if (!landingTile) {
-                            adj -= 1400;
+                            return -9999;
                         } else if (!targetIsEnemy) {
                             // Secondary option: pull a slower offensive frontline ally toward the enemy line
                             const tSt = getCachedStats(targetObj);
@@ -34946,6 +35180,9 @@
                             target.id !== actingEntity.id &&
                             !isUnitUnconscious(target)
                         );
+
+                        // AI rule: do not use Lasso Shot if the target won't move
+                        if (atk.lassoPull && !getLassoPullDestinationTile({ ...actingEntity, x: tile.x, y: tile.y }, target)) return;
 
                         // Avoid hitting allies or healing non-undead enemies unless Gaucho is pulling a slower ally forward with Lasso Shot
                         if (!isHealAction && targetIsAlly && !isGauchoAllyLassoPull) return;
@@ -36762,6 +36999,28 @@
             return interceptor;
         }
 
+        function getLassoPullDestinationTile(attacker, defender) {
+            if (!attacker || !defender) return null;
+            const stepX = Math.sign(attacker.x - defender.x);
+            const stepY = Math.sign(attacker.y - defender.y);
+            if (stepX === 0 && stepY === 0) return null;
+            const destX = defender.x + stepX;
+            const destY = defender.y + stepY;
+            if (destX === attacker.x && destY === attacker.y) return null;
+            if (destX < 0 || destX >= GRID_SIZE || destY < 0 || destY >= GRID_SIZE) return null;
+            if (!canUnitStepOnEmptyTile(defender, destX, destY)) return null;
+            if (typeof isColumnTile === 'function' && isColumnTile(destX, destY)) return null;
+            if (typeof isObstacleTile === 'function' && isObstacleTile(destX, destY)) return null;
+            if (typeof canUnitMoveToHazardTile === 'function' && !canUnitMoveToHazardTile(defender, destX, destY)) return null;
+            const allLivingUnits = [
+                ...getSouthTeamUnits().filter(u => !isUnitUnconscious(u)),
+                ...gameState.enemies.filter(e => isUnitInBattle(e) && !isUnitUnconscious(e))
+            ];
+            const occupied = allLivingUnits.some(u => u.id !== defender.id && u.x === destX && u.y === destY);
+            if (occupied) return null;
+            return { x: destX, y: destY };
+        }
+
         function executeAttack(attacker, defender) {
             if (gameState.activeActionData && typeof getEffectiveMonkActionData === 'function') {
                 gameState.activeActionData = getEffectiveMonkActionData(attacker, gameState.activeActionData);
@@ -37866,37 +38125,14 @@
                         hpText: getTargetHpFractionText(defender)
                     }]);
 
-                    // --- LASSO PULL MECHANIC ---
+                    // --- LASSO PULL MECHANIC (Pulls target 1 tile closer) ---
                     if (gameState.activeActionData?.lassoPull && !isUnitUnconscious(defender) && canUnitMoveOrBeDisplaced(defender, 'Lasso Shot', true)) {
-                        const pullDx = defender.x - attacker.x;
-                        const pullDy = defender.y - attacker.y;
-                        const steps = Math.max(Math.abs(pullDx), Math.abs(pullDy));
-                        if (steps > 1) {
-                            const allLivingUnits = [
-                                ...getSouthTeamUnits().filter(u => !isUnitUnconscious(u)),
-                                ...gameState.enemies.filter(e => isUnitInBattle(e) && !isUnitUnconscious(e))
-                            ];
-                            let bestPullTile = null;
-                            for (let s = 1; s < steps; s++) {
-                                const tx = Math.round(attacker.x + (pullDx * s) / steps);
-                                const ty = Math.round(attacker.y + (pullDy * s) / steps);
-                                if (tx === attacker.x && ty === attacker.y) continue;
-                                if (tx < 0 || tx >= GRID_SIZE || ty < 0 || ty >= GRID_SIZE) continue;
-                                if (typeof isColumnTile === 'function' && isColumnTile(tx, ty)) continue;
-                                if (typeof isObstacleTile === 'function' && isObstacleTile(tx, ty)) continue;
-                                if (typeof canUnitMoveToHazardTile === 'function' && !canUnitMoveToHazardTile(defender, tx, ty)) continue;
-                                const occupied = allLivingUnits.some(u => u.id !== defender.id && u.x === tx && u.y === ty);
-                                if (!occupied) {
-                                    bestPullTile = { x: tx, y: ty };
-                                    break;
-                                }
-                            }
-                            if (bestPullTile && (bestPullTile.x !== defender.x || bestPullTile.y !== defender.y)) {
-                                defender.x = bestPullTile.x;
-                                defender.y = bestPullTile.y;
-                                if (typeof syncUnitZ === 'function') syncUnitZ(defender);
-                                syncSurroundedStatuses();
-                            }
+                        const bestPullTile = getLassoPullDestinationTile(attacker, defender);
+                        if (bestPullTile && (bestPullTile.x !== defender.x || bestPullTile.y !== defender.y)) {
+                            defender.x = bestPullTile.x;
+                            defender.y = bestPullTile.y;
+                            if (typeof syncUnitZ === 'function') syncUnitZ(defender);
+                            syncSurroundedStatuses();
                         }
                     }
 
@@ -38207,6 +38443,7 @@
 
         function canUnitStandOnTile(unit, tx, ty) {
             if (tx < 0 || tx >= GRID_SIZE || ty < 0 || ty >= GRID_SIZE) return false;
+            if (!canUnitStepOnEmptyTile(unit, tx, ty)) return false;
             if (isColumnTile(tx, ty)) return false;
             if (!canUnitMoveToHazardTile(unit, tx, ty)) return false;
             if (isTileOccupied(tx, ty)) return false;
@@ -40631,6 +40868,32 @@
                 for (let ry = ryStart; ry <= ryEnd; ry++) {
                     const rx = diag - ry;
                     const { x, y } = unrotateGridCoords(rx, ry, rotSteps);
+                    if (isEmptyTile(x, y)) {
+                        const emptySx = centerX + (rx - ry) * (tw / 2);
+                        const emptySy = centerY + (rx + ry) * (th / 2);
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(emptySx, emptySy);
+                        ctx.lineTo(emptySx + tw / 2, emptySy + th / 2);
+                        ctx.lineTo(emptySx, emptySy + th);
+                        ctx.lineTo(emptySx - tw / 2, emptySy + th / 2);
+                        ctx.closePath();
+                        ctx.fillStyle = 'rgba(2, 6, 23, 0.34)';
+                        ctx.fill();
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
+                        ctx.lineWidth = Math.max(1, gameState.zoom);
+                        ctx.setLineDash([3 * gameState.zoom, 3 * gameState.zoom]);
+                        ctx.stroke();
+                        ctx.restore();
+
+                        const cellUnits = unitsByRotatedCell.get(`${rx},${ry}`);
+                        if (cellUnits && cellUnits.length > 0) {
+                            for (let uIdx = 0; uIdx < cellUnits.length; uIdx++) {
+                                renderBattleUnitEntry(cellUnits[uIdx]);
+                            }
+                        }
+                        continue;
+                    }
                     const cell = snapCells[y * GRID_SIZE + x];
                     const tileObstacle = cell.obstacle;
                     const isTree = tileObstacle.type === 'tree';
@@ -42800,37 +43063,41 @@
                     if (activeProjectileAnim.kind === 'stone') {
                         ctx.save();
                         ctx.translate(px, py);
-                        ctx.rotate(activeProjectileAnim.spinAngle || 0);
-                        const r = Math.max(4, 6.5 * gameState.zoom);
+                        const r = Math.max(2.1, 3.0 * gameState.zoom);
 
-                        // Subtle motion shadow ring
+                        // Crisp wind streak trail behind the pebble
+                        const trailAngle = Math.atan2(
+                            activeProjectileAnim.endY - activeProjectileAnim.startY,
+                            activeProjectileAnim.endX - activeProjectileAnim.startX
+                        );
+                        ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+                        ctx.lineWidth = Math.max(1, r * 0.6);
+                        ctx.lineCap = 'round';
                         ctx.beginPath();
-                        ctx.arc(0, 0, r * 1.35, 0, Math.PI * 2);
-                        ctx.fillStyle = 'rgba(30, 41, 59, 0.35)';
-                        ctx.fill();
+                        ctx.moveTo(-Math.cos(trailAngle) * r * 2.4, -Math.sin(trailAngle) * r * 1.4);
+                        ctx.lineTo(0, 0);
+                        ctx.stroke();
 
-                        // Faceted stone polygon
+                        ctx.rotate((activeProjectileAnim.spinAngle || 0) * 1.5);
+
+                        // Compact spinning pebble
                         ctx.beginPath();
-                        ctx.moveTo(-r * 0.9, -r * 0.35);
-                        ctx.lineTo(-r * 0.25, -r * 0.95);
-                        ctx.lineTo(r * 0.85, -r * 0.45);
-                        ctx.lineTo(r * 0.75, r * 0.65);
-                        ctx.lineTo(-r * 0.3, r * 0.9);
-                        ctx.lineTo(-r * 0.95, r * 0.25);
+                        ctx.moveTo(-r * 0.92, -r * 0.30);
+                        ctx.lineTo(-r * 0.22, -r * 0.92);
+                        ctx.lineTo(r * 0.85, -r * 0.50);
+                        ctx.lineTo(r * 0.88, r * 0.40);
+                        ctx.lineTo(r * 0.10, r * 0.88);
+                        ctx.lineTo(-r * 0.80, r * 0.58);
                         ctx.closePath();
                         ctx.fillStyle = '#94a3b8';
                         ctx.fill();
-                        ctx.strokeStyle = '#1e293b';
-                        ctx.lineWidth = Math.max(1.2, 1.5 * gameState.zoom);
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.lineWidth = Math.max(0.85, 1.0 * gameState.zoom);
                         ctx.stroke();
 
-                        // Sunlit stone highlight facet
+                        // Bright stone glint
                         ctx.beginPath();
-                        ctx.moveTo(-r * 0.45, -r * 0.35);
-                        ctx.lineTo(0, -r * 0.65);
-                        ctx.lineTo(r * 0.35, -r * 0.2);
-                        ctx.lineTo(-r * 0.15, r * 0.1);
-                        ctx.closePath();
+                        ctx.arc(-r * 0.20, -r * 0.24, r * 0.34, 0, Math.PI * 2);
                         ctx.fillStyle = '#e2e8f0';
                         ctx.fill();
                         ctx.restore();
@@ -43387,6 +43654,120 @@
                     context.beginPath();
                     context.arc(fx, fy, rad, 0, Math.PI * 2);
                     context.fill();
+                }
+
+                context.restore();
+                return;
+            }
+
+            if (lightingMode === 'candy_land') {
+                // Warm pastel pink-gold sugar glow & floating confetti/sugar sparkles
+                const sugarPulse = 0.78 + 0.22 * Math.sin(timeMs * 0.0018);
+                const candyWash = context.createRadialGradient(
+                    boardCenterX,
+                    boardMidY,
+                    Math.min(boardSpanW, boardSpanH) * 0.12,
+                    boardCenterX,
+                    boardMidY,
+                    Math.max(w, h) * 0.78
+                );
+                candyWash.addColorStop(0, isNight ? `rgba(244, 114, 182, ${(0.18 * sugarPulse).toFixed(3)})` : `rgba(253, 224, 71, ${(0.16 * sugarPulse).toFixed(3)})`);
+                candyWash.addColorStop(0.55, isNight ? 'rgba(192, 132, 252, 0.14)' : 'rgba(244, 114, 182, 0.14)');
+                candyWash.addColorStop(1, 'rgba(131, 24, 67, 0.16)');
+                context.fillStyle = candyWash;
+                context.fillRect(0, 0, w, h);
+
+                context.globalCompositeOperation = 'lighter';
+                const sparkleColors = ['rgba(254, 240, 138,', 'rgba(249, 168, 212,', 'rgba(165, 243, 252,', 'rgba(216, 180, 254,'];
+                for (let sp = 0; sp < 16; sp++) {
+                    const life = ((timeMs * 0.00028) + sp * 0.13) % 1;
+                    const sx = boardCenterX + (((sp % 8) - 3.5) * (boardSpanW * 0.13)) + Math.sin(life * Math.PI * 2 + sp) * (tw * 0.35);
+                    const sy = (boardMidY + boardSpanH * 0.42) - life * (boardSpanH * 0.85);
+                    const alpha = Math.sin(life * Math.PI) * 0.75;
+                    const r = Math.max(1.4, (2.4 + (sp % 2)) * gameState.zoom);
+                    context.fillStyle = `${sparkleColors[sp % sparkleColors.length]} ${alpha.toFixed(3)})`;
+                    context.beginPath();
+                    context.arc(sx, sy, r, 0, Math.PI * 2);
+                    context.fill();
+                }
+
+                context.restore();
+                return;
+            }
+
+            if (lightingMode === 'underwater') {
+                // Deep-sea cyan/teal multiply tint, shimmering caustic light bands & rising bubbles
+                context.globalCompositeOperation = 'multiply';
+                const seaWash = context.createRadialGradient(
+                    boardCenterX,
+                    boardMidY - boardSpanH * 0.25,
+                    Math.min(boardSpanW, boardSpanH) * 0.1,
+                    boardCenterX,
+                    boardMidY,
+                    Math.max(w, h) * 0.82
+                );
+                seaWash.addColorStop(0, isNight ? 'rgba(56, 132, 168, 0.76)' : 'rgba(94, 198, 224, 0.82)');
+                seaWash.addColorStop(0.6, isNight ? 'rgba(22, 78, 112, 0.62)' : 'rgba(34, 139, 168, 0.68)');
+                seaWash.addColorStop(1, 'rgba(12, 48, 76, 0.56)');
+                context.fillStyle = seaWash;
+                context.fillRect(0, 0, w, h);
+
+                // Rippling underwater light caustics
+                context.globalCompositeOperation = 'screen';
+                for (let c = 0; c < 5; c++) {
+                    const cx = boardCenterX + ((c - 2) * boardSpanW * 0.18) + Math.sin(timeMs * 0.0011 + c * 1.6) * (tw * 0.45);
+                    const cy = boardMidY + Math.cos(timeMs * 0.0009 + c * 1.3) * (th * 0.65);
+                    const rad = Math.max(36, boardSpanW * 0.16);
+                    const caustic = context.createRadialGradient(cx, cy, 4, cx, cy, rad);
+                    caustic.addColorStop(0, isNight ? 'rgba(103, 232, 249, 0.12)' : 'rgba(165, 243, 252, 0.20)');
+                    caustic.addColorStop(1, 'rgba(34, 211, 238, 0)');
+                    context.fillStyle = caustic;
+                    context.beginPath();
+                    context.arc(cx, cy, rad, 0, Math.PI * 2);
+                    context.fill();
+                }
+
+                // Rising air bubbles
+                for (let b = 0; b < 16; b++) {
+                    const rise = ((timeMs * 0.00032) + b * 0.17) % 1;
+                    const bx = ((b * 113 + 29) % Math.max(1, w)) + Math.sin(rise * Math.PI * 4 + b) * 10;
+                    const by = h - rise * (h + 30);
+                    const rad = 1.6 + (b % 3) * 1.2;
+                    context.strokeStyle = 'rgba(207, 250, 254, 0.48)';
+                    context.lineWidth = 1.1;
+                    context.beginPath();
+                    context.arc(bx, by, rad, 0, Math.PI * 2);
+                    context.stroke();
+                }
+
+                context.restore();
+                return;
+            }
+
+            if (lightingMode === 'airship') {
+                // High-altitude crisp sunlight & fast-moving cloud/wind streaks
+                context.globalCompositeOperation = 'screen';
+                const skyBeam = context.createLinearGradient(0, 0, w * 0.75, h);
+                skyBeam.addColorStop(0, isNight ? 'rgba(186, 230, 253, 0.16)' : 'rgba(254, 249, 195, 0.22)');
+                skyBeam.addColorStop(0.5, isNight ? 'rgba(96, 165, 250, 0.08)' : 'rgba(186, 230, 253, 0.10)');
+                skyBeam.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                context.fillStyle = skyBeam;
+                context.fillRect(0, 0, w, h);
+
+                // Sweeping high-altitude wind currents
+                context.lineCap = 'round';
+                for (let wLine = 0; wLine < 9; wLine++) {
+                    const progress = ((timeMs * 0.00085) + wLine * 0.21) % 1;
+                    const wy = h * (0.14 + wLine * 0.09);
+                    const wx = -140 + progress * (w + 280);
+                    const len = 65 + (wLine % 3) * 35;
+                    const alpha = Math.sin(progress * Math.PI) * (isNight ? 0.18 : 0.26);
+                    context.strokeStyle = `rgba(240, 249, 255, ${alpha.toFixed(3)})`;
+                    context.lineWidth = 1.4;
+                    context.beginPath();
+                    context.moveTo(wx, wy);
+                    context.lineTo(wx + len, wy - 4);
+                    context.stroke();
                 }
 
                 context.restore();
