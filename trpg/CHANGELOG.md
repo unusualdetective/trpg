@@ -1,5 +1,16 @@
 # Tactical RPG — Changelog
 
+## v0.12.0 — 2026-12-23
+
+### Classes, Status Effects & Items
+* **Tequihua Class & Icon:** Renamed **Archer** to **Tequihua** (*"Aztecan military battle archers"*), updated its pixel-art class icon to a feathered Mexica war crest headpiece, and preserved the bow icon in `SAVED_ICON_DEFS`.
+* **Plague Doctor & Bard Re-Tiering:** Moved **Plague Doctor** to **Tier 2** (`Magic` / `1` / `Alchemist`, requiring *Cleric Lv. 2*) with light armor, rods, wands, and all off-hands, and added its **Alchemist** trait (items use weapon max range, `+15%` status infliction chance, plus `+10%` per Overflow point). Moved **Bard** to **Tier 4** (requiring *Itako Lv. 2*, *Plague Doctor Lv. 3*, and *Cleric Lv. 4*).
+* **Charm Status Effect & Smelling Salts:** Added **Charm** (`magic`, `negative`) with gender-matching eligibility (`Male` ↔ `Female`, `Neutral` ↔ `Neutral` only), faction perception inversion, automatic teammate-targeting AI control, break-on-physical/basic-attack damage, and **Smelling Salts** to cure it.
+
+### Combat UI & Movement Fixes
+* **Target Confirmation Modal Rework:** Redesigned the target preview banner with attacker and horizontally flipped target portraits (falling back to class icons), attacker/target element pills, elemental damage modifier display, **Prev / Next Target** cycling buttons for multi-target skills, and **Confirm / Cancel** buttons at the bottom.
+* **Unconfirmed Movement Fix:** Automatically commits pending unconfirmed movement when switching to an attack, skill, item, or end-turn action so units can no longer move a second time after acting.
+
 ## v0.11.0 — 2026-12-22
 
 ### Classes, Accessories & Progression
