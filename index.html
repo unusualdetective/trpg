@@ -2047,7 +2047,7 @@
                 trait: {
                     id: 'trait_plague_doctor_alchemist',
                     name: 'Alchemist',
-                    desc: 'Items have max range: weapon. Increase the chance of dealing status effects by 3 grad% (15%). Increase this chance by an extra 2 grad% (10%) for each overflow point.',
+                    desc: 'Max range of items is equal to weapon\'s max range. If this unit causes a status effect to a target with a skill or basic attack, they also get Infection(1 + overflow points). If a skill or basic attack would cause a status effect, increase that chance by 1 crit% (+5%) for each overflow point.',
                     effect: 'alchemist'
                 },
                 mods: {}
@@ -2701,23 +2701,27 @@
         // Manual readiness toggles for classes/genders that already have files on disk.
         // Set to `true` (all genders) or `{ male: true, female: true, neutral: true }` as you finish assets:
         const READY_PORTRAIT_CLASSES = {
-            Fighter: { male: true, female: true, neutral: true },
-            Gaucho:  { male: true, female: true, neutral: true },
-            Cleric:  { male: true, female: true, neutral: true },
-            Knight:  { male: true, female: true, neutral: true },
-            Monk:    { male: true, female: true, neutral: true },
-            Lancer:  { male: true, female: true, neutral: true },
-            Archer:  { male: true, female: true, neutral: true }
+            Fighter:        { male: true, female: true, neutral: true },
+            Gaucho:         { male: true, female: true, neutral: true },
+            Cleric:         { male: true, female: true, neutral: true },
+            Knight:         { male: true, female: true, neutral: true },
+            Monk:           { male: true, female: true, neutral: true },
+            Lancer:         { male: true, female: true, neutral: true },
+            Archer:         { male: true, female: true, neutral: true },
+
+            PlagueDoctor:   { male: true, female: true, neutral: true }
         };
 
         const READY_SPRITE_CLASSES = {
-            Fighter: { male: true, female: true, neutral: true },
-            Gaucho:  { male: true, female: true, neutral: true },
-            Cleric:  { male: true, female: true, neutral: true },
-            Knight:  { male: true, female: true, neutral: true },
-            Monk:    { male: true, female: true, neutral: true },
-            Lancer:  { male: true, female: true, neutral: true },
-            Archer:  { male: true, female: true, neutral: true }
+            Fighter:        { male: true, female: true, neutral: true },
+            Gaucho:         { male: true, female: true, neutral: true },
+            Cleric:         { male: true, female: true, neutral: true },
+            Knight:         { male: true, female: true, neutral: true },
+            Monk:           { male: true, female: true, neutral: true },
+            Lancer:         { male: true, female: true, neutral: true },
+            Archer:         { male: true, female: true, neutral: true },
+            
+            PlagueDoctor:   { male: true, female: true, neutral: true }
         };
 
         function isCharacterAssetReady(registryMap, classKey, genderKey = 'neutral') {
@@ -2925,7 +2929,16 @@
                 male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
                 female:  { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
                 neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
+            },
+
+
+            PlagueDoctor: {
+                male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
+                female:  { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
+                neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
             }
+
+
         };
 
         const SPRITE_CATALOG_DEFS = Object.fromEntries(
@@ -6932,42 +6945,36 @@
             const maxR = 2;
             const entries = {};
 
-            const rodVariants = [
-                {
-                    elKey: 'arcane',
-                    slug: 'arcane',
-                    spawn: true,
-                    matkGrad,
-                    extraNote: 'Hits any target in range.'
-                },
-                {
-                    elKey: 'heal',
-                    slug: 'heal',
-                    spawn: true,
-                    matkGrad,
-                    extraNote: 'Heals target instead of damaging them.'
-                }
-            ];
+            const baseRodId = lvl === 0 ? 'basic_rod' : `${tierSlug}_rod`;
+            entries[baseRodId] = {
+                id: baseRodId,
+                name: `${tierName} Rod`,
+                slot: 'weapon',
+                weaponType: 'rod',
+                level: lvl,
+                minRange: minR,
+                range: maxR,
+                element: null,
+                cost,
+                bonusGrads: { matk: matkGrad },
+                desc: `+${matkGrad} M.Atk. Range ${minR}–${maxR}. ${sizeText}. Hits any target in range.`
+            };
 
-            for (let i = 0; i < rodVariants.length; i++) {
-                const variant = rodVariants[i];
-                if (!variant.spawn) continue;
-                const elDef = ELEMENTS[variant.elKey];
-                if (!elDef) continue;
-                const id = lvl === 0 ? `basic_rod_${variant.slug}` : `${tierSlug}_rod_${variant.slug}`;
-
-                entries[id] = {
-                    id,
-                    name: `${tierName} Rod - ${elDef.name} ${elDef.icon}`,
+            const healEl = ELEMENTS.heal;
+            if (healEl) {
+                const healRodId = lvl === 0 ? 'basic_rod_heal' : `${tierSlug}_rod_heal`;
+                entries[healRodId] = {
+                    id: healRodId,
+                    name: `${tierName} Rod - ${healEl.name} ${healEl.icon}`,
                     slot: 'weapon',
                     weaponType: 'rod',
                     level: lvl,
                     minRange: minR,
                     range: maxR,
-                    element: variant.elKey,
+                    element: 'heal',
                     cost,
-                    bonusGrads: { matk: variant.matkGrad },
-                    desc: `+${variant.matkGrad} M.Atk. Range ${minR}–${maxR}. ${sizeText}. ${elDef.name} ${elDef.icon}. ${variant.extraNote}`
+                    bonusGrads: { matk: matkGrad },
+                    desc: `+${matkGrad} M.Atk. Range ${minR}–${maxR}. ${sizeText}. ${healEl.name} ${healEl.icon}. Heals target instead of damaging them.`
                 };
             }
 
@@ -6985,31 +6992,20 @@
             const sizeText = wType.sizeLabel || 'Medium';
             const entries = {};
 
-            const wandVariants = [
-                { elKey: 'arcane', spawn: true, matkGrad }
-            ];
-
-            for (let i = 0; i < wandVariants.length; i++) {
-                const variant = wandVariants[i];
-                if (!variant.spawn) continue;
-                const elDef = ELEMENTS[variant.elKey];
-                if (!elDef) continue;
-                const id = lvl === 0 ? `basic_wand_${variant.elKey}` : `${tierSlug}_wand_${variant.elKey}`;
-
-                entries[id] = {
-                    id,
-                    name: `${tierName} Wand - ${elDef.name} ${elDef.icon}`,
-                    slot: 'weapon',
-                    weaponType: 'wand',
-                    level: lvl,
-                    minRange: minR,
-                    range: maxR,
-                    element: variant.elKey,
-                    cost,
-                    bonusGrads: { matk: variant.matkGrad },
-                    desc: `+${variant.matkGrad} M.Atk. Range ${minR}-${maxR}. ${sizeText}. ${elDef.name} ${elDef.icon}. Fires in a line and hits the closest target.`
-                };
-            }
+            const wandId = lvl === 0 ? 'basic_wand' : `${tierSlug}_wand`;
+            entries[wandId] = {
+                id: wandId,
+                name: `${tierName} Wand`,
+                slot: 'weapon',
+                weaponType: 'wand',
+                level: lvl,
+                minRange: minR,
+                range: maxR,
+                element: null,
+                cost,
+                bonusGrads: { matk: matkGrad },
+                desc: `+${matkGrad} M.Atk. Range ${minR}-${maxR}. ${sizeText}. Fires in a line and hits the closest target.`
+            };
 
             return entries;
         }
@@ -8033,18 +8029,6 @@
         const NEGATIVE_STATUS_KEYS = new Set(['poison', 'paralysis', 'silence', 'undead', 'disabled', 'berserk', 'confused', 'sleep', 'tired', 'exhausted', 'fear', 'charm', 'sudden_death']);
 
         function hasPlagueDoctorAlchemistTrait(unit) {
-            if (!unit || typeof isUnitDisabled === 'function' && isUnitDisabled(unit)) return false;
-            return CLASSES[unit.class]?.trait?.effect === 'alchemist';
-        }
-
-        function getAlchemistStatusChanceBonusPct(unit) {
-            if (!hasPlagueDoctorAlchemistTrait(unit)) return 0;
-            const overflowPts = Math.max(0, Number(unit.tpOverflow) || 0);
-            const bonusGrads = 3 + (2 * overflowPts);
-            return bonusGrads * 5; // +15% base (+3 grads), +10% (+2 grads) per Overflow point
-        }
-
-        function hasPlagueDoctorAlchemistTrait(unit) {
             if (!unit || (typeof isUnitDisabled === 'function' && isUnitDisabled(unit))) return false;
             return CLASSES[unit.class]?.trait?.effect === 'alchemist' ||
                 (typeof getEquippedClassTraits === 'function' && getEquippedClassTraits(unit).some(t => t && t.effect === 'alchemist'));
@@ -8055,8 +8039,7 @@
             const overflowPts = typeof getUnitTpOverflow === 'function'
                 ? getUnitTpOverflow(unit)
                 : Math.max(0, Number(unit.tpOverflow) || 0);
-            const bonusGrads = 3 + (2 * overflowPts);
-            return bonusGrads * 5; // +15% base (+3 grads), +10% (+2 grads) per Overflow point
+            return overflowPts * 5; // +1 crit% (+5%) per Overflow point
         }
 
         function isUnitCharmed(unit) {
@@ -9806,6 +9789,7 @@
                 unit.tempTurnMoveBonus = 0;
                 unit.protectStacks = 0;
                 unit.furyStacks = 0;
+                unit.infectionStacks = 0;
                 unit.tpOverflow = 0;
                 if (unit.buffCounters) {
                     unit.buffCounters = {};
@@ -10386,6 +10370,14 @@
                     if (pStacks > 0 && hasProtectTrait(unit)) {
                         const stProt = STATUS_EFFECTS.protect;
                         badges.push(`<span class="ml-1 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${stProt.badgeClass}">PROTECT (${pStacks})</span>`);
+                    }
+                    return;
+                }
+                if (effId === 'infection') {
+                    const infStacks = getUnitInfectionStacks(unit);
+                    if (infStacks > 0) {
+                        const stInf = STATUS_EFFECTS.infection;
+                        badges.push(`<span class="ml-1 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${stInf.badgeClass}">INFECTION (${infStacks})</span>`);
                     }
                     return;
                 }
@@ -11977,7 +11969,74 @@
                 name: 'Pathology',
                 className: 'PlagueDoctor',
                 nodes: [
-                    { id: 'pd1', name: 'Herbalist', cost: 4, tier: 0, isFreeCommand: false, desc: 'Allows the use of consumable items 1 level higher than currently unlocked.', type: 'passive', effect: 'herbalist' }
+                    {
+                        id: 'pd0_tampering_medicine',
+                        name: 'Tampering Medicine',
+                        cost: 0,
+                        tier: 0,
+                        isFreeCommand: true,
+                        type: 'action',
+                        actionId: 'pd_act_tampering_medicine',
+                        desc: '0 SP, 0 MP, Range: Weapon (single target, can self-target). Chooses a status-healing item in stash and throws it at the target, causing the status effect instead of curing it.',
+                        actionData: {
+                            name: 'Tampering Medicine',
+                            type: 'pd_alchemy',
+                            alchemyMode: 'tamper_cure_item',
+                            useWeaponRange: true,
+                            allowSelf: true,
+                            costMp: 0,
+                            hitChance: 100
+                        }
+                    },
+                    {
+                        id: 'pd1_herbal_boost',
+                        name: 'Herbal Boost',
+                        cost: 1,
+                        tier: 1,
+                        requires: 'pd0_tampering_medicine',
+                        type: 'action',
+                        actionId: 'pd_act_herbal_boost',
+                        desc: '1 SP, 0 MP, Range: Weapon (single target, can self-target). Chooses an HP or MP healing potion in stash and uses it on the target. HP potions heal double; MP potions heal 50% more.',
+                        actionData: {
+                            name: 'Herbal Boost',
+                            type: 'pd_alchemy',
+                            alchemyMode: 'herbal_boost',
+                            useWeaponRange: true,
+                            allowSelf: true,
+                            costMp: 0,
+                            hitChance: 100
+                        }
+                    },
+                    {
+                        id: 'pd1',
+                        name: 'Herbalism',
+                        cost: 4,
+                        tier: 1,
+                        requires: 'pd0_tampering_medicine',
+                        isFreeCommand: false,
+                        desc: 'Allows the use of consumable items 1 level higher than currently unlocked.',
+                        type: 'passive',
+                        effect: 'herbalist'
+                    },
+                    {
+                        id: 'pd2_contaminate',
+                        name: 'Contaminate',
+                        cost: 2,
+                        tier: 2,
+                        requires: 'pd1_herbal_boost',
+                        type: 'action',
+                        actionId: 'pd_act_contaminate',
+                        desc: '1 SP, 0 MP, Range: Weapon (single target, can self-target). Chooses an HP or MP healing potion in stash and uses it on the target, dealing damage instead of recovering (Undead recover as usual).',
+                        actionData: {
+                            name: 'Contaminate',
+                            type: 'pd_alchemy',
+                            alchemyMode: 'contaminate',
+                            useWeaponRange: true,
+                            allowSelf: true,
+                            costMp: 0,
+                            hitChance: 100
+                        }
+                    }
                 ]
             },
             Supay: {
@@ -15625,7 +15684,7 @@
                     id: 'cleric_offensive',
                     name: 'Loadout 1 (Offensive)',
                     desc: 'Arcane casting rod with prayer beads.',
-                    mainHand: 'basic_rod_arcane',
+                    mainHand: 'basic_rod',
                     offHands: ['basic_bead'],
                     armor: 'basic_robes'
                 },
@@ -23701,6 +23760,10 @@
                     const pStacks = getUnitProtectStacks(unit);
                     if (pStacks <= 0 || !hasProtectTrait(unit)) return;
                     label = `PROTECT (${pStacks})`;
+                } else if (stId === 'infection') {
+                    const infStacks = getUnitInfectionStacks(unit);
+                    if (infStacks <= 0) return;
+                    label = `INFECTION (${infStacks})`;
                 } else if (stId === 'inspired' && unit.inspiredAura) {
                     const aura = unit.inspiredAura;
                     const parts = [];
@@ -30277,6 +30340,135 @@
             selectBattleConsumable(itemId);
         }
 
+        function confirmPlagueDoctorAlchemyItem(targetId, itemId) {
+            closeBattleCommandPickerModal();
+            const current = gameState.turnOrder?.[0] || gameState.turnOrder?.[gameState.currentTurnIndex];
+            const caster = current?.unit;
+            const alchemyAct = gameState.activeActionData;
+            const target = [...getSouthTeamUnits(), ...(gameState.enemies || [])].find(u => u && u.id === targetId);
+            const item = CONSUMABLE_ITEMS[itemId];
+            if (!caster || !target || !alchemyAct || !item) return;
+
+            const stash = ensureGameStash();
+            const idx = stash.indexOf(itemId);
+            if (idx === -1) return;
+            stash.splice(idx, 1);
+
+            gameState.selectedAction = null;
+            gameState.activeActionData = null;
+            attackableTiles = [];
+            updateCommandsTab();
+
+            runCenteredActionSequence(
+                caster,
+                (done) => {
+                    triggerUnitsFlash([target.id]);
+                    setTimeout(done, 240);
+                },
+                () => {
+                    spendUnitTp(caster, 1);
+                    caster.hasAttacked = true;
+                    const tStats = computeCharacterStats(target);
+                    const maxHp = target.faction === 'enemy' ? (target.hpMax || tStats.hp || 60) : (tStats.hp || 60);
+                    const maxMp = target.faction === 'enemy' ? (target.mpMax || tStats.mp || 20) : (tStats.mp || 20);
+                    const isUndead = isUnitUndead(target);
+                    let outcomeText = '';
+
+                    if (alchemyAct.alchemyMode === 'tamper_cure_item') {
+                        const statusKey = item.statusToCure;
+                        const statusLabel = STATUS_EFFECTS[statusKey]?.name || statusKey;
+                        if (statusKey === 'charm') {
+                            const cRes = applyCharmStatusEffect(caster, target);
+                            if (cRes.applied) {
+                                applyAlchemistOnStatusInflicted(caster, target, 'charm');
+                                outcomeText = `Threw tampered ${item.name} at ${target.name} → Inflicted ${statusLabel}!`;
+                            } else {
+                                outcomeText = `Threw tampered ${item.name} at ${target.name} → No effect (incompatible gender).`;
+                            }
+                        } else if (statusKey && STATUS_EFFECTS[statusKey]) {
+                            const coatRes = shouldPreventInflictedStatusWithCoating(target, statusKey, false);
+                            if (!coatRes.prevented) {
+                                if (statusKey === 'undead' && typeof removeSurvivorStatus === 'function') {
+                                    removeSurvivorStatus(target);
+                                }
+                                if (!Array.isArray(target.statusEffects)) target.statusEffects = [];
+                                if (!target.statusEffects.includes(statusKey)) target.statusEffects.push(statusKey);
+                                recordNegativeStatusApplied(target, statusKey);
+                                applyAlchemistOnStatusInflicted(caster, target, statusKey);
+                                invalidateCharacterStatsCache(target.id);
+                                outcomeText = `Threw tampered ${item.name} at ${target.name} → Inflicted ${statusLabel}!`;
+                            } else {
+                                outcomeText = `Threw tampered ${item.name} at ${target.name} → Prevented by ${coatRes.coatingItem?.name || 'Coating'}!`;
+                            }
+                        }
+                    } else if (alchemyAct.alchemyMode === 'herbal_boost') {
+                        if (item.effectType === 'heal_hp') {
+                            const baseAmt = item.fullHp ? maxHp : (item.amount || 20);
+                            const boostedAmt = baseAmt * 2;
+                            if (isUndead) {
+                                const dmg = boostedAmt * 2;
+                                target.hpCurrent = Math.max(0, (target.hpCurrent ?? maxHp) - dmg);
+                                if (target.hpCurrent <= 0) setUnitStatus(target, 'unconscious');
+                                outcomeText = `Used Herbal Boost (${item.name}) on Undead ${target.name} → Dealt ${dmg} damage! (${target.hpCurrent}/${maxHp} HP)`;
+                            } else {
+                                const before = Math.max(0, target.hpCurrent ?? maxHp);
+                                target.hpCurrent = Math.min(maxHp, before + boostedAmt);
+                                outcomeText = `Used Herbal Boost (${item.name}) on ${target.name} → Recovered ${target.hpCurrent - before} HP! (${target.hpCurrent}/${maxHp} HP)`;
+                            }
+                        } else if (item.effectType === 'heal_mp') {
+                            const baseAmt = item.amount || 10;
+                            const boostedMp = Math.ceil(baseAmt * 1.5);
+                            if (isUndead) {
+                                const dmg = boostedMp * 2;
+                                target.hpCurrent = Math.max(0, (target.hpCurrent ?? maxHp) - dmg);
+                                if (target.hpCurrent <= 0) setUnitStatus(target, 'unconscious');
+                                outcomeText = `Used Herbal Boost (${item.name}) on Undead ${target.name} → Dealt ${dmg} damage! (${target.hpCurrent}/${maxHp} HP)`;
+                            } else {
+                                const before = target.mpCurrent || 0;
+                                target.mpCurrent = Math.min(maxMp, before + boostedMp);
+                                outcomeText = `Used Herbal Boost (${item.name}) on ${target.name} → Recovered ${target.mpCurrent - before} MP! (${target.mpCurrent}/${maxMp} MP)`;
+                            }
+                        }
+                    } else if (alchemyAct.alchemyMode === 'contaminate') {
+                        if (item.effectType === 'heal_hp') {
+                            const baseAmt = item.fullHp ? maxHp : (item.amount || 20);
+                            if (isUndead) {
+                                const before = Math.max(0, target.hpCurrent ?? maxHp);
+                                target.hpCurrent = Math.min(maxHp, before + baseAmt);
+                                outcomeText = `Used Contaminate (${item.name}) on Undead ${target.name} → Recovered ${target.hpCurrent - before} HP! (${target.hpCurrent}/${maxHp} HP)`;
+                            } else {
+                                const surv = consumeSurvivorOnLethalDamage(target, baseAmt);
+                                const dealt = surv.triggered ? surv.finalDmg : baseAmt;
+                                if (!surv.triggered) target.hpCurrent = Math.max(0, (target.hpCurrent ?? maxHp) - dealt);
+                                if (!surv.triggered && target.hpCurrent <= 0) setUnitStatus(target, 'unconscious');
+                                outcomeText = `Used Contaminate (${item.name}) on ${target.name} → Dealt ${dealt} damage! (${target.hpCurrent}/${maxHp} HP)`;
+                            }
+                        } else if (item.effectType === 'heal_mp') {
+                            const baseAmt = item.amount || 10;
+                            if (isUndead) {
+                                const before = target.mpCurrent || 0;
+                                target.mpCurrent = Math.min(maxMp, before + baseAmt);
+                                outcomeText = `Used Contaminate (${item.name}) on Undead ${target.name} → Recovered ${target.mpCurrent - before} MP! (${target.mpCurrent}/${maxMp} MP)`;
+                            } else {
+                                const surv = consumeSurvivorOnLethalDamage(target, baseAmt);
+                                const dealt = surv.triggered ? surv.finalDmg : baseAmt;
+                                if (!surv.triggered) target.hpCurrent = Math.max(0, (target.hpCurrent ?? maxHp) - dealt);
+                                if (!surv.triggered && target.hpCurrent <= 0) setUnitStatus(target, 'unconscious');
+                                outcomeText = `Used Contaminate (${item.name}) on ${target.name} → Dealt ${dealt} damage! (${target.hpCurrent}/${maxHp} HP)`;
+                            }
+                        }
+                    }
+
+                    syncSurroundedStatuses();
+                    recordTurnEvent(outcomeText);
+                    return outcomeText;
+                },
+                null,
+                alchemyAct.name,
+                [target]
+            );
+        }
+
         function openBattleCommandPickerModal(mode) {
             if (gameState.phase !== 'battle') return;
             const current = gameState.turnOrder?.[0] || gameState.turnOrder?.[gameState.currentTurnIndex];
@@ -31247,6 +31439,10 @@
                     const pStacks = getUnitProtectStacks(unit);
                     if (pStacks <= 0 || !hasProtectTrait(unit)) return;
                     stLabel = `PROTECT (${pStacks})`;
+                } else if (stId === 'infection') {
+                    const infStacks = getUnitInfectionStacks(unit);
+                    if (infStacks <= 0) return;
+                    stLabel = `INFECTION (${infStacks})`;
                 } else if (stId === 'inspired' && unit.inspiredAura) {
                     const aura = unit.inspiredAura;
                     const parts = [];
@@ -33653,6 +33849,10 @@
                 decrementUnitProtectAtTurnStart(current.unit);
             }
 
+            if (typeof processInfectionTurnStart === 'function') {
+                processInfectionTurnStart(current.unit);
+            }
+
             if (typeof applyRegenTurnEndEffect === 'function') {
                 applyRegenTurnEndEffect(current.unit);
             }
@@ -33863,6 +34063,9 @@
                     applyKnightDefensiveStanceIfEligible(current.unit);
                     applyLavaTurnEndEffect(current.unit);
                     applyPoisonTurnEndEffect(current.unit);
+                    if (typeof processAdjacentInfectionSpreadOnTurnEnd === 'function') {
+                        processAdjacentInfectionSpreadOnTurnEnd(current.unit);
+                    }
                     applyGloryOfBloodTurnEndEffect(current.unit);
                     applyInspiredTurnEndEffect(current.unit);
                     if (typeof applyWuXingTurnEndEffect === 'function') {
@@ -38888,6 +39091,7 @@
                                     if (typeof recordNegativeStatusApplied === 'function') {
                                         recordNegativeStatusApplied(defender, statusKey);
                                     }
+                                    applyAlchemistOnStatusInflicted(attacker, defender, statusKey);
                                 }
                             }
                         }
@@ -38912,34 +39116,37 @@
                                     ? activeActForStatus.inflictStatusTurns
                                     : null;
                                 const charmRes = applyCharmStatusEffect(attacker, defender, charmTurns);
-                                if (!charmRes.applied && charmRes.reason === 'gender_mismatch') {
+                                if (charmRes.applied) {
+                                    applyAlchemistOnStatusInflicted(attacker, defender, 'charm');
+                                } else if (charmRes.reason === 'gender_mismatch') {
                                     recordTurnEvent(`${attacker.name}'s Charm had no effect on ${defender.name} (incompatible gender).`);
                                 }
                             } else {
-                            const isPhysInflict = isPhysicalBasicOrSkillAction(attacker, activeActForStatus);
-                            const coatRes = typeof shouldPreventInflictedStatusWithCoating === 'function'
-                                ? shouldPreventInflictedStatusWithCoating(defender, skillStatusKey, isPhysInflict)
-                                : { prevented: false, coatingItem: null };
-                            if (!coatRes.prevented) {
-                                if (skillStatusKey === 'undead' && typeof removeSurvivorStatus === 'function') {
-                                    removeSurvivorStatus(defender);
-                                }
-                                if (typeof activeActForStatus?.inflictStatusTurns === 'number' && typeof applyTimedStatusEffect === 'function') {
-                                    applyTimedStatusEffect(defender, skillStatusKey, activeActForStatus.inflictStatusTurns);
-                                } else {
-                                    if (!Array.isArray(defender.statusEffects)) defender.statusEffects = [];
-                                    if (!defender.statusEffects.includes(skillStatusKey)) {
-                                        defender.statusEffects.push(skillStatusKey);
+                                const isPhysInflict = isPhysicalBasicOrSkillAction(attacker, activeActForStatus);
+                                const coatRes = typeof shouldPreventInflictedStatusWithCoating === 'function'
+                                    ? shouldPreventInflictedStatusWithCoating(defender, skillStatusKey, isPhysInflict)
+                                    : { prevented: false, coatingItem: null };
+                                if (!coatRes.prevented) {
+                                    if (skillStatusKey === 'undead' && typeof removeSurvivorStatus === 'function') {
+                                        removeSurvivorStatus(defender);
                                     }
-                                    if (typeof recordNegativeStatusApplied === 'function') {
-                                        recordNegativeStatusApplied(defender, skillStatusKey);
+                                    if (typeof activeActForStatus?.inflictStatusTurns === 'number' && typeof applyTimedStatusEffect === 'function') {
+                                        applyTimedStatusEffect(defender, skillStatusKey, activeActForStatus.inflictStatusTurns);
+                                    } else {
+                                        if (!Array.isArray(defender.statusEffects)) defender.statusEffects = [];
+                                        if (!defender.statusEffects.includes(skillStatusKey)) {
+                                            defender.statusEffects.push(skillStatusKey);
+                                        }
+                                        if (typeof recordNegativeStatusApplied === 'function') {
+                                            recordNegativeStatusApplied(defender, skillStatusKey);
+                                        }
                                     }
-                                }
+                                    applyAlchemistOnStatusInflicted(attacker, defender, skillStatusKey);
 
-                                if (typeof invalidateCharacterStatsCache === 'function' && defender.id) {
-                                    invalidateCharacterStatsCache(defender.id);
+                                    if (typeof invalidateCharacterStatsCache === 'function' && defender.id) {
+                                        invalidateCharacterStatsCache(defender.id);
+                                    }
                                 }
-                            }
                             }
                         }
                     }
@@ -40755,6 +40962,57 @@
 
                 const activeAtkEl = getAttackElement(unit, gameState.activeActionData);
                 const rawTargetUnit = rawClickedPlayer || rawClickedEnemy;
+                if (gameState.activeActionData?.type === 'pd_alchemy') {
+                    const alchemyAct = gameState.activeActionData;
+                    const rawTarget = rawClickedPlayer || rawClickedEnemy;
+                    const targetUnit = isManualClickAllowed(rawTarget, true, false, alchemyAct) ? rawTarget : null;
+                    if (!targetUnit || isUnitUnconscious(targetUnit) || !isTileInList(clickedTile.x, clickedTile.y, attackableTiles)) {
+                        logMessage(`Select a valid target in weapon range for ${alchemyAct.name}.`);
+                        return;
+                    }
+                    const stash = ensureGameStash();
+                    const uniqueStashIds = [...new Set(stash)];
+                    const eligibleItems = uniqueStashIds
+                        .map(id => CONSUMABLE_ITEMS[id])
+                        .filter(it => {
+                            if (!it) return false;
+                            if (alchemyAct.alchemyMode === 'tamper_cure_item') {
+                                return it.effectType === 'cure_status' && Boolean(it.statusToCure);
+                            }
+                            return it.effectType === 'heal_hp' || it.effectType === 'heal_mp';
+                        });
+                    if (eligibleItems.length === 0) {
+                        logMessage(`No matching consumables in stash for ${alchemyAct.name}!`);
+                        return;
+                    }
+                    const modal = document.getElementById('battle-command-picker-modal');
+                    const titleEl = document.getElementById('battle-cmd-picker-title');
+                    const subEl = document.getElementById('battle-cmd-picker-subtitle');
+                    const bodyEl = document.getElementById('battle-cmd-picker-body');
+                    if (titleEl) titleEl.innerText = `${alchemyAct.name} — Choose Item for ${targetUnit.name}`;
+                    if (subEl) subEl.innerText = 'Select an item from your stash to apply to the target.';
+                    if (bodyEl) {
+                        bodyEl.innerHTML = eligibleItems.map(it => {
+                            const qty = stash.filter(x => x === it.id).length;
+                            return `
+                                <button type="button" onclick="confirmPlagueDoctorAlchemyItem('${targetUnit.id}', '${it.id}')" class="w-full text-left bg-[#18202e] hover:bg-[#222d40] border border-[#2d3a52] hover:border-emerald-400/70 rounded-xl p-3 flex items-center justify-between gap-2 transition">
+                                    <div>
+                                        <div class="font-bold text-xs text-emerald-300">${it.name}</div>
+                                        <div class="text-[11px] text-slate-300">${it.desc || ''}</div>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-bold shrink-0">x${qty}</span>
+                                </button>
+                            `;
+                        }).join('');
+                    }
+                    if (modal) {
+                        isBattleCommandPickerModalOpen = true;
+                        modal.classList.remove('hidden');
+                        modal.style.display = 'flex';
+                    }
+                    return;
+                }
+
                 const isSelfOnlyAct = Boolean(gameState.activeActionData && isSelfTargetingSkill(gameState.activeActionData));
                 const allowSelfTarget = Boolean(
                     isSelfOnlyAct ||
