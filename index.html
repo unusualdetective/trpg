@@ -230,25 +230,33 @@
 
             <!-- Floating Attack Preview Banner (Above Command & Status Box on Mobile, Bottom Center on Desktop) -->
             <div id="board-attack-confirm-banner" class="hidden absolute bottom-48 sm:bottom-52 md:bottom-3 left-1/2 -translate-x-1/2 max-w-[calc(100vw-2rem)] sm:max-w-md w-full bg-[#121722]/95 backdrop-blur-sm border border-rose-500/80 rounded-xl px-3.5 py-2.5 shadow-2xl select-none z-40 space-y-2">
-                <!-- Line 1 (4 columns): Confirm (2 cols), Cancel (2 cols) -->
-                <div class="grid grid-cols-4 gap-2">
-                    <button type="button" onclick="confirmPendingAttackSelection()" class="col-span-2 py-1 px-3 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-lg border border-rose-400/50 shadow transition cursor-pointer">
-                        Confirm
-                    </button>
-                    <button type="button" onclick="cancelPendingAttackSelection()" class="col-span-2 py-1 px-3 bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-bold rounded-lg border border-slate-500/50 shadow transition cursor-pointer">
-                        Cancel
-                    </button>
-                </div>
-
-                <!-- Alert Message Container with 4-column inner grid (Action/Item Mode) -->
+                <!-- Action/Item Mode (4-column grid: Col 1 Attacker | Col 2-3 Center | Col 4 Target) -->
                 <div id="board-attack-confirm-text" class="grid grid-cols-4 gap-x-2 gap-y-1 items-center text-xs font-medium text-slate-100 leading-snug">
+                    <!-- Lines 1–3: Attacker Portrait (row-span-3, col 1) | Action Name (Line 1, cols 2-3) | Target Portrait flipped (row-span-3, col 4) -->
                     <div id="confirm-turn-unit-icon" class="col-span-1 row-span-3 flex items-center justify-center"></div>
                     <div id="confirm-action-name" class="col-span-2 text-center font-bold text-amber-300 truncate"></div>
                     <div id="confirm-target-unit-icon" class="col-span-1 row-span-3 flex items-center justify-center"></div>
 
+                    <!-- Line 2: Damage Range (cols 2-3) -->
                     <div id="confirm-potential-damage" class="col-span-2 text-center font-mono text-[11px] text-emerald-300"></div>
+
+                    <!-- Line 3: Hit Chance % (cols 2-3) -->
                     <div id="confirm-hit-chance" class="col-span-2 text-center font-mono text-[11px] text-sky-300"></div>
-                    <div id="confirm-elemental-affinity" class="col-span-4 text-center font-mono text-[10px] text-cyan-200 hidden"></div>
+
+                    <!-- Line 4: Attacker Element (col 1) | Changes in Damage (cols 2-3) | Target Element (col 4) -->
+                    <div id="confirm-attacker-element" class="col-span-1 flex items-center justify-center font-mono text-[10px] text-slate-200 truncate"></div>
+                    <div id="confirm-elemental-affinity" class="col-span-2 text-center font-mono text-[10px] text-cyan-200 truncate"></div>
+                    <div id="confirm-target-element" class="col-span-1 flex items-center justify-center font-mono text-[10px] text-slate-200 truncate"></div>
+
+                    <!-- Line 5: Previous (2 cols) / Next (2 cols) Target Buttons (visible only when hitting > 1 target) -->
+                    <div id="confirm-multi-target-nav" class="hidden col-span-4 grid grid-cols-4 gap-2 pt-0.5">
+                        <button type="button" onclick="cycleConfirmBannerTarget(-1)" class="col-span-2 py-1 px-2.5 bg-[#18202e] hover:bg-[#253043] text-amber-300 text-[11px] font-bold rounded-lg border border-[#2d3a52] transition cursor-pointer">
+                            ◀ Prev Target
+                        </button>
+                        <button type="button" onclick="cycleConfirmBannerTarget(1)" class="col-span-2 py-1 px-2.5 bg-[#18202e] hover:bg-[#253043] text-amber-300 text-[11px] font-bold rounded-lg border border-[#2d3a52] transition cursor-pointer">
+                            Next Target ▶
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Alert Message Container with 4-column inner grid (Move Mode) -->
@@ -260,6 +268,16 @@
                         <div><span class="text-slate-400">Y:</span> <span id="confirm-move-val-y" class="font-bold text-amber-300">0</span></div>
                         <div><span class="text-slate-400">Z:</span> <span id="confirm-move-val-z" class="font-bold text-sky-300">1</span></div>
                     </div>
+                </div>
+
+                <!-- Line 6 (4 columns): Confirm (2 cols), Cancel (2 cols) -->
+                <div class="grid grid-cols-4 gap-2 pt-0.5">
+                    <button type="button" onclick="confirmPendingAttackSelection()" class="col-span-2 py-1 px-3 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-lg border border-rose-400/50 shadow transition cursor-pointer">
+                        Confirm
+                    </button>
+                    <button type="button" onclick="cancelPendingAttackSelection()" class="col-span-2 py-1 px-3 bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-bold rounded-lg border border-slate-500/50 shadow transition cursor-pointer">
+                        Cancel
+                    </button>
                 </div>
             </div>
 
@@ -1973,13 +1991,13 @@
                 mods: {  mp: -1, matk: -1, speed: 1, evade: 1 }
             },
             Archer: {
-                name: 'Archer',
+                name: 'Tequihua',
                 primaryRole: 'support',
                 secondaryRole: '2',
                 tertiaryRole: 'Ranged',
                 classTier: 2,
                 row: ['back', 'front'],
-                desc: 'Ranged unit focused on pursuit',
+                desc: 'Aztecan military battle archers',
                 allowedWeapons: ['bow', 'crossbow'],
                 allowedArmor: ['medium'],
                 allowedOffHands: ['bead'],
@@ -1993,28 +2011,7 @@
                 mods: { pdef: -1, hit: 1, patk: 0, matk: 0, mdef: 0, move: 0, range: 0, hp: 0, mp: 0, vigor: 0, speed: 0, block: 0, crit: 0, evade: 0 }
             },
 
-            Bard: {
-                name: 'Bard',
-                primaryRole: 'magic',
-                secondaryRole: '1',
-                tertiaryRole: 'Buff',
-                classTier: 2,
-                row: ['back', 'front'],
-                desc: 'A singer who rallies nearby allies and shifts Inspired buffs with each song.',
-                allowedWeapons: ['dagger', 'harp'],
-                allowedArmor: ['light'],
-                allowedOffHands: ['bead'],
-                requiresAll: [
-                    { class: 'Cleric', level: 2 }
-                ],
-                trait: {
-                    id: 'trait_bard_rally',
-                    name: 'Rally',
-                    desc: 'When using a Song element skill, dynamically applies Inspired to the Rally user and allies within Manhattan range 2 (defaulting to Hit%). Rally base bonus is +1 grad. Overflow effect: Rally bonus increases by 1 grad for each overflow point. Pauses while Silenced.',
-                    effect: 'rally_inspiration'
-                },
-                mods: { hp: -1, mp: 1, matk: -1, mdef: 1 }
-            },
+            
             Mage: {
                 name: 'Mage',
                 primaryRole: 'magic',
@@ -2034,6 +2031,26 @@
                     effect: 'mana_boost'
                 },
                 mods: { hp: -1, mp: 1, matk: 1, speed: -1 }
+            },
+            PlagueDoctor: {
+                name: 'Plague Doctor',
+                primaryRole: 'magic',
+                secondaryRole: '2',
+                tertiaryRole: 'Alchemist',
+                classTier: 2,
+                row: ['back', 'front'],
+                desc: 'Alchemical field physician and status specialist.',
+                allowedWeapons: ['rod', 'wand'],
+                allowedArmor: ['light'],
+                allowedOffHands: ['parry_dagger', 'shield', 'bead', 'tome'],
+                requires: { class: 'Cleric', level: 2 },
+                trait: {
+                    id: 'trait_plague_doctor_alchemist',
+                    name: 'Alchemist',
+                    desc: 'Items have max range: weapon. Increase the chance of dealing status effects by 3 grad% (15%). Increase this chance by an extra 2 grad% (10%) for each overflow point.',
+                    effect: 'alchemist'
+                },
+                mods: {}
             },
 
         // Tier 3
@@ -2110,34 +2127,10 @@
                 mods: { evade: 1, pdef: -1 }
             },
 
-            Itako: {
-                name: 'Itako',
-                primaryRole: 'magic',
-                secondaryRole: '1',
-                tertiaryRole: 'Healer',
-                classTier: 3,
-                row: ['back'],
-                desc: 'A blind spirit medium that channels the power of spirits into bow skills. The Itako cannot move naturally, but they can call forth the aid of an spirit called an Ebisu. While possessed by the Ebisu, the Itako becomes an undead that can use her skill close range. Their skills change whenever they are possessed by the Ebisu.',
-                allowedWeapons: ['bow'],
-                allowedArmor: ['light'],
-                allowedOffHands: [],
-                inherentStatuses: ['blind', 'paralysis'],
-                requiresAll: [
-                    { class: 'Bard', level: 2 },
-                    { class: 'Cleric', level: 3 }
-                ],
-                trait: {
-                    id: 'trait_itako',
-                    name: 'Jouka No Ya',
-                    desc: 'Fixes innate elemental damage to Light (overriding Zodiac sign element, while still allowing equipped Gemstones to override it). Converts any P.Atk grads granted by equipped bows into M.Atk grads, makes equipped bows Magic weapons, and converts all skills that require bows into Magic skills. Also ignores the accuracy penalty of Blind while unpossessed. Overflow effect: While possessed, increase max range of basic attack and itako skills by overflow points. While not possessed, decrease min range of basic attack and itako skills by overflow points (min 1).',
-                    effect: 'jouka_no_ya'
-                },
-                mods: { hp: -2, mp: 2 }
-            },
             Geomancer: {
                 name: 'Kanyuxi',
                 primaryRole: 'magic',
-                secondaryRole: '2',
+                secondaryRole: '1',
                 tertiaryRole: 'Magic',
                 classTier: 3,
                 row: ['back'],
@@ -2157,6 +2150,31 @@
                     effect: 'dragon_vein'
                 },
                 mods: { mp: 2, patk: -1, speed: -1 }
+            },
+
+            Itako: {
+                name: 'Itako',
+                primaryRole: 'magic',
+                secondaryRole: '2',
+                tertiaryRole: 'Healer',
+                classTier: 3,
+                row: ['back'],
+                desc: 'A blind spirit medium that channels the power of spirits into bow skills. The Itako cannot move naturally, but they can call forth the aid of an spirit called an Ebisu. While possessed by the Ebisu, the Itako becomes an undead that can use her skill close range. Their skills change whenever they are possessed by the Ebisu.',
+                allowedWeapons: ['bow'],
+                allowedArmor: ['light'],
+                allowedOffHands: [],
+                inherentStatuses: ['blind', 'paralysis'],
+                requiresAll: [
+                    { class: 'PlagueDoctor', level: 2 },
+                    { class: 'Cleric', level: 3 }
+                ],
+                trait: {
+                    id: 'trait_itako',
+                    name: 'Jouka No Ya',
+                    desc: 'Fixes innate elemental damage to Light (overriding Zodiac sign element, while still allowing equipped Gemstones to override it). Converts any P.Atk grads granted by equipped bows into M.Atk grads, makes equipped bows Magic weapons, and converts all skills that require bows into Magic skills. Also ignores the accuracy penalty of Blind while unpossessed. Overflow effect: While possessed, increase max range of basic attack and itako skills by overflow points. While not possessed, decrease min range of basic attack and itako skills by overflow points (min 1).',
+                    effect: 'jouka_no_ya'
+                },
+                mods: { hp: -2, mp: 2 }
             },
 
         // Tier 4
@@ -2184,6 +2202,31 @@
                     effect: 'berserker_heavy_hitter'
                 },
                 mods: { hp: 2, pdef: -1, mdef: -1 }
+            },
+
+            Bard: {
+                name: 'Bard',
+                primaryRole: 'magic',
+                secondaryRole: '2',
+                tertiaryRole: 'Buff',
+                classTier: 4,
+                row: ['back', 'front'],
+                desc: 'A singer who rallies nearby allies and shifts Inspired buffs with each song.',
+                allowedWeapons: ['dagger', 'harp'],
+                allowedArmor: ['light'],
+                allowedOffHands: ['bead'],
+                requiresAll: [
+                    { class: 'Itako', level: 2 },
+                    { class: 'PlagueDoctor', level: 3 },
+                    { class: 'Cleric', level: 4 }
+                ],
+                trait: {
+                    id: 'trait_bard_rally',
+                    name: 'Rally',
+                    desc: 'When using a Song element skill, dynamically applies Inspired to the Rally user and allies within Manhattan range 2 (defaulting to Hit%). Rally base bonus is +1 grad. Overflow effect: Rally bonus increases by 1 grad for each overflow point. Pauses while Silenced.',
+                    effect: 'rally_inspiration'
+                },
+                mods: { hp: -1, mp: 1, matk: -1, mdef: 1 }
             },
 
         // Future Classes
@@ -2238,23 +2281,6 @@
                 row: ['back'],
                 desc: 'Precision long-range marksman.',
                 allowedWeapons: ['pistol', 'crossbow', 'musket', 'bow'],
-                allowedArmor: ['light', 'medium'],
-                allowedOffHands: ['bead'],
-                requiresAll: [
-                    { class: 'Trainee', level: 10 }
-                ],
-                mods: {}
-            },
-            PlagueDoctor: {
-                name: 'Plague Doctor',
-                primaryRole: 'magic',
-                secondaryRole: 'support',
-                tertiaryRole: 'Healer',
-                classTier: 99,
-                isFutureClass: true,
-                row: ['back', 'front'],
-                desc: 'Alchemical field physician and status specialist.',
-                allowedWeapons: ['dagger', 'rod'],
                 allowedArmor: ['light', 'medium'],
                 allowedOffHands: ['bead'],
                 requiresAll: [
@@ -2584,7 +2610,7 @@
             Gaucho: [['#7f1d1d','#dc2626','#fca5a5','#ef4444','#b91c1c','#991b1b','#fef08a'], [[24,24,80,6,0],[18,30,92,8,1],[24,32,80,4,2],[14,38,100,10,1],[20,48,88,10,3],[28,58,72,10,1],[36,68,56,10,4],[44,78,40,10,5],[50,52,28,18,0],[52,54,24,14,4],[54,56,20,4,6],[54,70,8,18,3],[48,88,12,14,1],[42,102,14,12,5],[66,70,8,18,4],[68,88,12,14,5],[72,102,14,12,0]]],
             Mage: [['#78350f','#92400e','#b45309','#d97706','#f59e0b','#a855f7','#c084fc','#e879f9','#fae8ff','#ffffff','#38bdf8'], [[18,102,14,14,0],[26,94,14,14,1],[34,86,14,14,2],[42,78,14,14,1],[50,70,14,14,2],[58,62,14,14,3],[66,54,14,14,2],[74,46,14,14,4],[92,10,12,8,5],[86,18,24,10,6],[82,28,32,12,7],[86,40,24,10,6],[92,50,12,8,5],[92,26,12,12,8],[95,29,6,6,9],[66,16,8,8,10],[112,10,8,8,10],[108,54,8,8,6]]],
             Knight: [['#78350f','#92400e','#b45309','#dc2626','#15803d','#fef08a','#2563eb','#3b82f6','#60a5fa','#451a03','#d97706'], [[44,8,40,8,0],[28,16,72,8,1],[20,24,88,12,2],[14,36,100,12,1],[10,48,108,32,0],[14,80,100,12,1],[20,92,88,12,2],[28,104,72,8,1],[44,112,40,8,0],[44,16,40,8,3],[30,24,68,8,4],[22,32,84,12,3],[18,44,92,40,4],[22,84,84,12,3],[30,96,68,8,4],[44,104,40,8,3],[52,18,8,6,5],[68,18,8,6,5],[36,26,8,6,5],[84,26,8,6,5],[24,38,8,8,5],[96,38,8,8,5],[20,60,8,8,5],[100,60,8,8,5],[24,82,8,8,5],[96,82,8,8,5],[36,96,8,6,5],[84,96,8,6,5],[52,104,8,6,5],[68,104,8,6,5],[44,26,40,8,6],[34,34,60,12,7],[28,46,72,36,6],[34,82,60,12,7],[44,94,40,8,6],[40,36,20,12,8],[52,48,24,32,9],[48,52,32,24,0],[52,52,24,24,2],[56,56,16,16,10],[58,58,8,8,5]]],
-            Archer: [['#fef08a','#d97706','#f59e0b','#78350f','#b45309','#e2e8f0'], [[82,8,10,8,0],[72,12,14,10,1],[60,18,16,10,2],[50,26,14,12,1],[42,36,14,14,2],[36,48,14,32,3],[40,54,10,20,4],[42,78,14,14,2],[50,90,14,12,1],[60,100,16,10,2],[72,106,14,10,1],[82,112,10,8,0],[86,14,4,100,5]]],
+            Archer: [['#991b1b','#dc2626','#f87171','#fca5a5','#15803d','#22c55e','#a16207','#ca8a04','#eab308','#fde047','#451a03','#cbd5e1'], [[56,8,16,24,2],[60,10,8,20,3],[44,14,12,24,1],[72,14,12,24,1],[34,22,10,24,2],[84,22,10,24,2],[24,34,10,24,1],[94,34,10,24,1],[18,48,10,22,0],[100,48,10,22,0],[48,28,32,8,4],[42,32,44,8,5],[36,38,56,8,8],[32,44,64,12,7],[28,56,72,22,6],[34,48,60,8,9],[26,64,16,16,1],[86,64,16,16,1],[30,68,8,8,9],[90,68,8,8,9],[34,78,60,12,10],[38,80,52,8,11],[34,90,10,22,7],[84,90,10,22,7],[30,106,12,12,1],[86,106,12,12,1],[44,90,6,22,11],[78,90,6,22,11]]],
             Cleric: [['#991b1b','#dc2626','#ef4444','#f59e0b','#fbbf24','#0284c7','#16a34a','#fef08a','#450a0a'], [[48,14,32,8,0],[40,22,48,10,1],[32,32,64,12,2],[24,44,80,12,3],[18,56,92,14,1],[12,70,104,16,2],[16,86,96,12,0],[24,98,80,8,4],[54,18,20,10,8],[58,20,12,6,8],[36,36,56,4,4],[28,48,72,4,5],[22,60,84,4,6],[16,74,96,4,4],[20,88,88,4,7],[30,106,68,6,4],[34,112,8,6,7],[50,112,8,6,7],[66,112,8,6,7],[82,112,8,6,7]]],
             Lancer: [['#92400e','#b45309','#d97706','#fbbf24','#fef08a','#dc2626','#be123c','#2563eb','#60a5fa','#94a3b8','#e2e8f0','#f8fafc'], [[10,108,10,10,3],[16,102,10,10,0],[22,96,10,10,1],[28,90,10,10,2],[34,84,10,10,1],[40,78,10,10,2],[46,72,10,10,1],[52,66,10,10,2],[58,60,10,10,3],[66,48,14,14,3],[70,52,6,6,4],[62,62,10,12,5],[58,72,10,12,6],[54,82,8,10,5],[72,58,10,12,7],[78,66,8,10,8],[76,38,16,16,9],[84,30,16,16,10],[92,22,16,16,11],[100,14,16,16,10],[108,8,12,12,11]]],
             MagicFencer: [['#94a3b8','#f8fafc','#0f172a'], [[46,8,36,4,0],[34,12,12,4,0],[82,12,12,4,0],[26,16,8,6,0],[94,16,8,6,0],[18,22,8,8,0],[102,22,8,8,0],[12,30,6,16,0],[110,30,6,16,0],[8,46,4,36,0],[116,46,4,36,0],[12,82,6,16,0],[110,82,6,16,0],[18,98,8,8,0],[102,98,8,8,0],[26,106,8,6,0],[94,106,8,6,0],[34,112,12,4,0],[82,112,12,4,0],[46,116,36,4,0],[46,12,36,4,1],[34,16,46,6,1],[26,22,58,8,1],[18,30,68,16,1],[12,46,68,12,1],[12,58,54,12,1],[12,70,38,12,1],[18,82,26,16,1],[26,98,22,8,1],[34,106,18,6,1],[80,16,14,6,2],[84,22,18,8,2],[86,30,24,16,2],[80,46,36,12,2],[66,58,50,12,2],[50,70,66,12,2],[44,82,66,16,2],[48,98,54,8,2],[52,106,42,6,2],[46,112,36,4,2],[56,32,16,16,2],[56,80,16,16,1]]],
@@ -2618,7 +2644,8 @@
 
         // Saved pixel-art icons reserved for future classes/items
         const SAVED_ICON_DEFS = {
-            Ankh: [['#fbbf24','#fef08a','#f59e0b','#d97706','#38bdf8'], [[46,8,36,8,0],[50,8,28,4,1],[38,14,10,8,0],[80,14,10,8,2],[34,22,10,22,0],[84,22,10,22,2],[40,44,12,8,3],[76,44,12,8,3],[20,52,88,14,0],[24,52,80,4,1],[20,62,88,4,3],[56,52,16,66,2],[56,66,8,52,0],[60,55,8,8,4]]]
+            Ankh: [['#fbbf24','#fef08a','#f59e0b','#d97706','#38bdf8'], [[46,8,36,8,0],[50,8,28,4,1],[38,14,10,8,0],[80,14,10,8,2],[34,22,10,22,0],[84,22,10,22,2],[40,44,12,8,3],[76,44,12,8,3],[20,52,88,14,0],[24,52,80,4,1],[20,62,88,4,3],[56,52,16,66,2],[56,66,8,52,0],[60,55,8,8,4]]],
+            Bow: [['#fef08a','#d97706','#f59e0b','#78350f','#b45309','#e2e8f0'], [[82,8,10,8,0],[72,12,14,10,1],[60,18,16,10,2],[50,26,14,12,1],[42,36,14,14,2],[36,48,14,32,3],[40,54,10,20,4],[42,78,14,14,2],[50,90,14,12,1],[60,100,16,10,2],[72,106,14,10,1],[82,112,10,8,0],[86,14,4,100,5]]]
         };
 
         // Saved pixel-art weapon icons reserved for future weapon icon implementation
@@ -2634,6 +2661,7 @@
             if (resolvedKey === 'Yatiri') resolvedKey = 'Cleric';
             else if (resolvedKey === 'Qurubuti') resolvedKey = 'Knight';
             else if (resolvedKey === 'Aswaran') resolvedKey = 'Lancer';
+            else if (resolvedKey === 'Tequihua') resolvedKey = 'Archer';
             else if (resolvedKey === 'Yuxia' || resolvedKey === 'Yu Yuuxia' || resolvedKey === 'Yu Yuushia') resolvedKey = 'MagicFencer';
             else if (resolvedKey === 'Kanyuxi' || resolvedKey === 'Kanyuu Shi') resolvedKey = 'Geomancer';
             else if (resolvedKey === 'Beast Tamer') resolvedKey = 'BeastTamer';
@@ -2678,7 +2706,8 @@
             Cleric:  { male: true, female: true, neutral: true },
             Knight:  { male: true, female: true, neutral: true },
             Monk:    { male: true, female: true, neutral: true },
-            Lancer:  { male: true, female: true, neutral: true }
+            Lancer:  { male: true, female: true, neutral: true },
+            Archer:  { male: true, female: true, neutral: true }
         };
 
         const READY_SPRITE_CLASSES = {
@@ -2687,7 +2716,8 @@
             Cleric:  { male: true, female: true, neutral: true },
             Knight:  { male: true, female: true, neutral: true },
             Monk:    { male: true, female: true, neutral: true },
-            Lancer:  { male: true, female: true, neutral: true }
+            Lancer:  { male: true, female: true, neutral: true },
+            Archer:  { male: true, female: true, neutral: true }
         };
 
         function isCharacterAssetReady(registryMap, classKey, genderKey = 'neutral') {
@@ -2887,6 +2917,11 @@
                 neutral: { scaleG: 0.80, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: 0.00 }
             },
             Lancer: {
+                male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
+                female:  { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
+                neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
+            },
+            Archer: {
                 male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
                 female:  { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
                 neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
@@ -5530,6 +5565,17 @@
                 tag: 'FEAR',
                 badgeClass: 'bg-violet-950/90 text-violet-200 border-violet-500/70'
             },
+            charm: {
+                id: 'charm',
+                name: 'Charm',
+                type: 'negative',
+                type1: 'negative',
+                type2: 'magic',
+                condition: 'fixed',
+                tag: 'CHARM',
+                badgeClass: 'bg-pink-950/90 text-pink-200 border-pink-400/70',
+                desc: 'Magic negative status (Male ↔ Female, Neutral ↔ Neutral only). Inverts ally/foe perception so the unit acts automatically to attack its own teammates. Breaks when taking physical or basic-attack damage.'
+            },
             sudden_death: {
                 id: 'sudden_death',
                 name: 'Sudden Death',
@@ -6141,7 +6187,7 @@
             if (!unit || isUnitUnconscious(unit) || gameState.phase !== 'battle') return;
             if (!unit.statusTurnCounters || typeof unit.statusTurnCounters !== 'object') return;
 
-            ['haste', 'slow', 'disabled', 'regen', 'mana_shield'].forEach(stKey => {
+            ['haste', 'slow', 'disabled', 'regen', 'mana_shield', 'charm'].forEach(stKey => {
                 if (typeof unit.statusTurnCounters[stKey] !== 'number') return;
                 const nextTurns = unit.statusTurnCounters[stKey] - 1;
                 if (nextTurns <= 0) {
@@ -7969,10 +8015,114 @@
                 allowSelf: false,
                 desc: 'Clears Unconscious (K.O.) from an adjacent unit (Range 1) and restores 50% of their Max HP (rounded up).'
             },
+            smelling_salts: {
+                id: 'smelling_salts',
+                name: 'Smelling Salts',
+                category: 'consumable',
+                level: 0,
+                cost: 25,
+                effectType: 'cure_status',
+                statusToCure: 'charm',
+                targetFilter: 'conscious',
+                allowSelf: true,
+                desc: 'Cures Charm on yourself or an adjacent conscious unit (Range 0–1).'
+            },
             ...syncAllNegativeStatusItems().consumables
         };
 
-        const NEGATIVE_STATUS_KEYS = new Set(['poison', 'paralysis', 'silence', 'undead', 'disabled', 'berserk', 'confused', 'sleep', 'tired', 'exhausted', 'fear', 'sudden_death']);
+        const NEGATIVE_STATUS_KEYS = new Set(['poison', 'paralysis', 'silence', 'undead', 'disabled', 'berserk', 'confused', 'sleep', 'tired', 'exhausted', 'fear', 'charm', 'sudden_death']);
+
+        function hasPlagueDoctorAlchemistTrait(unit) {
+            if (!unit || typeof isUnitDisabled === 'function' && isUnitDisabled(unit)) return false;
+            return CLASSES[unit.class]?.trait?.effect === 'alchemist';
+        }
+
+        function getAlchemistStatusChanceBonusPct(unit) {
+            if (!hasPlagueDoctorAlchemistTrait(unit)) return 0;
+            const overflowPts = Math.max(0, Number(unit.tpOverflow) || 0);
+            const bonusGrads = 3 + (2 * overflowPts);
+            return bonusGrads * 5; // +15% base (+3 grads), +10% (+2 grads) per Overflow point
+        }
+
+        function hasPlagueDoctorAlchemistTrait(unit) {
+            if (!unit || (typeof isUnitDisabled === 'function' && isUnitDisabled(unit))) return false;
+            return CLASSES[unit.class]?.trait?.effect === 'alchemist' ||
+                (typeof getEquippedClassTraits === 'function' && getEquippedClassTraits(unit).some(t => t && t.effect === 'alchemist'));
+        }
+
+        function getAlchemistStatusChanceBonusPct(unit) {
+            if (!hasPlagueDoctorAlchemistTrait(unit)) return 0;
+            const overflowPts = typeof getUnitTpOverflow === 'function'
+                ? getUnitTpOverflow(unit)
+                : Math.max(0, Number(unit.tpOverflow) || 0);
+            const bonusGrads = 3 + (2 * overflowPts);
+            return bonusGrads * 5; // +15% base (+3 grads), +10% (+2 grads) per Overflow point
+        }
+
+        function isUnitCharmed(unit) {
+            return Boolean(unit && !isUnitUnconscious(unit) && hasUnitStatus(unit, 'charm'));
+        }
+
+        function canSourceCharmTarget(sourceUnit, targetUnit) {
+            if (!targetUnit || isUnitUnconscious(targetUnit)) return false;
+            if (!sourceUnit) return true;
+            const resolveGender = (u) => {
+                const raw = String(u?.gender || u?.sex || 'Neutral').trim().toLowerCase();
+                if (raw === 'male' || raw === 'm' || raw === 'man' || raw === 'trans man' || raw === 'masculine') return 'male';
+                if (raw === 'female' || raw === 'f' || raw === 'woman' || raw === 'trans woman' || raw === 'feminine') return 'female';
+                return 'neutral';
+            };
+            const srcGender = resolveGender(sourceUnit);
+            const tgtGender = resolveGender(targetUnit);
+            if (srcGender === 'male') return tgtGender === 'female';
+            if (srcGender === 'female') return tgtGender === 'male';
+            return tgtGender === 'neutral';
+        }
+
+        function applyCharmStatusEffect(sourceUnit, targetUnit, turns = null) {
+            if (!targetUnit || isUnitUnconscious(targetUnit)) return { applied: false, reason: 'invalid' };
+            if (isInherentUnitStatus(targetUnit, 'charm')) return { applied: false, reason: 'inherent' };
+            if (!canSourceCharmTarget(sourceUnit, targetUnit)) {
+                return { applied: false, reason: 'gender_mismatch' };
+            }
+            if (!Array.isArray(targetUnit.statusEffects)) targetUnit.statusEffects = [];
+            if (!targetUnit.statusEffects.includes('charm')) {
+                targetUnit.statusEffects.push('charm');
+            }
+            if (typeof turns === 'number' && turns > 0) {
+                if (!targetUnit.statusTurnCounters || typeof targetUnit.statusTurnCounters !== 'object') {
+                    targetUnit.statusTurnCounters = {};
+                }
+                targetUnit.statusTurnCounters.charm = Math.max(1, Math.round(turns));
+            }
+            recordNegativeStatusApplied(targetUnit, 'charm');
+            if (typeof invalidateCharacterStatsCache === 'function' && targetUnit.id) {
+                invalidateCharacterStatsCache(targetUnit.id);
+            }
+            if (typeof syncSurroundedStatuses === 'function') {
+                syncSurroundedStatuses();
+            }
+            return { applied: true };
+        }
+
+        function breakCharmOnDamage(unit, isPhysicalOrBasic = false) {
+            if (!unit || !isPhysicalOrBasic || !isUnitCharmed(unit)) return false;
+            if (isInherentUnitStatus(unit, 'charm')) return false;
+            removeStatusFromUnit(unit, 'charm');
+            if (unit.statusTurnCounters && Object.prototype.hasOwnProperty.call(unit.statusTurnCounters, 'charm')) {
+                delete unit.statusTurnCounters.charm;
+            }
+            if (typeof invalidateCharacterStatsCache === 'function' && unit.id) {
+                invalidateCharacterStatsCache(unit.id);
+            }
+            if (typeof syncSurroundedStatuses === 'function') {
+                syncSurroundedStatuses();
+            }
+            const msg = `${unit.name} snapped out of Charm after taking damage!`;
+            if (typeof logMessage === 'function') logMessage(msg);
+            if (typeof recordTurnEvent === 'function') recordTurnEvent(msg);
+            return true;
+        }
 
         function isNegativeStatusKey(statusKey) {
             return Boolean(statusKey && NEGATIVE_STATUS_KEYS.has(statusKey));
@@ -18003,6 +18153,7 @@
                     '<strong>Inherent Status Effects:</strong> Status effects that are natural to the unit. Cannot be removed.',
 
                     '<strong>Berserk:</strong> Forces the unit to move toward the closest enemy and attack with a basic attack.',
+                    '<strong>Charm:</strong> Magic negative status (Male ↔ Female, Neutral ↔ Neutral only). Inverts ally/foe perception so the unit acts automatically to attack its own teammates. Breaks when taking physical or basic-attack damage (also cured by <em>Smelling Salts</em>).',
                     '<strong>Blind</strong> halves base hit chance (<code>×0.5</code>) on attacks',
                     '<strong>Confused:</strong> Forces the unit to move toward the closest unit in Manhattan distance (random on tie) and attack with a basic attack.',
                     '<strong>Critical:</strong> Signals the unit has less than 15% HP remaining',
@@ -21008,6 +21159,36 @@
             }, 100);
         }
 
+        function commitPendingMoveIfUnconfirmed(unitOverride = null) {
+            const current = gameState?.turnOrder?.[gameState?.currentTurnIndex ?? 0];
+            const activeUnit = unitOverride || (current && current.type === 'player' ? current.unit : null);
+            const hasUnconfirmedMove = Boolean(
+                (pendingAttackPreview && pendingAttackPreview.isMoveConfirm) ||
+                (activeUnit &&
+                    !activeUnit.hasMoved &&
+                    typeof activeUnit.turnStartX === 'number' &&
+                    typeof activeUnit.turnStartY === 'number' &&
+                    (activeUnit.x !== activeUnit.turnStartX || activeUnit.y !== activeUnit.turnStartY))
+            );
+            if (!hasUnconfirmedMove) return false;
+
+            if (pendingAttackPreview && pendingAttackPreview.isMoveConfirm) {
+                pendingAttackPreview = null;
+            }
+
+            if (activeUnit) {
+                const maxMovesAllowed = getClassMaxMovesPerTurn(activeUnit);
+                const movedZ = syncUnitZ(activeUnit);
+                spendUnitTp(activeUnit, 1);
+                activeUnit.movesUsedThisTurn = (activeUnit.movesUsedThisTurn || 0) + 1;
+                activeUnit.hasMoved = activeUnit.movesUsedThisTurn >= maxMovesAllowed;
+                activeUnit.undoMoveLocked = true;
+                activeUnit.attackedBeforeMove = false;
+                recordTurnEvent(`Moved to (${activeUnit.x}, ${activeUnit.y}, Z:${movedZ}) (-1 TP)`);
+            }
+            return true;
+        }
+
         function hideAttackConfirmBanner() {
             pendingAttackPreview = null;
             const banner = document.getElementById('board-attack-confirm-banner');
@@ -21050,78 +21231,57 @@
             return sorted[0] || fallbackUnit;
         }
 
-        function buildAttackPreviewSummary(attacker, clickedTile, actionSnapshot, targetUnit, hitUnitForLine = null, pierceTargets = null) {
+        function renderConfirmUnitPortraitHtml(unit, flipHorizontal = false) {
+            if (!unit) return '<span class="text-slate-600 text-xs">—</span>';
+            const borderCls = getTeamIconBorderClass(unit);
+            const flipClass = flipHorizontal ? '-scale-x-100' : '';
+            const visualHtml = typeof renderClassChangeVisualHtml === 'function'
+                ? renderClassChangeVisualHtml(unit.class, unit, 'w-12 h-12', {
+                    allowPortrait: true,
+                    allowSprite: false,
+                    bgClass: 'bg-[#18202e]',
+                    borderClass: `border-2 ${borderCls}`
+                })
+                : renderTeamClassIcon(unit);
+            return `<div class="inline-flex items-center justify-center ${flipClass}">${visualHtml}</div>`;
+        }
+
+        function formatUnitInnateElementBadgeHtml(unit) {
+            if (!unit) return '<span class="text-slate-500">—</span>';
+            const elId = typeof getUnitInnateOrGemElementId === 'function' ? getUnitInnateOrGemElementId(unit) : null;
+            const elDef = elId && ELEMENTS[elId] ? ELEMENTS[elId] : null;
+            if (!elDef) return '<span class="text-slate-500">—</span>';
+            return `<span class="px-1.5 py-0.5 rounded border ${elDef.badge} text-[10px] font-mono truncate">${elDef.icon} ${elDef.name}</span>`;
+        }
+
+        function computeTargetPreviewMetrics(attacker, targetUnit, actionSnapshot, overrideLabel = null) {
             const weaponItem = getUnitMainWeaponItem(attacker);
-            const attackName = actionSnapshot
+            const attackName = overrideLabel || (actionSnapshot
                 ? (actionSnapshot.name || 'Attack')
-                : (weaponItem ? weaponItem.name : 'Basic Attack');
+                : (weaponItem ? weaponItem.name : 'Basic Attack'));
 
             const prevAction = gameState.activeActionData;
             gameState.activeActionData = actionSnapshot;
 
-            let actionLabel = attackName;
             let hitPct = 100;
-            let primaryTarget = null;
-            let rangeText = '';
-
-            if (Array.isArray(pierceTargets) && pierceTargets.length > 0) {
-                primaryTarget = pickPrioritizedAreaUnit(pierceTargets, clickedTile, pierceTargets[0]);
-                hitPct = Math.round(
-                    pierceTargets.reduce((sum, t) => sum + calculateHitChance(attacker, t).rawHitChance, 0) / pierceTargets.length
-                );
-                rangeText = typeof formatActionDamageRangeText === 'function'
-                    ? formatActionDamageRangeText(attacker, primaryTarget, actionSnapshot)
-                    : '';
-            } else if (actionSnapshot?.pattern === 'bomb') {
-                const spread = actionSnapshot.spreadRange ?? 1;
-                const blastTiles = getBombAffectedTiles(clickedTile, spread);
-                const allLiving = [
-                    ...getSouthTeamUnits().filter(u => !isUnitUnconscious(u)),
-                    ...gameState.enemies.filter(e => isUnitInBattle(e) && !isUnitUnconscious(e))
-                ];
-                const caught = blastTiles
-                    .map(bt => allLiving.find(u => u.x === bt.x && u.y === bt.y))
-                    .filter(Boolean);
-                primaryTarget = pickPrioritizedAreaUnit(caught, clickedTile, null);
-                hitPct = primaryTarget
-                    ? Math.max(5, calculateHitChance(attacker, primaryTarget).rawHitChance)
-                    : (actionSnapshot.hitChance ?? 100);
-                rangeText = typeof formatActionDamageRangeText === 'function'
-                    ? formatActionDamageRangeText(attacker, primaryTarget, actionSnapshot)
-                    : '';
-            } else if (isRayAction(actionSnapshot)) {
-                const { minRange, maxRange } = getUnitActionRangeBounds(attacker, actionSnapshot);
-                const { hitUnits } = resolveRayTargets(attacker, clickedTile, minRange, maxRange);
-                primaryTarget = pickPrioritizedAreaUnit(hitUnits, clickedTile, null);
-                actionLabel = `${attackName} (Ray)`;
-                hitPct = hitUnits.length > 0
-                    ? Math.round(hitUnits.reduce((sum, u) => sum + Math.max(5, calculateHitChance(attacker, u).rawHitChance), 0) / hitUnits.length)
-                    : (actionSnapshot.hitChance ?? 100);
-                rangeText = typeof formatActionDamageRangeText === 'function'
-                    ? formatActionDamageRangeText(attacker, primaryTarget, actionSnapshot)
-                    : '';
-            } else {
-                primaryTarget = hitUnitForLine || targetUnit || null;
-                if (primaryTarget) {
-                    hitPct = Math.max(5, calculateHitChance(attacker, primaryTarget).rawHitChance);
-                } else if (actionSnapshot && actionSnapshot.hitChance !== undefined) {
-                    hitPct = actionSnapshot.hitChance;
-                }
-                rangeText = typeof formatActionDamageRangeText === 'function'
-                    ? formatActionDamageRangeText(attacker, primaryTarget, actionSnapshot)
-                    : '';
+            if (targetUnit) {
+                hitPct = Math.max(5, calculateHitChance(attacker, targetUnit).rawHitChance);
+            } else if (actionSnapshot && actionSnapshot.hitChance !== undefined) {
+                hitPct = actionSnapshot.hitChance;
             }
+            const rangeText = typeof formatActionDamageRangeText === 'function'
+                ? formatActionDamageRangeText(attacker, targetUnit, actionSnapshot)
+                : '';
 
             gameState.activeActionData = prevAction;
 
-            const isSelfTarget = Boolean(attacker && primaryTarget && attacker.id === primaryTarget.id);
-            const turnIconHtml = renderTeamClassIcon(attacker);
-            const targetIconHtml = isSelfTarget
-                ? turnIconHtml
-                : (primaryTarget ? renderTeamClassIcon(primaryTarget) : '<span class="text-slate-600 text-xs">—</span>');
+            const turnIconHtml = renderConfirmUnitPortraitHtml(attacker, false);
+            const targetIconHtml = renderConfirmUnitPortraitHtml(targetUnit, true);
+            const attackerElementHtml = formatUnitInnateElementBadgeHtml(attacker);
+            const targetElementHtml = formatUnitInnateElementBadgeHtml(targetUnit);
 
-            let affinityText = '';
-            if (primaryTarget) {
+            let damageChangeText = 'Normal (0%)';
+            if (targetUnit) {
                 const isBasicSnap = !actionSnapshot || Boolean(
                     actionSnapshot.isBasic || actionSnapshot.isBasicAttack || actionSnapshot.isBasicPierce || actionSnapshot.isBasicWeaponBomb
                 );
@@ -21134,57 +21294,129 @@
 
                 if (resolvedElId && resolvedElId !== 'heal' && ELEMENTS[resolvedElId]) {
                     const elDef = ELEMENTS[resolvedElId];
-                    const parts = [];
-                    const rawZodiacAndAmulet = getRawUnitElementAffinityGrad(primaryTarget, resolvedElId);
-                    const wuxingModes = getActiveWuXingModesInCombat(attacker, primaryTarget);
-                    const scaledAffinity = getZodiacAndAmuletElementGrad(primaryTarget, resolvedElId, attacker);
-
-                    if (rawZodiacAndAmulet !== 0) {
-                        const sign = rawZodiacAndAmulet > 0 ? `+${rawZodiacAndAmulet}` : `${rawZodiacAndAmulet}`;
-                        parts.push(`Zodiac/Amulet ${sign}`);
-                    }
-                    if (wuxingModes.length > 0 && scaledAffinity !== rawZodiacAndAmulet) {
-                        const wxLabels = wuxingModes.map(w => `Wu Xing (${w.mode})`).join(' + ');
-                        const effSign = scaledAffinity > 0 ? `+${scaledAffinity}` : `${scaledAffinity}`;
-                        parts.push(`${wxLabels} → ${effSign}`);
-                    }
-
+                    const scaledAffinity = getZodiacAndAmuletElementGrad(targetUnit, resolvedElId, attacker);
                     const attSubDelta = getHalfSubmergedElementGradDelta(attacker, resolvedElId, true);
-                    const defSubDelta = getHalfSubmergedElementGradDelta(primaryTarget, resolvedElId, false);
-                    if (attSubDelta !== 0 || defSubDelta !== 0) {
-                        const subSum = attSubDelta + defSubDelta;
-                        parts.push(`Submerged ${subSum > 0 ? `+${subSum}` : subSum}`);
-                    }
-
+                    const defSubDelta = getHalfSubmergedElementGradDelta(targetUnit, resolvedElId, false);
                     let netGrad = scaledAffinity + attSubDelta + defSubDelta;
-                    if (hasInvertedCycleStatus(primaryTarget) && netGrad !== 0) {
+                    if (hasInvertedCycleStatus(targetUnit) && netGrad !== 0) {
                         netGrad = -netGrad;
-                        parts.push(`Inverted Cycle`);
                     }
-
                     const netPct = Math.round(netGrad * 10);
-                    const netLabel = netGrad === 0
-                        ? 'Neutral (0%)'
-                        : `${netGrad > 0 ? `Weak +${netPct}%` : `Resist ${netPct}%`} (${netGrad > 0 ? `+${netGrad}` : netGrad} grad)`;
-                    affinityText = `${elDef.icon} ${elDef.name}: ${netLabel}${parts.length > 0 ? ` [${parts.join(' • ')}]` : ''}`;
+                    damageChangeText = netGrad === 0
+                        ? `${elDef.icon} Neutral (0%)`
+                        : `${elDef.icon} ${netGrad > 0 ? `+${netPct}% Weak` : `${netPct}% Resist`}`;
                 }
             }
 
-            const dmgSuffix = rangeText ? ` • ${rangeText}` : '';
+            return {
+                turnIconHtml,
+                actionName: attackName,
+                targetIconHtml,
+                potentialDamage: rangeText || 'No DMG/Heal',
+                hitChance: `Hit: ${hitPct}%`,
+                attackerElementHtml,
+                targetElementHtml,
+                affinityText: damageChangeText
+            };
+        }
+
+        function buildAttackPreviewSummary(attacker, clickedTile, actionSnapshot, targetUnit, hitUnitForLine = null, pierceTargets = null) {
+            const weaponItem = getUnitMainWeaponItem(attacker);
+            const attackName = actionSnapshot
+                ? (actionSnapshot.name || 'Attack')
+                : (weaponItem ? weaponItem.name : 'Basic Attack');
+
+            let actionLabel = attackName;
+            let targetsList = [];
+
+            if (Array.isArray(pierceTargets) && pierceTargets.length > 0) {
+                targetsList = [...pierceTargets];
+            } else if (actionSnapshot?.pattern === 'bomb') {
+                const spread = actionSnapshot.spreadRange ?? 1;
+                const blastTiles = getBombAffectedTiles(clickedTile, spread);
+                const allLiving = [
+                    ...getSouthTeamUnits().filter(u => !isUnitUnconscious(u)),
+                    ...gameState.enemies.filter(e => isUnitInBattle(e) && !isUnitUnconscious(e))
+                ];
+                targetsList = blastTiles
+                    .map(bt => allLiving.find(u => u.x === bt.x && u.y === bt.y))
+                    .filter(Boolean);
+            } else if (isRayAction(actionSnapshot)) {
+                const { minRange, maxRange } = getUnitActionRangeBounds(attacker, actionSnapshot);
+                const { hitUnits } = resolveRayTargets(attacker, clickedTile, minRange, maxRange);
+                targetsList = Array.isArray(hitUnits) ? [...hitUnits] : [];
+                actionLabel = `${attackName} (Ray)`;
+            } else {
+                const single = hitUnitForLine || targetUnit || null;
+                targetsList = single ? [single] : [];
+            }
+
+            if (targetsList.length > 1) {
+                const firstPrioritized = pickPrioritizedAreaUnit(targetsList, clickedTile, targetsList[0]);
+                if (firstPrioritized) {
+                    targetsList = [firstPrioritized, ...targetsList.filter(u => u.id !== firstPrioritized.id)];
+                }
+            }
+
+            const primaryTarget = targetsList[0] || null;
+            const meta = computeTargetPreviewMetrics(attacker, primaryTarget, actionSnapshot, actionLabel);
             const targetLabel = primaryTarget ? primaryTarget.name : `(${clickedTile.x}, ${clickedTile.y})`;
-            const textFallback = `${actionLabel} on ${targetLabel} with ${hitPct}% chance${dmgSuffix}.`;
+            const textFallback = `${actionLabel} on ${targetLabel} (${meta.hitChance}).`;
 
             return {
                 text: textFallback,
-                meta: {
-                    turnIconHtml,
-                    actionName: actionLabel,
-                    targetIconHtml,
-                    potentialDamage: rangeText || 'No DMG/Heal',
-                    hitChance: `Hit: ${hitPct}%`,
-                    affinityText
-                }
+                attacker,
+                actionSnapshot,
+                actionLabel,
+                targetsList,
+                targetIndex: 0,
+                meta
             };
+        }
+
+        function applyConfirmBannerMeta(meta, totalTargets = 1, currentIndex = 0) {
+            const turnIconEl = document.getElementById('confirm-turn-unit-icon');
+            const actionNameEl = document.getElementById('confirm-action-name');
+            const targetIconEl = document.getElementById('confirm-target-unit-icon');
+            const dmgEl = document.getElementById('confirm-potential-damage');
+            const hitEl = document.getElementById('confirm-hit-chance');
+            const attElBox = document.getElementById('confirm-attacker-element');
+            const tgtElBox = document.getElementById('confirm-target-element');
+            const affEl = document.getElementById('confirm-elemental-affinity');
+            const navRow = document.getElementById('confirm-multi-target-nav');
+
+            if (turnIconEl) turnIconEl.innerHTML = meta.turnIconHtml || '';
+            if (actionNameEl) {
+                const countTag = totalTargets > 1 ? ` (${currentIndex + 1}/${totalTargets})` : '';
+                actionNameEl.innerText = `${meta.actionName || ''}${countTag}`;
+            }
+            if (targetIconEl) targetIconEl.innerHTML = meta.targetIconHtml || '';
+            if (dmgEl) dmgEl.innerText = meta.potentialDamage || '';
+            if (hitEl) hitEl.innerText = meta.hitChance || '';
+            if (attElBox) attElBox.innerHTML = meta.attackerElementHtml || '';
+            if (tgtElBox) tgtElBox.innerHTML = meta.targetElementHtml || '';
+            if (affEl) affEl.innerText = meta.affinityText || '';
+            if (navRow) {
+                navRow.classList.toggle('hidden', totalTargets <= 1);
+            }
+        }
+
+        function cycleConfirmBannerTarget(delta) {
+            if (!pendingAttackPreview || !Array.isArray(pendingAttackPreview.targetsList) || pendingAttackPreview.targetsList.length <= 1) {
+                return;
+            }
+            const len = pendingAttackPreview.targetsList.length;
+            const nextIdx = (pendingAttackPreview.targetIndex + delta + len) % len;
+            pendingAttackPreview.targetIndex = nextIdx;
+            const nextTarget = pendingAttackPreview.targetsList[nextIdx];
+            gameState.highlightedUnitId = nextTarget ? nextTarget.id : null;
+            const updatedMeta = computeTargetPreviewMetrics(
+                pendingAttackPreview.attacker,
+                nextTarget,
+                pendingAttackPreview.actionSnapshot,
+                pendingAttackPreview.actionLabel
+            );
+            applyConfirmBannerMeta(updatedMeta, len, nextIdx);
         }
 
         function showAttackConfirmBanner(summaryInput, executeFn, onCancel = null) {
@@ -21200,37 +21432,38 @@
 
             const isStructured = typeof summaryInput === 'object' && summaryInput !== null && summaryInput.meta;
             const summaryText = isStructured ? summaryInput.text : String(summaryInput || '');
-            pendingAttackPreview = { summaryText, executeFn, onCancel };
+            const targetsList = isStructured && Array.isArray(summaryInput.targetsList) ? summaryInput.targetsList : [];
+            const targetIndex = isStructured ? (summaryInput.targetIndex || 0) : 0;
 
             const currentTurn = gameState.turnOrder?.[gameState.currentTurnIndex];
-            const activeActor = (currentTurn && currentTurn.unit) ? currentTurn.unit : null;
-            const fallbackTurnIcon = renderTeamClassIcon(activeActor);
+            const activeActor = (isStructured && summaryInput.attacker)
+                ? summaryInput.attacker
+                : ((currentTurn && currentTurn.unit) ? currentTurn.unit : null);
 
+            pendingAttackPreview = {
+                summaryText,
+                executeFn,
+                onCancel,
+                attacker: activeActor,
+                actionSnapshot: isStructured ? summaryInput.actionSnapshot : null,
+                actionLabel: isStructured ? summaryInput.actionLabel : summaryText,
+                targetsList,
+                targetIndex
+            };
+
+            const fallbackTurnIcon = renderConfirmUnitPortraitHtml(activeActor, false);
             const meta = isStructured ? summaryInput.meta : {
                 turnIconHtml: fallbackTurnIcon,
                 actionName: summaryText,
                 targetIconHtml: '<span class="text-slate-600 text-xs">—</span>',
                 potentialDamage: '',
-                hitChance: ''
+                hitChance: '',
+                attackerElementHtml: formatUnitInnateElementBadgeHtml(activeActor),
+                targetElementHtml: '<span class="text-slate-500">—</span>',
+                affinityText: ''
             };
 
-            const turnIconEl = document.getElementById('confirm-turn-unit-icon');
-            const actionNameEl = document.getElementById('confirm-action-name');
-            const targetIconEl = document.getElementById('confirm-target-unit-icon');
-            const dmgEl = document.getElementById('confirm-potential-damage');
-            const hitEl = document.getElementById('confirm-hit-chance');
-            const affEl = document.getElementById('confirm-elemental-affinity');
-
-            if (turnIconEl) turnIconEl.innerHTML = meta.turnIconHtml || '';
-            if (actionNameEl) actionNameEl.innerText = meta.actionName || summaryText;
-            if (targetIconEl) targetIconEl.innerHTML = meta.targetIconHtml || '';
-            if (dmgEl) dmgEl.innerText = meta.potentialDamage || '';
-            if (hitEl) hitEl.innerText = meta.hitChance || '';
-            if (affEl) {
-                affEl.innerText = meta.affinityText || '';
-                affEl.classList.toggle('hidden', !meta.affinityText);
-            }
-
+            applyConfirmBannerMeta(meta, targetsList.length, targetIndex);
             banner.classList.remove('hidden');
         }
 
@@ -21241,6 +21474,7 @@
             if (!banner || !moveBody) return;
 
             pendingAttackPreview = {
+                isMoveConfirm: true,
                 summaryText: `Confirm movement? (${x}, ${y}, Z:${z})`,
                 executeFn,
                 onCancel
@@ -30191,7 +30425,10 @@
 
         function getConsumableTargetTiles(caster, item) {
             const tiles = [];
-            const maxItemRange = 1 + ((caster && typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(caster, 'surgical_gloves')) ? 1 : 0);
+            const baseItemRange = hasPlagueDoctorAlchemistTrait(caster)
+                ? Math.max(1, getUnitActionRangeBounds(caster, null).maxRange)
+                : 1;
+            const maxItemRange = baseItemRange + ((caster && typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(caster, 'surgical_gloves')) ? 1 : 0);
             for (let y = Math.max(0, caster.y - maxItemRange); y <= Math.min(GRID_SIZE - 1, caster.y + maxItemRange); y++) {
                 for (let x = Math.max(0, caster.x - maxItemRange); x <= Math.min(GRID_SIZE - 1, caster.x + maxItemRange); x++) {
                     const dist = Math.abs(x - caster.x) + Math.abs(y - caster.y);
@@ -30208,6 +30445,9 @@
             const current = gameState.turnOrder?.[0] || gameState.turnOrder?.[gameState.currentTurnIndex];
             if (!current || (current.type !== 'player' && current.unit?.faction !== 'player') || current.unit.hasAttacked) return;
             const itemUser = current.unit;
+            if (commitPendingMoveIfUnconfirmed(itemUser)) {
+                hideAttackConfirmBanner();
+            }
             if (typeof isUnitDisabled === 'function' && isUnitDisabled(itemUser)) {
                 logMessage(`${itemUser.name} is Disabled and cannot use items, skills, or basic attacks!`);
                 return;
@@ -31911,6 +32151,9 @@
             const current = gameState.turnOrder?.[0] || gameState.turnOrder?.[gameState.currentTurnIndex];
             if (!current || (current.type !== 'player' && current.unit?.faction !== 'player') || current.unit.hasAttacked) return;
             const summonerUnit = current.unit;
+            if (commitPendingMoveIfUnconfirmed(summonerUnit)) {
+                hideAttackConfirmBanner();
+            }
             const activeActor = summonerUnit;
             const originActor = activeActor;
             if (typeof isUnitDisabled === 'function' && isUnitDisabled(activeActor)) {
@@ -32526,21 +32769,18 @@
                 updateCommandsTab();
 
                 const prioritizedAuraTarget = pickPrioritizedAreaUnit(targets, { x: originActor.x, y: originActor.y }, targets[0] || null);
-                const isSelfAuraTarget = Boolean(prioritizedAuraTarget && prioritizedAuraTarget.id === originActor.id);
-                const turnAuraIcon = renderTeamClassIcon(originActor);
-                const targetAuraIcon = isSelfAuraTarget ? turnAuraIcon : renderTeamClassIcon(prioritizedAuraTarget);
-                const auraRangeText = typeof formatActionDamageRangeText === 'function'
-                    ? formatActionDamageRangeText(originActor, prioritizedAuraTarget, actionData)
-                    : '';
+                const orderedAuraTargets = prioritizedAuraTarget
+                    ? [prioritizedAuraTarget, ...targets.filter(t => t.id !== prioritizedAuraTarget.id)]
+                    : [...targets];
+                const auraLabel = `${actionData.name} (Range ${minR}–${maxR})`;
                 const summary = {
                     text: `${actionData.name} on ${targets.map(t => t.name).join(', ')} (Range ${minR}–${maxR}).`,
-                    meta: {
-                        turnIconHtml: turnAuraIcon,
-                        actionName: `${actionData.name} (Range ${minR}–${maxR})`,
-                        targetIconHtml: targetAuraIcon,
-                        potentialDamage: auraRangeText || 'No DMG/Heal',
-                        hitChance: `Hit: ${actionData.hitChance ?? 100}%`
-                    }
+                    attacker: originActor,
+                    actionSnapshot: actionData,
+                    actionLabel: auraLabel,
+                    targetsList: orderedAuraTargets,
+                    targetIndex: 0,
+                    meta: computeTargetPreviewMetrics(originActor, prioritizedAuraTarget, actionData, auraLabel)
                 };
                 showAttackConfirmBanner(summary, () => {
                     gameState.selectedAction = null;
@@ -32614,21 +32854,18 @@
                 updateCommandsTab();
                 const fieldCenter = getBoardCenterTile();
                 const prioritizedFieldTarget = pickPrioritizedAreaUnit(validFieldTargets, fieldCenter, validFieldTargets[0] || null);
-                const isSelfFieldTarget = Boolean(prioritizedFieldTarget && prioritizedFieldTarget.id === originActor.id);
-                const turnFieldIcon = renderTeamClassIcon(originActor);
-                const targetFieldIcon = isSelfFieldTarget ? turnFieldIcon : renderTeamClassIcon(prioritizedFieldTarget);
-                const rangeText = typeof formatActionDamageRangeText === 'function'
-                    ? formatActionDamageRangeText(originActor, prioritizedFieldTarget, actionData)
-                    : '';
+                const orderedFieldTargets = prioritizedFieldTarget
+                    ? [prioritizedFieldTarget, ...validFieldTargets.filter(t => t.id !== prioritizedFieldTarget.id)]
+                    : [...validFieldTargets];
+                const fieldLabel = `${actionData.name} (Field)`;
                 const summary = {
-                    text: `${actionData.name} on Field (${validFieldTargets.length} targets)${rangeText ? ` • ${rangeText}` : ''}.`,
-                    meta: {
-                        turnIconHtml: turnFieldIcon,
-                        actionName: `${actionData.name} (Field)`,
-                        targetIconHtml: targetFieldIcon,
-                        potentialDamage: rangeText || 'No DMG/Heal',
-                        hitChance: `Hit: ${actionData.hitChance ?? 100}%`
-                    }
+                    text: `${actionData.name} on Field (${validFieldTargets.length} targets).`,
+                    attacker: originActor,
+                    actionSnapshot: actionData,
+                    actionLabel: fieldLabel,
+                    targetsList: orderedFieldTargets,
+                    targetIndex: 0,
+                    meta: computeTargetPreviewMetrics(originActor, prioritizedFieldTarget, actionData, fieldLabel)
                 };
                 showAttackConfirmBanner(summary, () => {
                     const outcomeText = executeFieldAoE(originActor, actionData);
@@ -32771,6 +33008,9 @@
             const current = gameState.turnOrder[gameState.currentTurnIndex];
             if (!current || current.type !== 'player' || current.unit.hasAttacked) return;
             const unit = current.unit;
+            if (commitPendingMoveIfUnconfirmed(unit)) {
+                hideAttackConfirmBanner();
+            }
             if (typeof isUnitDisabled === 'function' && isUnitDisabled(unit)) {
                 logMessage(`${unit.name} is Disabled and cannot use basic attacks, skills, or items!`);
                 return;
@@ -32806,18 +33046,18 @@
                     updateCommandsTab();
 
                     const prioritizedTarget = pickPrioritizedAreaUnit(targets, { x: unit.x, y: unit.y }, targets[0] || null);
-                    const rangeText = typeof formatActionDamageRangeText === 'function'
-                        ? formatActionDamageRangeText(unit, prioritizedTarget, basicBombAct)
-                        : '';
+                    const orderedTargets = prioritizedTarget
+                        ? [prioritizedTarget, ...targets.filter(t => t.id !== prioritizedTarget.id)]
+                        : [...targets];
+                    const harpLabel = `${basicBombAct.name} (Range ${minR}–${maxR})`;
                     const summary = {
                         text: `${basicBombAct.name} on ${targets.map(t => t.name).join(', ')} (Range ${minR}–${maxR}).`,
-                        meta: {
-                            turnIconHtml: renderTeamClassIcon(unit),
-                            actionName: `${basicBombAct.name} (Range ${minR}–${maxR})`,
-                            targetIconHtml: renderTeamClassIcon(prioritizedTarget),
-                            potentialDamage: rangeText || 'No DMG/Heal',
-                            hitChance: `Hit: ${basicBombAct.hitChance ?? 100}%`
-                        }
+                        attacker: unit,
+                        actionSnapshot: basicBombAct,
+                        actionLabel: harpLabel,
+                        targetsList: orderedTargets,
+                        targetIndex: 0,
+                        meta: computeTargetPreviewMetrics(unit, prioritizedTarget, basicBombAct, harpLabel)
                     };
                     showAttackConfirmBanner(summary, () => {
                         gameState.selectedAction = null;
@@ -32875,11 +33115,12 @@
             updateCommandsTab();
         }
 
-         
-
         function skipTurnAction() {
             const current = gameState.turnOrder[gameState.currentTurnIndex];
             if (!current || current.type !== 'player') return;
+            if (commitPendingMoveIfUnconfirmed(current.unit)) {
+                hideAttackConfirmBanner();
+            }
 
             // If already choosing facing, clicking End Turn again keeps current facing and ends turn
             if (gameState.selectedAction === 'facing') {
@@ -33565,7 +33806,7 @@
                     return;
                 }
 
-                const isFrenzied = hasUnitStatus(current.unit, 'berserk') || hasUnitStatus(current.unit, 'confused') || hasUnitStatus(current.unit, 'fear');
+                const isFrenzied = hasUnitStatus(current.unit, 'berserk') || hasUnitStatus(current.unit, 'confused') || hasUnitStatus(current.unit, 'fear') || isUnitCharmed(current.unit);
                 if (current.type === 'enemy' || current.type === 'south_ai' || isFrenzied) {
                     const scheduledTurnGen = activeTurnGenerationId;
                     updateCommandsTab();
@@ -34154,7 +34395,10 @@
 
             if (!chosenItem || !itemTarget) return null;
 
-            const aiItemRange = 1 + (typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(enemy, 'surgical_gloves') ? 1 : 0);
+            const baseAiItemRange = hasPlagueDoctorAlchemistTrait(enemy)
+                ? Math.max(1, getUnitActionRangeBounds(enemy, null).maxRange)
+                : 1;
+            const aiItemRange = baseAiItemRange + (typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(enemy, 'surgical_gloves') ? 1 : 0);
             const validMoveTile = candidateTiles.find(t =>
                 isTargetInActionRange(t, itemTarget.x, itemTarget.y, aiItemRange, 'diagonal', chosenItem.allowSelf ? 0 : 1)
             );
@@ -34383,7 +34627,12 @@
             const isNorthEnemy = enemy.faction === 'enemy';
 
             const teamMind = getAiTeamMindController(isNorthEnemy);
-            const isAllyUnit = (u) => isNorthEnemy ? (u.faction === 'enemy') : (u.faction !== 'enemy');
+            const isAllyUnit = (u) => {
+                if (!u) return false;
+                if (u.id === enemy.id) return true;
+                const sameOriginalSide = isNorthEnemy ? (u.faction === 'enemy') : (u.faction !== 'enemy');
+                return isUnitCharmed(enemy) ? !sameOriginalSide : sameOriginalSide;
+            };
 
             const getLivingSideUnits = (alliesOnly) => {
                 const pool = alliesOnly
@@ -34395,15 +34644,27 @@
             const isBerserk = hasUnitStatus(enemy, 'berserk');
             const isConfused = hasUnitStatus(enemy, 'confused');
             const isFeared = hasUnitStatus(enemy, 'fear');
+            const isCharmed = isUnitCharmed(enemy);
+
+            // When Charmed, faction perception is inverted: original allies are perceived as foes, and original foes are perceived as allies
+            const perceivedOpponentsRaw = isCharmed
+                ? getLivingSideUnits(true).filter(u => u && u.id !== enemy.id)
+                : getLivingSideUnits(false);
+            const perceivedAlliesRaw = isCharmed
+                ? [enemy, ...getLivingSideUnits(false)]
+                : getLivingSideUnits(true);
 
             const allBoardOpponents = isConfused
                 ? [...getLivingSideUnits(false), ...getLivingSideUnits(true)].filter(u => u && u.id !== enemy.id && !isUnitUnconscious(u))
-                : getLivingSideUnits(false);
-            if (allBoardOpponents.length === 0) return;
+                : perceivedOpponentsRaw;
+            if (allBoardOpponents.length === 0) {
+                finishEnemyTurn(false);
+                return;
+            }
 
             // AI perceives all living opponents on the field (including invisible ones) and full status-box details
             const deployed = [...allBoardOpponents];
-            const allyPool = getLivingSideUnits(true);
+            const allyPool = perceivedAlliesRaw;
             const manualHealPool = [...allyPool];
             const enemyIsParalyzed = isUnitParalyzed(enemy);
             const enemyIsDisabled = (typeof isUnitDisabled === 'function' && isUnitDisabled(enemy)) || hasUnitStatus(enemy, 'sleep');
@@ -36934,7 +37195,8 @@
             if (unitA.id === unitB.id) return true;
             const aIsNorth = unitA.faction === 'enemy';
             const bIsNorth = unitB.faction === 'enemy';
-            return aIsNorth === bIsNorth;
+            const rawSameTeam = aIsNorth === bIsNorth;
+            return isUnitCharmed(unitA) ? !rawSameTeam : rawSameTeam;
         }
 
         function calculateHitChance(attacker, defender) {
@@ -38516,6 +38778,8 @@
                             if (typeof clearCoverOnHit === 'function') clearCoverOnHit(defender);
                             if (typeof removeMistBodyStatus === 'function') removeMistBodyStatus(defender, 'took damage');
                             if (typeof wakeUnitFromSleep === 'function') wakeUnitFromSleep(defender, 'took damage');
+                            const isPhysOrBasicHit = Boolean(isBasicAttack || !isMagic || isPhysicalBasicOrSkillAction(attacker, gameState.activeActionData));
+                            if (typeof breakCharmOnDamage === 'function') breakCharmOnDamage(defender, isPhysOrBasicHit);
                             if (defender && !isUnitUnconscious(defender) && typeof hasEquippedPassiveEffect === 'function' && hasEquippedPassiveEffect(defender, 'ninpou_kazumigaeshi') && typeof grantMistBodyStatus === 'function') {
                                 pendingCounterSequenceQueue.push({
                                     counterUnit: defender,
@@ -38605,10 +38869,11 @@
                             }
                         }
 
+                        const alchemistStatusBonusPct = getAlchemistStatusChanceBonusPct(attacker);
                         const equippedVial = getEquippedVialAccessory(attacker);
                         const hasPurePhysicalWeapon = Boolean(weaponType && effectiveWeaponDmgType === 'physical');
                         if (isBasicAttack && hasPurePhysicalWeapon && equippedVial && !isUnitUnconscious(defender)) {
-                            const chance = equippedVial.inflictChance || 0;
+                            const chance = Math.min(100, (equippedVial.inflictChance || 0) + alchemistStatusBonusPct);
                             const statusKey = equippedVial.vialStatus;
                             if (chance > 0 && statusKey && (Math.random() * 100) < chance) {
                                 const coatRes = shouldPreventInflictedStatusWithCoating(defender, statusKey, true);
@@ -38638,9 +38903,22 @@
                                 (equippedWpnId === 'bow' ? activeActForStatus.bowInflictStatus : null) ||
                                 (equippedWpnId === 'crossbow' ? activeActForStatus.crossbowInflictStatus : null))
                             : null;
-                        if (skillStatusKey && !isUnitUnconscious(defender)) {
+                        const skillStatusBaseChance = activeActForStatus?.statusChance ?? 100;
+                        const effectiveSkillStatusChance = Math.min(100, skillStatusBaseChance + alchemistStatusBonusPct);
+                        const skillStatusRolled = effectiveSkillStatusChance >= 100 || (Math.random() * 100) < effectiveSkillStatusChance;
+                        if (skillStatusKey && skillStatusRolled && !isUnitUnconscious(defender)) {
+                            if (skillStatusKey === 'charm') {
+                                const charmTurns = typeof activeActForStatus?.inflictStatusTurns === 'number'
+                                    ? activeActForStatus.inflictStatusTurns
+                                    : null;
+                                const charmRes = applyCharmStatusEffect(attacker, defender, charmTurns);
+                                if (!charmRes.applied && charmRes.reason === 'gender_mismatch') {
+                                    recordTurnEvent(`${attacker.name}'s Charm had no effect on ${defender.name} (incompatible gender).`);
+                                }
+                            } else {
+                            const isPhysInflict = isPhysicalBasicOrSkillAction(attacker, activeActForStatus);
                             const coatRes = typeof shouldPreventInflictedStatusWithCoating === 'function'
-                                ? shouldPreventInflictedStatusWithCoating(defender, skillStatusKey, true)
+                                ? shouldPreventInflictedStatusWithCoating(defender, skillStatusKey, isPhysInflict)
                                 : { prevented: false, coatingItem: null };
                             if (!coatRes.prevented) {
                                 if (skillStatusKey === 'undead' && typeof removeSurvivorStatus === 'function') {
@@ -38661,6 +38939,7 @@
                                 if (typeof invalidateCharacterStatsCache === 'function' && defender.id) {
                                     invalidateCharacterStatsCache(defender.id);
                                 }
+                            }
                             }
                         }
                     }
