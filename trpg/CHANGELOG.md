@@ -1,5 +1,13 @@
 # Tactical RPG — Changelog
 
+## v0.13.0 — 2026-12-24
+
+### Classes & Skills
+* **Plague Doctor Tier 1 Passives:** Added three Tier 1 passives to the **Plague Doctor** skill tree:
+  * **Physiology** (`1 SP`, Passive): Increases the maximum range of consumable items by `+1` (applies to both standard item usage and item-using skills).
+  * **Miasma** (`2 SP`, Counter Passive): When hit by a physical attack, inflicts the unit's equipped **Vial** status effect on all adjacent units.
+  * **Auto-Potion** (`4 SP`, Counter Passive): Replaces *Herbalism*; when hit by any damaging attack while below `50%` HP, automatically uses the lowest-level healing **Potion** available in the stash.
+
 ## v0.12.0 — 2026-12-23
 
 ### Classes, Status Effects & Items
