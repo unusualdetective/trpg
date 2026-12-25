@@ -1724,13 +1724,13 @@
             <div class="px-5 py-3 border-b border-[#1e2637] bg-[#0c0f17] flex items-center justify-between gap-2 shrink-0">
                 <div>
                     <h2 class="font-bold text-base text-amber-400 title-font">Image Gallery</h2>
-                    <p class="text-[11px] text-slate-400">Browse character portraits, class icons, and element art.</p>
+                    <p class="text-[11px] text-slate-400">Browse character portraits, battle backgrounds, and element art.</p>
                 </div>
                 <button type="button" onclick="closeImageGalleryModal()" class="px-3 py-1 bg-rose-950/90 hover:bg-rose-900 text-rose-200 border border-rose-500/60 rounded-lg text-xs font-bold transition">Close</button>
             </div>
             <div class="px-5 py-2.5 bg-[#121722] border-b border-[#1e2637] flex flex-wrap items-center gap-2 text-xs shrink-0">
                 <button type="button" id="gal-tab-portraits" onclick="setImageGalleryTab('portraits')" class="px-3 py-1.5 rounded-lg font-bold bg-amber-600 text-white border border-amber-400/50 transition">Portraits</button>
-                <button type="button" id="gal-tab-classes" onclick="setImageGalleryTab('classes')" class="px-3 py-1.5 rounded-lg font-semibold bg-[#18202e] text-slate-300 border border-[#2d3a52] transition">Class Icons</button>
+                <button type="button" id="gal-tab-backgrounds" onclick="setImageGalleryTab('backgrounds')" class="px-3 py-1.5 rounded-lg font-semibold bg-[#18202e] text-slate-300 border border-[#2d3a52] transition">Backgrounds</button>
                 <button type="button" id="gal-tab-elements" onclick="setImageGalleryTab('elements')" class="px-3 py-1.5 rounded-lg font-semibold bg-[#18202e] text-slate-300 border border-[#2d3a52] transition">Elements &amp; Zodiac</button>
             </div>
             <div id="image-gallery-modal-body" class="flex-1 min-h-0 overflow-y-auto p-4 bg-[#0e121b] space-y-3 text-xs"></div>
@@ -1751,6 +1751,20 @@
                 <button type="button" onclick="closePortraitDetailModal()" class="px-3 py-1 bg-rose-950/90 hover:bg-rose-900 text-rose-200 border border-rose-500/60 rounded-lg text-xs font-bold transition shrink-0">Close</button>
             </div>
             <div id="portrait-detail-body" class="p-4 bg-[#0e121b] space-y-3 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- Background Lightbox Modal -->
+    <div id="background-detail-modal" onclick="if(event.target===this)closeBackgroundDetailModal()" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="bg-[#121722] border border-[#2d3a52] rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3 border-b border-[#1e2637] bg-[#0c0f17] flex items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                    <h3 id="background-detail-title" class="font-bold text-base text-amber-400 title-font truncate">Battle Background</h3>
+                    <p id="background-detail-subtitle" class="text-[11px] text-slate-400 truncate"></p>
+                </div>
+                <button type="button" onclick="closeBackgroundDetailModal()" class="px-3 py-1 bg-rose-950/90 hover:bg-rose-900 text-rose-200 border border-rose-500/60 rounded-lg text-xs font-bold transition shrink-0">Close</button>
+            </div>
+            <div id="background-detail-body" class="p-4 bg-[#0e121b] space-y-3 text-xs overflow-y-auto"></div>
         </div>
     </div>
 
@@ -2024,6 +2038,7 @@
                 allowedArmor: ['light'],
                 allowedOffHands: ['bead'],
                 requires: { class: 'Cleric', level: 2 },
+                mods: { patk: -1, matk: 1 }
             },
             PlagueDoctor: {
                 name: 'Plague Doctor',
@@ -2921,6 +2936,12 @@
                 neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
             },
             Archer: {
+                male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
+                female:  { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
+                neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
+            },
+
+            Mage: {
                 male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
                 female:  { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
                 neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
@@ -27811,7 +27832,7 @@
             classKey: 'Fighter',
             gender: 'Female',
             animState: 'walk',
-            facing: 'S'
+            facing: 'E'
         };
         let portraitDetailAnimFrameId = null;
 
@@ -27820,7 +27841,7 @@
                 classKey: classKey || 'Fighter',
                 gender: gender || 'Female',
                 animState: 'walk',
-                facing: 'S'
+                facing: 'E'
             };
             const modal = document.getElementById('portrait-detail-modal');
             if (modal) {
@@ -28005,6 +28026,7 @@
 
         function closeImageGalleryModal() {
             closePortraitDetailModal();
+            closeBackgroundDetailModal();
             const modal = document.getElementById('image-gallery-modal');
             if (modal) {
                 modal.classList.add('hidden');
@@ -28012,9 +28034,109 @@
             }
         }
 
+        let galleryPortraitSectionStates = {};
+        let galleryBackgroundSectionStates = {};
+
+        function toggleGalleryPortraitSection(clsKey) {
+            galleryPortraitSectionStates[clsKey] = !galleryPortraitSectionStates[clsKey];
+            renderImageGalleryModal();
+        }
+
+        function toggleGalleryBackgroundSection(bgId) {
+            galleryBackgroundSectionStates[bgId] = !galleryBackgroundSectionStates[bgId];
+            renderImageGalleryModal();
+        }
+
+        function getGalleryBackgroundLabels() {
+            return {
+                dark: 'Dark (Void)',
+                sky: 'Sky',
+                forest: 'Forest',
+                desert: 'Desert',
+                mountain: 'Mountain',
+                river: 'River',
+                volcano: 'Volcano',
+                ruins: 'Ruins',
+                village: 'Village',
+                castle: 'Castle',
+                candy_land: 'Candy Land',
+                underwater: 'Underwater',
+                airship: 'Airship'
+            };
+        }
+
+        function getGalleryBackgroundStyles() {
+            return {
+                dark: 'background: #090c13;',
+                sky: 'background: linear-gradient(180deg, #1d4ed8 0%, #38bdf8 60%, #bae6fd 100%);',
+                forest: 'background: linear-gradient(180deg, #052e16 0%, #14532d 55%, #166534 100%);',
+                desert: 'background: linear-gradient(180deg, #7c2d12 0%, #ea580c 45%, #f59e0b 78%, #fde68a 100%);',
+                mountain: 'background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 55%, #64748b 100%);',
+                river: 'background: linear-gradient(180deg, #0c4a6e 0%, #0284c7 48%, #166534 75%, #0369a1 100%);',
+                volcano: 'background: linear-gradient(180deg, #180909 0%, #450a0a 50%, #991b1b 82%, #ea580c 100%);',
+                ruins: 'background: linear-gradient(180deg, #131c2e 0%, #1e293b 55%, #334155 100%);',
+                village: 'background: linear-gradient(180deg, #1e3a5f 0%, #60a5fa 55%, #3f6212 100%);',
+                castle: 'background: linear-gradient(180deg, #171929 0%, #2e2a4a 55%, #475569 100%);',
+                candy_land: 'background: linear-gradient(180deg, #831843 0%, #ec4899 48%, #f9a8d4 80%, #fef08a 100%);',
+                underwater: 'background: linear-gradient(180deg, #083344 0%, #0e7490 42%, #155e75 78%, #042f2e 100%);',
+                airship: 'background: linear-gradient(180deg, #1e3a8a 0%, #0284c7 45%, #7dd3fc 78%, #e0f2fe 100%);'
+            };
+        }
+
+        function openBackgroundDetailModal(bgId, timeKey = 'day') {
+            const modal = document.getElementById('background-detail-modal');
+            const titleEl = document.getElementById('background-detail-title');
+            const subEl = document.getElementById('background-detail-subtitle');
+            const bodyEl = document.getElementById('background-detail-body');
+            if (!modal || !bodyEl) return;
+
+            const labels = getGalleryBackgroundLabels();
+            const styles = getGalleryBackgroundStyles();
+            const bgLabel = labels[bgId] || bgId;
+            const isNight = timeKey === 'night';
+            const timeLabel = isNight ? '🌙 Night' : '☀️ Day';
+            const srcPath = getBattleBackgroundAssetPath(bgId, timeKey);
+            const gradCss = styles[bgId] || 'background: #090c13;';
+
+            if (titleEl) titleEl.innerText = `${bgLabel} — ${timeLabel}`;
+            if (subEl) subEl.innerText = srcPath || `Built-in procedural background (${bgId})`;
+
+            bodyEl.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="openBackgroundDetailModal('${bgId}', 'day')" class="px-3 py-1 rounded-lg font-bold text-xs border transition ${!isNight ? 'bg-amber-600 text-white border-amber-400/60' : 'bg-[#18202e] text-slate-300 border-[#2d3a52]'}">☀️ Day</button>
+                        <button type="button" onclick="openBackgroundDetailModal('${bgId}', 'night')" class="px-3 py-1 rounded-lg font-bold text-xs border transition ${isNight ? 'bg-sky-700 text-white border-sky-400/60' : 'bg-[#18202e] text-slate-300 border-[#2d3a52]'}">🌙 Night</button>
+                    </div>
+                    <span class="text-[11px] text-slate-400 sm:hidden">Swipe sideways to pan ⇄</span>
+                </div>
+                <div class="w-full overflow-x-auto touch-pan-x rounded-xl border border-[#2d3a52] bg-[#090c13]">
+                    ${srcPath
+                        ? `<div class="min-w-[640px] sm:min-w-0 w-full flex items-center justify-center relative" style="${gradCss}">
+                               <img src="${srcPath}" alt="${bgLabel} ${timeLabel}" class="w-full h-auto max-h-[65vh] object-contain block" style="image-rendering: pixelated;">
+                           </div>`
+                        : `<div class="min-w-[640px] sm:min-w-0 w-full h-[52vh] relative flex items-center justify-center" style="${gradCss}">
+                               ${isNight ? `<div class="absolute inset-0 bg-indigo-950/35 pointer-events-none"></div>` : ''}
+                               <span class="px-3 py-1 rounded-lg bg-black/70 border border-white/15 font-mono text-xs text-slate-200">${bgLabel} (${timeLabel} — Procedural)</span>
+                           </div>`
+                    }
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+        }
+
+        function closeBackgroundDetailModal() {
+            const modal = document.getElementById('background-detail-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }
+        }
+
         function setImageGalleryTab(tabKey) {
-            activeImageGalleryTab = tabKey || 'portraits';
-            ['portraits', 'classes', 'elements'].forEach(k => {
+            activeImageGalleryTab = (tabKey === 'classes' || !tabKey) ? 'portraits' : tabKey;
+            ['portraits', 'backgrounds', 'elements'].forEach(k => {
                 const btn = document.getElementById(`gal-tab-${k}`);
                 if (!btn) return;
                 btn.className = k === activeImageGalleryTab
@@ -28029,67 +28151,116 @@
             if (!bodyEl) return;
 
             if (activeImageGalleryTab === 'portraits') {
-                const entries = Object.entries(PORTRAIT_CATALOG_DEFS || {});
+                const classKeys = typeof getSortedClassKeys === 'function' ? getSortedClassKeys(CLASSES) : Object.keys(CLASSES);
+                const entries = classKeys
+                    .filter(k => k !== 'Trainee')
+                    .map(clsKey => [clsKey, PORTRAIT_CATALOG_DEFS?.[clsKey] || null]);
+
                 if (entries.length === 0) {
-                    bodyEl.innerHTML = '<div class="text-slate-400 italic text-center py-6">No portraits registered in PORTRAIT_CATALOG_DEFS.</div>';
+                    bodyEl.innerHTML = '<div class="text-slate-400 italic text-center py-6">No classes found.</div>';
                     return;
                 }
-                bodyEl.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">` + entries.map(([clsKey, pDef]) => {
+                bodyEl.innerHTML = `<div class="space-y-2.5">` + entries.map(([clsKey, pDef]) => {
                     const clsDef = CLASSES[clsKey] || {};
                     const clsLabel = clsDef.name || clsKey;
                     const type3Label = clsDef.tertiaryRole || clsDef.primaryRole || '';
                     const headerIcon = renderClassSymbolIcon(clsKey, { className: 'w-6 h-6 rounded bg-[#121722] border border-[#2d3a52] p-0.5' });
-                    const genders = [
-                        { key: 'female', label: 'Female' },
-                        { key: 'male', label: 'Male' },
-                        { key: 'neutral', label: 'Neutral' }
-                    ];
-                    const cards = genders.map(g => {
-                        const raw = typeof pDef === 'string' ? pDef : (pDef?.[g.key] || '');
-                        const src = raw ? resolvePortraitAssetPath(raw) : '';
-                        const iconFb = renderClassSymbolIcon(clsKey, { className: 'w-12 h-12 p-1.5' });
-                        return `
-                            <button type="button" onclick="openPortraitDetailModal('${clsKey}', '${g.label}')" class="bg-[#121722] hover:bg-[#1a2233] border border-[#1e2637] hover:border-amber-400/70 rounded-lg p-2 flex flex-col items-center gap-1.5 text-center transition cursor-pointer">
-                                <div class="w-16 h-16 rounded-lg bg-[#090c13] border border-[#2d3a52] overflow-hidden flex items-center justify-center">
-                                    ${src ? `<img src="${src}" alt="${clsLabel} ${g.label}" class="w-full h-full object-cover" style="image-rendering: pixelated;" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-                                    <span class="hidden inline-flex items-center justify-center w-full h-full">${iconFb}</span>` : `<span class="inline-flex items-center justify-center w-full h-full opacity-50">${iconFb}</span>`}
-                                </div>
-                                <div class="font-semibold text-slate-200 text-[11px]">${g.label}</div>
-                                <div class="text-[10px] font-mono text-slate-400 truncate max-w-full">${raw || 'Fallback'}</div>
-                            </button>
-                        `;
-                    }).join('');
+                    const isOpen = Boolean(galleryPortraitSectionStates[clsKey]);
+                    const hasSpr = hasDedicatedClassSprite(clsKey);
+                    const hasPort = Boolean(pDef);
+
+                    let bodyHtml = '';
+                    if (isOpen) {
+                        const genders = [
+                            { key: 'female', label: 'Female' },
+                            { key: 'male', label: 'Male' },
+                            { key: 'neutral', label: 'Neutral' }
+                        ];
+                        const cards = genders.map(g => {
+                            const raw = typeof pDef === 'string' ? pDef : (pDef?.[g.key] || '');
+                            const src = raw ? resolvePortraitAssetPath(raw) : '';
+                            const iconFb = renderClassSymbolIcon(clsKey, { className: 'w-12 h-12 p-1.5' });
+                            return `
+                                <button type="button" onclick="openPortraitDetailModal('${clsKey}', '${g.label}')" class="bg-[#121722] hover:bg-[#1a2233] border border-[#1e2637] hover:border-amber-400/70 rounded-lg p-2 flex flex-col items-center gap-1.5 text-center transition cursor-pointer">
+                                    <div class="w-16 h-16 rounded-lg bg-[#090c13] border border-[#2d3a52] overflow-hidden flex items-center justify-center">
+                                        ${src ? `<img src="${src}" loading="lazy" alt="${clsLabel} ${g.label}" class="w-full h-full object-cover" style="image-rendering: pixelated;" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                                        <span class="hidden inline-flex items-center justify-center w-full h-full">${iconFb}</span>` : `<span class="inline-flex items-center justify-center w-full h-full opacity-50">${iconFb}</span>`}
+                                    </div>
+                                    <div class="font-semibold text-slate-200 text-[11px]">${g.label}</div>
+                                    <div class="text-[10px] font-mono text-slate-400 truncate max-w-full">${raw || 'Fallback'}</div>
+                                </button>
+                            `;
+                        }).join('');
+                        bodyHtml = `<div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#2d3a52]">${cards}</div>`;
+                    }
+
                     return `
                         <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-2">
-                            <div class="flex items-center justify-between gap-2 border-b border-[#2d3a52] pb-1.5">
-                                <div class="flex items-center gap-1.5 min-w-0">
+                            <button type="button" onclick="toggleGalleryPortraitSection('${clsKey}')" class="w-full flex items-center justify-between gap-2 text-left cursor-pointer">
+                                <div class="flex items-center gap-2 min-w-0">
                                     ${headerIcon}
                                     <span class="font-bold text-amber-300 title-font truncate">${clsLabel}</span>
+                                    <span class="text-[10px] font-mono text-slate-400 shrink-0">${isFutureClass(clsKey) ? 'Future' : `Tier ${clsDef.classTier ?? 0}`}</span>
                                 </div>
-                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#121722] border border-[#2d3a52] text-sky-300 shrink-0">${type3Label}</span>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2">${cards}</div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#121722] border border-[#2d3a52] text-sky-300">${type3Label}</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-mono ${hasSpr ? 'bg-emerald-950 text-emerald-300 border border-emerald-600/40' : 'bg-slate-900 text-slate-500 border border-slate-700'}">Sprite</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-mono ${hasPort ? 'bg-sky-950 text-sky-300 border border-sky-600/40' : 'bg-slate-900 text-slate-500 border border-slate-700'}">Portrait</span>
+                                    <span class="text-slate-400 font-bold text-xs pl-1">${isOpen ? '▲' : '▼'}</span>
+                                </div>
+                            </button>
+                            ${bodyHtml}
                         </div>
                     `;
                 }).join('') + `</div>`;
                 return;
             }
 
-            if (activeImageGalleryTab === 'classes') {
-                const classKeys = typeof getSortedClassKeys === 'function' ? getSortedClassKeys(CLASSES) : Object.keys(CLASSES);
-                bodyEl.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">` + classKeys.map(clsKey => {
-                    const clsDef = CLASSES[clsKey] || {};
-                    const hasSpr = hasDedicatedClassSprite(clsKey);
-                    const hasPort = Boolean(PORTRAIT_CATALOG_DEFS[clsKey] || (clsDef.name && PORTRAIT_CATALOG_DEFS[clsDef.name]));
-                    return `
-                        <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-2.5 flex flex-col items-center text-center gap-1.5">
-                            ${renderClassSymbolIcon(clsKey, { className: 'w-12 h-12 rounded-lg bg-[#121722] border border-[#2d3a52] p-1.5' })}
-                            <div class="font-bold text-slate-100 truncate max-w-full">${clsDef.name || clsKey}</div>
-                            <div class="text-[10px] font-mono text-slate-400">${isFutureClass(clsKey) ? 'Future' : `Tier ${clsDef.classTier ?? 0}`}</div>
-                            <div class="flex items-center gap-1 text-[9px] font-mono">
-                                <span class="px-1.5 py-0.5 rounded ${hasSpr ? 'bg-emerald-950 text-emerald-300 border border-emerald-600/40' : 'bg-slate-900 text-slate-500 border border-slate-700'}">Sprite</span>
-                                <span class="px-1.5 py-0.5 rounded ${hasPort ? 'bg-sky-950 text-sky-300 border border-sky-600/40' : 'bg-slate-900 text-slate-500 border border-slate-700'}">Portrait</span>
+            if (activeImageGalleryTab === 'backgrounds') {
+                const bgLabels = getGalleryBackgroundLabels();
+                const bgThumbStyle = getGalleryBackgroundStyles();
+                const bgList = BATTLE_BACKGROUNDS || [];
+                bodyEl.innerHTML = `<div class="space-y-2.5">` + bgList.map(bgId => {
+                    const label = bgLabels[bgId] || bgId;
+                    const daySrc = getBattleBackgroundAssetPath(bgId, 'day');
+                    const nightSrc = getBattleBackgroundAssetPath(bgId, 'night');
+                    const hasPng = Boolean(daySrc || nightSrc);
+                    const gradCss = bgThumbStyle[bgId] || 'background: #090c13;';
+                    const isOpen = Boolean(galleryBackgroundSectionStates[bgId]);
+
+                    let bodyHtml = '';
+                    if (isOpen) {
+                        const renderSlot = (timeKey, timeLabel, srcPath, isNightSlot) => `
+                            <button type="button" onclick="openBackgroundDetailModal('${bgId}', '${timeKey}')" class="bg-[#121722] hover:bg-[#1a2233] border border-[#1e2637] hover:border-amber-400/70 rounded-lg p-2 space-y-1.5 text-left transition cursor-pointer">
+                                <div class="w-full h-28 rounded-md border border-[#2d3a52] overflow-hidden relative flex items-center justify-center" style="${gradCss}">
+                                    ${srcPath ? `<img src="${srcPath}" loading="lazy" alt="${label} ${timeLabel}" class="w-full h-full object-cover block" style="image-rendering: pixelated;" onerror="this.style.display='none';">` : ''}
+                                    ${isNightSlot ? `<div class="absolute inset-0 bg-indigo-950/35 pointer-events-none"></div>` : ''}
+                                    <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-mono text-slate-200">${srcPath ? 'PNG • Tap to Enlarge' : 'Procedural • Tap to Enlarge'}</span>
+                                </div>
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="font-semibold text-slate-200">${timeLabel}</span>
+                                    <span class="text-[10px] font-mono text-slate-400 truncate max-w-[140px]">${srcPath || bgId}</span>
+                                </div>
+                            </button>
+                        `;
+                        bodyHtml = `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#2d3a52]">
+                                ${renderSlot('day', '☀️ Day', daySrc, false)}
+                                ${renderSlot('night', '🌙 Night', nightSrc, true)}
                             </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-2">
+                            <button type="button" onclick="toggleGalleryBackgroundSection('${bgId}')" class="w-full flex items-center justify-between gap-2 text-left cursor-pointer">
+                                <span class="font-bold text-amber-300 title-font">${label}</span>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${hasPng ? 'bg-emerald-950 text-emerald-300 border-emerald-600/40' : 'bg-[#121722] text-slate-400 border-[#2d3a52]'}">${hasPng ? 'Custom Art' : 'Built-in'}</span>
+                                    <span class="text-slate-400 font-bold text-xs pl-1">${isOpen ? '▲' : '▼'}</span>
+                                </div>
+                            </button>
+                            ${bodyHtml}
                         </div>
                     `;
                 }).join('') + `</div>`;
@@ -41504,6 +41675,7 @@
                 if (isOpen('faq-modal')) { closeFaqModal(); return; }
                 if (isOpen('floating-combatlog-modal')) { closeFloatingCombatLogModal(); return; }
                 if (isOpen('floating-options-modal')) { closeFloatingOptionsModal(); return; }
+                if (isOpen('background-detail-modal')) { closeBackgroundDetailModal(); return; }
                 if (isOpen('portrait-detail-modal')) { closePortraitDetailModal(); return; }
                 if (isOpen('image-gallery-modal')) { closeImageGalleryModal(); return; }
                 if (isOpen('sprite-preview-modal')) { closeSpritePreviewModal(); return; }
@@ -46401,7 +46573,7 @@
             const pop = document.getElementById('flowchart-class-popover');
             if (!pop || !classKey || !CLASSES[classKey]) {
                 if (pop) pop.classList.add('hidden');
-                return;
+                return; 
             }
 
             const cDef = CLASSES[classKey];
