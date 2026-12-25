@@ -2013,24 +2013,17 @@
 
             
             Mage: {
-                name: 'Mage',
+                name: 'Aetheurge',
                 primaryRole: 'magic',
                 secondaryRole: '2',
-                tertiaryRole: 'Ranged',
+                tertiaryRole: 'Mage',
                 classTier: 2,
                 row: ['back'],
-                desc: 'Spellcaster who uses basic offensive spells',
+                desc: 'A greek philosopher that has studied elements and converted it into magic.',
                 allowedWeapons: ['wand', 'rod'],
                 allowedArmor: ['light'],
                 allowedOffHands: ['bead'],
                 requires: { class: 'Cleric', level: 2 },
-                trait: {
-                    id: 'trait_mage',
-                    name: 'Mana Boost',
-                    desc: 'Increases the power of magic skills by 5% for each 10% remaining MP. Overflow effect: this bonus increases by 5% for each overflow point (+10% for overflow 1, +15% for overflow 2 and so on).',
-                    effect: 'mana_boost'
-                },
-                mods: { hp: -1, mp: 1, matk: 1, speed: -1 }
             },
             PlagueDoctor: {
                 name: 'Plague Doctor',
@@ -2608,7 +2601,7 @@
             Fighter: [['#f8fafc','#e2e8f0','#cbd5e1','#94a3b8','#ffffff','#d97706','#fbbf24','#f59e0b','#92400e','#78350f','#b45309'], [[104,8,14,14,0],[98,12,16,16,1],[90,18,18,18,0],[82,26,18,18,2],[74,34,18,18,0],[66,42,18,18,2],[58,50,18,18,0],[50,58,18,18,3],[92,22,6,6,4],[80,34,6,6,4],[68,46,6,6,1],[56,58,6,6,2],[30,50,12,12,5],[36,56,14,14,6],[44,64,14,14,7],[52,72,14,14,6],[60,80,12,12,5],[28,76,14,14,8],[20,84,14,14,9],[24,80,6,6,10],[8,96,18,18,5],[12,100,10,10,6]]],
             Boots: [['#d97706','#fbbf24','#92400e','#b45309','#78350f','#f59e0b','#451a03'], [[30,14,42,16,0],[34,14,34,6,1],[34,30,38,42,2],[42,30,18,42,3],[64,34,4,34,4],[34,72,66,24,2],[42,72,42,8,3],[84,76,22,20,0],[88,80,14,8,5],[30,96,26,16,6],[56,100,50,12,6],[30,96,76,4,4]]],
             Gaucho: [['#7f1d1d','#dc2626','#fca5a5','#ef4444','#b91c1c','#991b1b','#fef08a'], [[24,24,80,6,0],[18,30,92,8,1],[24,32,80,4,2],[14,38,100,10,1],[20,48,88,10,3],[28,58,72,10,1],[36,68,56,10,4],[44,78,40,10,5],[50,52,28,18,0],[52,54,24,14,4],[54,56,20,4,6],[54,70,8,18,3],[48,88,12,14,1],[42,102,14,12,5],[66,70,8,18,4],[68,88,12,14,5],[72,102,14,12,0]]],
-            Mage: [['#78350f','#92400e','#b45309','#d97706','#f59e0b','#a855f7','#c084fc','#e879f9','#fae8ff','#ffffff','#38bdf8'], [[18,102,14,14,0],[26,94,14,14,1],[34,86,14,14,2],[42,78,14,14,1],[50,70,14,14,2],[58,62,14,14,3],[66,54,14,14,2],[74,46,14,14,4],[92,10,12,8,5],[86,18,24,10,6],[82,28,32,12,7],[86,40,24,10,6],[92,50,12,8,5],[92,26,12,12,8],[95,29,6,6,9],[66,16,8,8,10],[112,10,8,8,10],[108,54,8,8,6]]],
+            Mage: [['#15803d','#16a34a','#22c55e','#4ade80','#86efac','#eab308','#facc15','#fef08a'], [[42,16,12,8,3],[74,16,12,8,3],[30,22,12,10,2],[86,22,12,10,2],[22,32,12,12,1],[94,32,12,12,1],[18,44,10,14,2],[100,44,10,14,2],[18,58,10,14,1],[100,58,10,14,1],[22,72,12,12,0],[94,72,12,12,0],[30,84,12,10,1],[86,84,12,10,1],[42,92,14,8,2],[72,92,14,8,2],[34,28,8,8,4],[86,28,8,8,4],[26,48,8,8,4],[94,48,8,8,4],[28,68,8,8,3],[92,68,8,8,3],[36,86,8,8,3],[84,86,8,8,3],[54,96,20,8,5],[50,100,10,8,6],[68,100,10,8,6],[58,94,12,6,7]]],
             Knight: [['#78350f','#92400e','#b45309','#dc2626','#15803d','#fef08a','#2563eb','#3b82f6','#60a5fa','#451a03','#d97706'], [[44,8,40,8,0],[28,16,72,8,1],[20,24,88,12,2],[14,36,100,12,1],[10,48,108,32,0],[14,80,100,12,1],[20,92,88,12,2],[28,104,72,8,1],[44,112,40,8,0],[44,16,40,8,3],[30,24,68,8,4],[22,32,84,12,3],[18,44,92,40,4],[22,84,84,12,3],[30,96,68,8,4],[44,104,40,8,3],[52,18,8,6,5],[68,18,8,6,5],[36,26,8,6,5],[84,26,8,6,5],[24,38,8,8,5],[96,38,8,8,5],[20,60,8,8,5],[100,60,8,8,5],[24,82,8,8,5],[96,82,8,8,5],[36,96,8,6,5],[84,96,8,6,5],[52,104,8,6,5],[68,104,8,6,5],[44,26,40,8,6],[34,34,60,12,7],[28,46,72,36,6],[34,82,60,12,7],[44,94,40,8,6],[40,36,20,12,8],[52,48,24,32,9],[48,52,32,24,0],[52,52,24,24,2],[56,56,16,16,10],[58,58,8,8,5]]],
             Archer: [['#991b1b','#dc2626','#f87171','#fca5a5','#15803d','#22c55e','#a16207','#ca8a04','#eab308','#fde047','#451a03','#cbd5e1'], [[56,8,16,24,2],[60,10,8,20,3],[44,14,12,24,1],[72,14,12,24,1],[34,22,10,24,2],[84,22,10,24,2],[24,34,10,24,1],[94,34,10,24,1],[18,48,10,22,0],[100,48,10,22,0],[48,28,32,8,4],[42,32,44,8,5],[36,38,56,8,8],[32,44,64,12,7],[28,56,72,22,6],[34,48,60,8,9],[26,64,16,16,1],[86,64,16,16,1],[30,68,8,8,9],[90,68,8,8,9],[34,78,60,12,10],[38,80,52,8,11],[34,90,10,22,7],[84,90,10,22,7],[30,106,12,12,1],[86,106,12,12,1],[44,90,6,22,11],[78,90,6,22,11]]],
             Cleric: [['#991b1b','#dc2626','#ef4444','#f59e0b','#fbbf24','#0284c7','#16a34a','#fef08a','#450a0a'], [[48,14,32,8,0],[40,22,48,10,1],[32,32,64,12,2],[24,44,80,12,3],[18,56,92,14,1],[12,70,104,16,2],[16,86,96,12,0],[24,98,80,8,4],[54,18,20,10,8],[58,20,12,6,8],[36,36,56,4,4],[28,48,72,4,5],[22,60,84,4,6],[16,74,96,4,4],[20,88,88,4,7],[30,106,68,6,4],[34,112,8,6,7],[50,112,8,6,7],[66,112,8,6,7],[82,112,8,6,7]]],
@@ -2645,7 +2638,8 @@
         // Saved pixel-art icons reserved for future classes/items
         const SAVED_ICON_DEFS = {
             Ankh: [['#fbbf24','#fef08a','#f59e0b','#d97706','#38bdf8'], [[46,8,36,8,0],[50,8,28,4,1],[38,14,10,8,0],[80,14,10,8,2],[34,22,10,22,0],[84,22,10,22,2],[40,44,12,8,3],[76,44,12,8,3],[20,52,88,14,0],[24,52,80,4,1],[20,62,88,4,3],[56,52,16,66,2],[56,66,8,52,0],[60,55,8,8,4]]],
-            Bow: [['#fef08a','#d97706','#f59e0b','#78350f','#b45309','#e2e8f0'], [[82,8,10,8,0],[72,12,14,10,1],[60,18,16,10,2],[50,26,14,12,1],[42,36,14,14,2],[36,48,14,32,3],[40,54,10,20,4],[42,78,14,14,2],[50,90,14,12,1],[60,100,16,10,2],[72,106,14,10,1],[82,112,10,8,0],[86,14,4,100,5]]]
+            Bow: [['#fef08a','#d97706','#f59e0b','#78350f','#b45309','#e2e8f0'], [[82,8,10,8,0],[72,12,14,10,1],[60,18,16,10,2],[50,26,14,12,1],[42,36,14,14,2],[36,48,14,32,3],[40,54,10,20,4],[42,78,14,14,2],[50,90,14,12,1],[60,100,16,10,2],[72,106,14,10,1],[82,112,10,8,0],[86,14,4,100,5]]],
+            Wand: [['#78350f','#92400e','#b45309','#d97706','#f59e0b','#a855f7','#c084fc','#e879f9','#fae8ff','#ffffff','#38bdf8'], [[18,102,14,14,0],[26,94,14,14,1],[34,86,14,14,2],[42,78,14,14,1],[50,70,14,14,2],[58,62,14,14,3],[66,54,14,14,2],[74,46,14,14,4],[92,10,12,8,5],[86,18,24,10,6],[82,28,32,12,7],[86,40,24,10,6],[92,50,12,8,5],[92,26,12,12,8],[95,29,6,6,9],[66,16,8,8,10],[112,10,8,8,10],[108,54,8,8,6]]]
         };
 
         // Saved pixel-art weapon icons reserved for future weapon icon implementation
@@ -2664,6 +2658,7 @@
             else if (resolvedKey === 'Tequihua') resolvedKey = 'Archer';
             else if (resolvedKey === 'Yuxia' || resolvedKey === 'Yu Yuuxia' || resolvedKey === 'Yu Yuushia') resolvedKey = 'MagicFencer';
             else if (resolvedKey === 'Kanyuxi' || resolvedKey === 'Kanyuu Shi') resolvedKey = 'Geomancer';
+            else if (resolvedKey === 'Aetheurge') resolvedKey = 'Mage';
             else if (resolvedKey === 'Beast Tamer') resolvedKey = 'BeastTamer';
             else if (resolvedKey === 'Orixá' || resolvedKey === 'Orixa') resolvedKey = 'Orixa';
             else if (!CLASS_ICONS[resolvedKey] && !CLASS_ICON_DEFS[resolvedKey]) {
@@ -2708,7 +2703,7 @@
             Monk:           { male: true, female: true, neutral: true },
             Lancer:         { male: true, female: true, neutral: true },
             Archer:         { male: true, female: true, neutral: true },
-
+            Mage:           { male: true, female: true, neutral: true },
             PlagueDoctor:   { male: true, female: true, neutral: true }
         };
 
@@ -2720,7 +2715,7 @@
             Monk:           { male: true, female: true, neutral: true },
             Lancer:         { male: true, female: true, neutral: true },
             Archer:         { male: true, female: true, neutral: true },
-            
+            Mage:           { male: true, female: true, neutral: true },
             PlagueDoctor:   { male: true, female: true, neutral: true }
         };
 
@@ -7499,13 +7494,26 @@
             return catalog;
         }
 
+        function getUnitEffectiveZodiacSigns(unit) {
+            if (!unit) return [];
+            const signs = [];
+            if (unit.zodiac && ZODIAC_SIGNS[unit.zodiac]) {
+                signs.push(unit.zodiac);
+            }
+            const amulet = typeof getEquippedZodiacAmulet === 'function' ? getEquippedZodiacAmulet(unit) : null;
+            if (amulet && amulet.zodiacSign && ZODIAC_SIGNS[amulet.zodiacSign]) {
+                signs.push(amulet.zodiacSign);
+            }
+            return signs;
+        }
+
+        function unitCountsAsZodiacSign(unit, signName) {
+            if (!unit || !signName) return false;
+            return getUnitEffectiveZodiacSigns(unit).includes(signName);
+        }
+
         function generateZodiacAmuletCatalog() {
             const catalog = {};
-            const amuletTiers = [
-                { key: 'basic',    prefix: '',         grads: 1, level: 0, cost: 80 },
-                { key: 'improved', prefix: 'Improved ', grads: 2, level: 3, cost: 170 },
-                { key: 'superior', prefix: 'Superior ', grads: 3, level: 5, cost: 260 }
-            ];
 
             Object.entries(ZODIAC_SIGNS || {}).forEach(([signKey, signDef]) => {
                 if (!signDef) return;
@@ -7516,24 +7524,21 @@
                 const resistLabel = resistEl ? `${resistEl.name} ${resistEl.icon}` : signDef.resist;
                 const weakLabel = weakEl ? `${weakEl.name} ${weakEl.icon}` : signDef.weak;
 
-                amuletTiers.forEach(tier => {
-                    const id = `zodiac_amulet_${tier.key}_${signSlug}`;
-                    const name = `${tier.prefix}${signName} Amulet`;
-                    catalog[id] = {
-                        id,
-                        name,
-                        slot: 'accessory',
-                        accessoryType: 'zodiac_amulet',
-                        zodiacSign: signName,
-                        amuletTier: tier.key,
-                        amuletGrads: tier.grads,
-                        level: tier.level,
-                        element: null,
-                        cost: tier.cost,
-                        bonusGrads: {},
-                        desc: `Accessory (${signDef.icon} ${signName} Amulet, Lv. ${tier.level}). Grants +${tier.grads} resistance grad to ${resistLabel} and +${tier.grads} weakness grad to ${weakLabel}, stacking with Zodiac resistance/weakness. Limit 1 Amulet per unit.`
-                    };
-                });
+                const id = `zodiac_amulet_${signSlug}`;
+                const name = `${signName} Amulet`;
+                catalog[id] = {
+                    id,
+                    name,
+                    slot: 'accessory',
+                    accessoryType: 'zodiac_amulet',
+                    zodiacSign: signName,
+                    amuletGrads: 1,
+                    level: 0,
+                    element: null,
+                    cost: 80,
+                    bonusGrads: {},
+                    desc: `Accessory (${signDef.icon} ${signName} Amulet, Lv. 0). Grants +1 resistance grad to ${resistLabel} and +1 weakness grad to ${weakLabel} (cumulative with the unit's sign), and the wearer is considered ${signName} whenever relevant. Limit 1 Amulet per unit.`
+                };
             });
 
             return catalog;
@@ -17124,6 +17129,14 @@
             );
         }
 
+        function getWeaponLeadingIconHtml(item) {
+            if (!item || item.slot !== 'weapon') return '';
+            const iconKey = item.weaponType === 'bow' ? 'Bow' : (item.weaponType === 'wand' ? 'Wand' : '');
+            if (!iconKey || !SAVED_ICON_DEFS[iconKey]) return '';
+            const svgHtml = svgFromPixels(...SAVED_ICON_DEFS[iconKey]);
+            return `<span class="inline-flex items-center justify-center w-5 h-5 rounded bg-slate-900/90 border border-[#2d3a52] p-0.5 shrink-0">${svgHtml}</span>`;
+        }
+
         function renderItemHeaderBadges(item, options = {}) {
             if (!item) return '';
             const showElement = options.showElement !== false;
@@ -17131,9 +17144,11 @@
             const elObj = showElement && item.element ? ELEMENTS[item.element] : null;
             const elBadge = elObj ? `<span class="text-[10px] px-1.5 py-0.5 rounded border ${elObj.badge}">${elObj.icon} ${elObj.name}</span>` : '';
             const gearTagsHtml = showTags ? getGearInfoTagsHtml(item, false) : '';
+            const weaponIconHtml = getWeaponLeadingIconHtml(item);
 
             return `
                 <div class="flex items-center flex-wrap gap-2">
+                    ${weaponIconHtml}
                     <span class="font-bold text-slate-100">${item.name}</span>
                     <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">Lv.${item.level ?? 0}</span>
                     ${elBadge}
@@ -21467,10 +21482,12 @@
 
         function formatUnitInnateElementBadgeHtml(unit) {
             if (!unit) return '<span class="text-slate-500">—</span>';
-            const elId = typeof getUnitInnateOrGemElementId === 'function' ? getUnitInnateOrGemElementId(unit) : null;
-            const elDef = elId && ELEMENTS[elId] ? ELEMENTS[elId] : null;
-            if (!elDef) return '<span class="text-slate-500">—</span>';
-            return `<span class="px-1.5 py-0.5 rounded border ${elDef.badge} text-[10px] font-mono truncate">${elDef.icon} ${elDef.name}</span>`;
+            const zKey = unit.zodiac && ZODIAC_SIGNS[unit.zodiac] ? unit.zodiac : null;
+            const zInfo = zKey ? ZODIAC_SIGNS[zKey] : null;
+            if (!zInfo) return '<span class="text-slate-500">—</span>';
+            const resistEl = ELEMENTS[zInfo.resist] || { icon: '', name: zInfo.resist };
+            const weakEl = ELEMENTS[zInfo.weak] || { icon: '', name: zInfo.weak };
+            return `<span class="px-1.5 py-0.5 rounded border border-[#2d3a52] bg-[#18202e] text-[10px] font-mono text-slate-200 whitespace-nowrap" title="${zInfo.name}: Resists ${resistEl.name}, Weak to ${weakEl.name}">${zInfo.icon} ${zInfo.name} (${resistEl.icon}<span class="text-emerald-400 font-bold">▲</span> ${weakEl.icon}<span class="text-rose-400 font-bold">▼</span>)</span>`;
         }
 
         function computeTargetPreviewMetrics(attacker, targetUnit, actionSnapshot, overrideLabel = null) {
@@ -46399,9 +46416,10 @@
             const reqs = getClassRequirementEntries(classKey);
             const reqText = reqs.length > 0
                 ? reqs.map(r => {
+                    const reqClassName = CLASSES[r.class]?.name || r.class;
                     const cur = char ? (char.classLevels?.[r.class] || 0) : null;
                     const ok = char ? cur >= r.level : false;
-                    return `<span class="${char ? (ok ? 'text-emerald-300 font-bold' : 'text-amber-300') : 'text-slate-300'}">${r.class} Lv.${r.level}${char ? ` (${cur}/${r.level})` : ''}</span>`;
+                    return `<span class="${char ? (ok ? 'text-emerald-300 font-bold' : 'text-amber-300') : 'text-slate-300'}">${reqClassName} Lv.${r.level}${char ? ` (${cur}/${r.level})` : ''}</span>`;
                 }).join(' + ')
                 : '<span class="text-slate-400">None</span>';
 
