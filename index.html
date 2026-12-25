@@ -10686,7 +10686,7 @@
             Werewolf: {},
             Sniper: {},
             PlagueDoctor: {
-                pd1: 'Allows the use of higher level items.' // Herbalist
+                pd1: 'When hit by any attack that deals damage, automatically use the lowest level available potion in stash if HP is less than 50%.' // Herbalist
             },
             Supay: {},
             Ronin: {},
@@ -10854,8 +10854,8 @@
                     { id: 't1', name: 'Machete Dance', cost: 0, tier: 0, desc: 'Requires Physical Weapon. Swift piercing thrust (125% power, +1 Crit% grad, Weapon Range, 0 MP, 80% Hit Chance)', type: 'action', actionId: 'viper_strike', actionData: { name: 'Machete Dance', type: 'attack', requiresPhysicalWeapon: true, useWeaponRange: true, mult: 1.25, costMp: 0, hitChance: 80, crit: true, bonusCritGrads: 1 }, isFreeCommand: true },
                     { id: 't3_lasso_shot', name: 'Lasso Shot', cost: 2, tier: 1, requires: 't1', desc: 'Range 1–3, line of fire, single target, 6 MP, 80% Hit Chance. Deals no damage; pulls the target 1 tile closer to you.', type: 'action', actionId: 'gaucho_lasso_shot', actionData: { name: 'Lasso Shot', type: 'attack', weaponDamageType: 'physical', mult: 0, noDamage: true, minRange: 1, range: 3, direction: 'line', isLineOfFire: true, costMp: 6, hitChance: 80, lassoPull: true } },
                     { id: 't6', name: 'Pathfinder', cost: 4, tier: 1, requires: ['t1'], desc: '+1 Move', type: 'passive', stat: 'move', val: 1 },
-                    { id: 't4_full_shear', name: 'Full Shear', cost: 2, tier: 1, requires: 't1', desc: 'High MP (12 MP), Range: Weapon (can target self), 75% Hit Chance. Target\'s P.Def and M.Def grads given by equipment become 0 until target\'s next turn. If used on self, 100% Hit% and grants Move +3 for that turn only.', type: 'action', actionId: 'gaucho_full_shear', actionData: { name: 'Full Shear', type: 'attack', weaponDamageType: 'physical', useWeaponRange: true, allowSelf: true, mult: 0, noDamage: true, costMp: 12, hitChance: 75, fullShear: true } },
-                    { id: 't4_lasso_capture', name: 'Boleadera',cost: 1, tier: 2, requires: 't3_lasso_shot', desc: 'Range 1–3, line of sight, single target, 8 MP, 80% Hit Chance. Deals no damage; inflicts Paralysis for 2 turns.', type: 'action', actionId: 'gaucho_lasso_capture', actionData: { name: 'Boleadera', type: 'attack', weaponDamageType: 'physical', mult: 0, noDamage: true, minRange: 1, range: 3, direction: 'diagonal', costMp: 8, hitChance: 80, inflictStatus: 'paralysis', inflictStatusTurns: 2 } },
+                    { id: 't4_full_shear', name: 'Full Shear', cost: 1, tier: 1, requires: 't1', desc: 'High MP (12 MP), Range: Weapon (can target self), 75% Hit Chance. Target\'s P.Def and M.Def grads given by equipment become 0 until target\'s next turn. If used on self, 100% Hit% and grants Move +3 for that turn only.', type: 'action', actionId: 'gaucho_full_shear', actionData: { name: 'Full Shear', type: 'attack', weaponDamageType: 'physical', useWeaponRange: true, allowSelf: true, mult: 0, noDamage: true, costMp: 12, hitChance: 75, fullShear: true } },
+                    { id: 't4_lasso_capture', name: 'Boleadera',cost: 2, tier: 2, requires: 't3_lasso_shot', desc: 'Range 1–3, line of sight, single target, 8 MP, 80% Hit Chance. Deals no damage; inflicts Paralysis for 2 turns.', type: 'action', actionId: 'gaucho_lasso_capture', actionData: { name: 'Boleadera', type: 'attack', weaponDamageType: 'physical', mult: 0, noDamage: true, minRange: 1, range: 3, direction: 'diagonal', costMp: 8, hitChance: 80, inflictStatus: 'paralysis', inflictStatusTurns: 2 } },
                     { id: 't2', name: 'Lone Wanderer', cost: 1, tier: 2, requires: 't4_full_shear', desc: 'Gets +2 Evade% as long as there are no allies within 2 squares', type: 'passive', effect: 'lone_wanderer_evade' }
                 ]
             },
@@ -12008,15 +12008,26 @@
                         }
                     },
                     {
+                        id: 'pd1_physiology',
+                        name: 'Physiology',
+                        cost: 1,
+                        tier: 1,
+                        requires: 'pd0_tampering_medicine',
+                        desc: 'Passive: Increases max range of consumable items by 1 (affects normal items and items used through skills).',
+                        type: 'passive',
+                        effect: 'pd_physiology'
+                    },
+                    {
                         id: 'pd1',
-                        name: 'Herbalism',
+                        name: 'Auto-Potion',
                         cost: 4,
                         tier: 1,
                         requires: 'pd0_tampering_medicine',
                         isFreeCommand: false,
-                        desc: 'Allows the use of consumable items 1 level higher than currently unlocked.',
+                        desc: 'Counter Passive (Limit 1 Counter equipped): When hit by any attack that deals damage, if HP is less than 50%, automatically uses the lowest-level Potion available in the stash.',
                         type: 'passive',
-                        effect: 'herbalist'
+                        passiveSubtype: 'counter',
+                        effect: 'pd_auto_potion'
                     },
                     {
                         id: 'pd2_contaminate',
@@ -12036,6 +12047,17 @@
                             costMp: 0,
                             hitChance: 100
                         }
+                    },
+                    {
+                        id: 'pd1_miasma',
+                        name: 'Miasma',
+                        cost: 2,
+                        tier: 2,
+                        requires: 'pd1_physiology',
+                        desc: 'Counter Passive (Limit 1 Counter equipped): If the unit is hit by a physical attack, inflicts the unit\'s equipped Vial status effect to all adjacent units.',
+                        type: 'passive',
+                        passiveSubtype: 'counter',
+                        effect: 'pd_miasma'
                     }
                 ]
             },
@@ -19591,8 +19613,9 @@
             const minOffset = ((actionData && typeof actionData.weaponRangeOffsetMin === 'number') ? actionData.weaponRangeOffsetMin : 0) + ((hasSubwoofer && isSongSkill) ? 1 : 0);
             const maxOffset = ((actionData && typeof actionData.weaponRangeOffsetMax === 'number') ? actionData.weaponRangeOffsetMax : 0) + ((hasSubwoofer && isSongSkill) ? 1 : 0);
             const eyesightBonus = (!isHyoiBowOverride && useWeapon && weaponType && getWeaponCategory(weaponType) === 'ranged' && hasEquippedPassiveEffect(unit, 'archer_improved_eyesight')) ? 1 : 0;
+            const physiologySkillBonus = (actionData && actionData.type === 'pd_alchemy' && hasEquippedPassiveEffect(unit, 'pd_physiology')) ? 1 : 0;
             let minRange = baseMin + minOffset;
-            let maxRange = isHyoiBowOverride ? 1 : (baseMax + maxOffset + eyesightBonus);
+            let maxRange = isHyoiBowOverride ? 1 : (baseMax + maxOffset + eyesightBonus + physiologySkillBonus);
 
             const isBasicOrItakoSkill = Boolean(!actionData || actionData.isBasicAttack || isItakoSkillAction(actionData));
             if (unit && unitHasJoukaNoYa(unit) && isBasicOrItakoSkill) {
@@ -20189,6 +20212,143 @@
                     }
                 }
             }
+        }
+
+        function triggerPlagueDoctorMiasmaCounter(defender, attacker) {
+            if (!defender || isUnitUnconscious(defender)) return false;
+            if (!hasEquippedPassiveEffect(defender, 'pd_miasma')) return false;
+            const equippedVial = typeof getEquippedVialAccessory === 'function' ? getEquippedVialAccessory(defender) : null;
+            const vialStatusKey = equippedVial?.vialStatus;
+            if (!vialStatusKey || !STATUS_EFFECTS[vialStatusKey]) return false;
+
+            const adjacentUnits = getAllLivingBattleUnits().filter(u =>
+                u &&
+                u.id !== defender.id &&
+                !isUnitUnconscious(u) &&
+                (Math.abs((u.x ?? 0) - (defender.x ?? 0)) + Math.abs((u.y ?? 0) - (defender.y ?? 0))) === 1
+            );
+            if (adjacentUnits.length === 0) return false;
+
+            const statusLabel = STATUS_EFFECTS[vialStatusKey]?.name || vialStatusKey;
+            pendingCounterSequenceQueue.push({
+                counterUnit: defender,
+                attackerUnit: attacker,
+                counterName: 'Miasma',
+                applyConsequences: () => {
+                    if (isUnitUnconscious(defender)) return '';
+                    const affectedNames = [];
+                    adjacentUnits.forEach(adjUnit => {
+                        if (isUnitUnconscious(adjUnit)) return;
+                        if (vialStatusKey === 'charm') {
+                            const cRes = applyCharmStatusEffect(defender, adjUnit);
+                            if (cRes.applied) {
+                                if (typeof applyAlchemistOnStatusInflicted === 'function') {
+                                    applyAlchemistOnStatusInflicted(defender, adjUnit, 'charm');
+                                }
+                                affectedNames.push(adjUnit.name);
+                            }
+                            return;
+                        }
+                        const coatRes = typeof shouldPreventInflictedStatusWithCoating === 'function'
+                            ? shouldPreventInflictedStatusWithCoating(adjUnit, vialStatusKey, false)
+                            : { prevented: false };
+                        if (!coatRes.prevented) {
+                            if (vialStatusKey === 'undead' && typeof removeSurvivorStatus === 'function') {
+                                removeSurvivorStatus(adjUnit);
+                            }
+                            if (!Array.isArray(adjUnit.statusEffects)) adjUnit.statusEffects = [];
+                            if (!adjUnit.statusEffects.includes(vialStatusKey)) {
+                                adjUnit.statusEffects.push(vialStatusKey);
+                            }
+                            if (typeof recordNegativeStatusApplied === 'function') {
+                                recordNegativeStatusApplied(adjUnit, vialStatusKey);
+                            }
+                            if (typeof applyAlchemistOnStatusInflicted === 'function') {
+                                applyAlchemistOnStatusInflicted(defender, adjUnit, vialStatusKey);
+                            }
+                            if (typeof invalidateCharacterStatsCache === 'function' && adjUnit.id) {
+                                invalidateCharacterStatsCache(adjUnit.id);
+                            }
+                            affectedNames.push(adjUnit.name);
+                        }
+                    });
+                    if (typeof syncSurroundedStatuses === 'function') syncSurroundedStatuses();
+                    const resText = affectedNames.length > 0
+                        ? `${defender.name}'s Miasma inflicted ${statusLabel} on ${affectedNames.join(', ')}!`
+                        : `${defender.name}'s Miasma had no effect!`;
+                    if (typeof logMessage === 'function') logMessage(`[Miasma: ${resText}]`);
+                    if (typeof recordTurnEvent === 'function') recordTurnEvent(`[Miasma: ${resText}]`);
+                    return resText;
+                }
+            });
+            return true;
+        }
+
+        function triggerPlagueDoctorAutoPotion(defender, attacker = null, incomingDamageDealt = 0) {
+            if (!defender || isUnitUnconscious(defender)) return false;
+            if (incomingDamageDealt <= 0) return false;
+            if (!hasEquippedPassiveEffect(defender, 'pd_auto_potion')) return false;
+            if (hasUnitStatus(defender, 'undead')) return false;
+
+            const maxHp = Math.max(1, defender.maxHp || 1);
+            if ((defender.hp || 0) >= maxHp * 0.5) return false;
+
+            const getLowestLevelPotionCandidate = () => {
+                const isPlayerTeam = defender.faction === 'player';
+                const inventory = isPlayerTeam
+                    ? ensureGameStash()
+                    : (Array.isArray(defender.battleConsumables) ? defender.battleConsumables : []);
+                if (!Array.isArray(inventory) || inventory.length === 0) return null;
+
+                const potionCandidates = [];
+                inventory.forEach((itemId, idx) => {
+                    const item = CONSUMABLE_ITEMS[itemId];
+                    if (!item || (item.healAmount || 0) <= 0) return;
+                    if (!String(itemId).startsWith('potion_') && !/potion/i.test(item.name || '')) return;
+                    potionCandidates.push({
+                        idx,
+                        itemId,
+                        item,
+                        level: typeof item.level === 'number' ? item.level : 0
+                    });
+                });
+                if (potionCandidates.length === 0) return null;
+                potionCandidates.sort((a, b) => a.level - b.level || (a.item.healAmount || 0) - (b.item.healAmount || 0));
+                return { inventory, chosen: potionCandidates[0] };
+            };
+
+            if (!getLowestLevelPotionCandidate()) return false;
+
+            pendingCounterSequenceQueue.push({
+                counterUnit: defender,
+                attackerUnit: attacker,
+                counterName: 'Auto-Potion',
+                applyConsequences: () => {
+                    if (isUnitUnconscious(defender) || hasUnitStatus(defender, 'undead')) return '';
+                    const curMaxHp = Math.max(1, defender.maxHp || 1);
+                    if ((defender.hp || 0) >= curMaxHp * 0.5) return '';
+
+                    const match = getLowestLevelPotionCandidate();
+                    if (!match) return `${defender.name}'s Auto-Potion had no Potion left!`;
+
+                    const { inventory, chosen } = match;
+                    inventory.splice(chosen.idx, 1);
+
+                    const healAmt = chosen.item.healAmount || 0;
+                    const prevHp = defender.hp || 0;
+                    defender.hp = Math.min(curMaxHp, prevHp + healAmt);
+                    const actualHealed = defender.hp - prevHp;
+
+                    const msg = `${defender.name}'s Auto-Potion used ${chosen.item.name} (+${actualHealed} HP)!`;
+                    if (typeof logMessage === 'function') logMessage(`[Auto-Potion: ${msg}]`);
+                    if (typeof recordTurnEvent === 'function') recordTurnEvent(`[Auto-Potion: ${msg}]`);
+                    if (typeof addFloatingText === 'function') {
+                        addFloatingText(defender.x, defender.y, `+${actualHealed} HP (Auto-Potion)`, '#4ade80');
+                    }
+                    return msg;
+                }
+            });
+            return true;
         }
 
         function triggerKnightCounterBash(defender, attacker, incomingDamageDealt = 0) {
@@ -30620,7 +30780,8 @@
             const baseItemRange = hasPlagueDoctorAlchemistTrait(caster)
                 ? Math.max(1, getUnitActionRangeBounds(caster, null).maxRange)
                 : 1;
-            const maxItemRange = baseItemRange + ((caster && typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(caster, 'surgical_gloves')) ? 1 : 0);
+            const physiologyBonus = (caster && typeof hasEquippedPassiveEffect === 'function' && hasEquippedPassiveEffect(caster, 'pd_physiology')) ? 1 : 0;
+            const maxItemRange = baseItemRange + physiologyBonus + ((caster && typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(caster, 'surgical_gloves')) ? 1 : 0);
             for (let y = Math.max(0, caster.y - maxItemRange); y <= Math.min(GRID_SIZE - 1, caster.y + maxItemRange); y++) {
                 for (let x = Math.max(0, caster.x - maxItemRange); x <= Math.min(GRID_SIZE - 1, caster.x + maxItemRange); x++) {
                     const dist = Math.abs(x - caster.x) + Math.abs(y - caster.y);
@@ -34601,7 +34762,8 @@
             const baseAiItemRange = hasPlagueDoctorAlchemistTrait(enemy)
                 ? Math.max(1, getUnitActionRangeBounds(enemy, null).maxRange)
                 : 1;
-            const aiItemRange = baseAiItemRange + (typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(enemy, 'surgical_gloves') ? 1 : 0);
+            const aiPhysiologyBonus = (typeof hasEquippedPassiveEffect === 'function' && hasEquippedPassiveEffect(enemy, 'pd_physiology')) ? 1 : 0;
+            const aiItemRange = baseAiItemRange + aiPhysiologyBonus + (typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(enemy, 'surgical_gloves') ? 1 : 0);
             const validMoveTile = candidateTiles.find(t =>
                 isTargetInActionRange(t, itemTarget.x, itemTarget.y, aiItemRange, 'diagonal', chosenItem.allowSelf ? 0 : 1)
             );
@@ -39003,8 +39165,16 @@
                                 });
                             }
                         }
-                        if (!wasInterceptedByProtect && dmg > 0 && typeof triggerKnightCounterBash === 'function') {
-                            triggerKnightCounterBash(defender, attacker, dmg);
+                        if (!wasInterceptedByProtect && dmg > 0) {
+                            if (typeof triggerPlagueDoctorAutoPotion === 'function') {
+                                triggerPlagueDoctorAutoPotion(defender, attacker, dmg);
+                            }
+                            if (typeof triggerKnightCounterBash === 'function') {
+                                triggerKnightCounterBash(defender, attacker, dmg);
+                            }
+                            if (!isMagic && typeof triggerPlagueDoctorMiasmaCounter === 'function') {
+                                triggerPlagueDoctorMiasmaCounter(defender, attacker);
+                            }
                         }
                     }
 
