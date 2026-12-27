@@ -1,5 +1,20 @@
 # Tactical RPG — Changelog
 
+## v0.14.0 — 2026-12-27
+
+### Classes, Skills & Status Effects
+* **Tequihua — Binding Shot Rework:** Reworked **Binding Shot** into a Tier 1 command (`1 SP`, `10 MP`, requires *Quick Shot* and a physical weapon) with **Weapon Range**, **100% Hit%**, and **90% power** that inflicts **Disabled** for **2 turns** (removing the separate *Root* status).
+* **Plague Doctor Tier 1–2 Active Skills:** Added three alchemy commands to the **Plague Doctor** skill tree:
+  * **Tampering Medicine** (`0 SP`, `0 MP`, Weapon Range, single target, can self-target): Selects a status-healing consumable from the stash and throws it at the target, inflicting the matching status effect instead of curing it.
+  * **Herbal Boost** (`1 SP`, `0 MP`, Weapon Range, single target, can self-target): Uses an HP or MP potion from the stash on the target with boosted potency (`2×` HP recovery or `1.5×` MP recovery).
+  * **Contaminate** (`2 SP`, `0 MP`, Weapon Range, single target, can self-target): Uses an HP or MP potion from the stash on the target to deal damage instead of recovering (while **Undead** units still recover as usual).
+* **Plague Doctor — Alchemist Trait Polish:** Updated **Alchemist** so inflicting any status effect with a skill or basic attack also applies `Infection (1 + Overflow points)`, and grants `+1 Crit%` (`+5%`) status infliction chance per Overflow point.
+* **Future Class — Special Agent:** Added **Special Agent** (*"A specialized bodyguard who defends leaders around the world"*) to Future Classes (`Physical` / `1` / `Tank`, `hp: +3`, `mp: -3`) with a pixel-art sunglasses class icon and the **Secret Service** skill tree placeholder.
+
+### Battle Engine & Stability
+* **Mobile Action Sequence & Status Guards:** Added defensive error handling around status infliction in `executeAttack()` and action resolution in `runCenteredActionSequence()` so runtime exceptions log cleanly to the Battle Log/toast without locking turn transitions on mobile devices.
+* **Timed Status Duration Tracking:** Added `inflictStatusTurns` handling on skill status inflictions so multi-turn statuses (such as 2-turn **Disabled**) track and expire accurately.
+
 ## v0.13.0 — 2026-12-24
 
 ### Classes & Skills
