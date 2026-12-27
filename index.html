@@ -142,7 +142,6 @@
         <div class="flex items-center space-x-2">
             <div id="header-prep-controls" class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-200">
                 <span class="px-2.5 py-1 bg-[#18202e] rounded-lg border border-[#2d3a52] font-mono">Gold: <span id="player-gold" class="text-amber-400 font-bold">250</span> G</span>
-                <button id="btn-deploy-battle" onclick="openBattleConfigModal()" class="px-3 py-1 bg-[#b45309] hover:bg-amber-600 text-xs font-bold rounded-lg shadow border border-amber-500/40 text-white transition">Start Battle</button>
             </div>
             <div id="floating-camera-menu" class="relative flex flex-col items-end hidden">
                 <div class="flex items-center gap-1.5">
@@ -449,6 +448,7 @@
                 <button onclick="switchTab('formation')" id="tab-btn-formation" class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">Formation</button>
                 <button onclick="switchTab('stash')" id="tab-btn-stash" class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">Stash</button>
                 <button onclick="switchTab('shop')" id="tab-btn-shop" class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">Shop</button>
+                <button onclick="switchTab('coloseum')" id="tab-btn-coloseum" class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">Coloseum</button>
                 <button onclick="switchTab('compendium')" id="tab-btn-compendium" class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition hidden">Compendium</button>
                 <button onclick="switchTab('commands')" id="tab-btn-commands" class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition hidden">Commands</button>
             </div>
@@ -601,6 +601,46 @@
                         </div>
 
                         <div id="stash-accordions-host" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- Coloseum Tab (Prep Only: Fight PvE & Spectate AI vs AI) -->
+                <div id="tab-coloseum" class="space-y-3 hidden">
+                    <div class="bg-[#121722] p-4 rounded-xl border border-[#1e2637] space-y-4 max-w-2xl mx-auto shadow-md">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e2637] pb-2.5">
+                            <div>
+                                <h3 class="font-bold text-sm text-amber-400 title-font">Coloseum</h3>
+                                <p class="text-[11px] text-slate-400">Deploy your squad into PvE skirmishes or spectate automated AI exhibitions.</p>
+                            </div>
+                        </div>
+
+                        <!-- Fight (PvE) & Spectate (AI vs. AI) Sub-Tabs -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="btn-coloseum-sub-fight" onclick="selectColoseumSubTab('fight')" class="py-2 px-3 rounded-lg text-xs font-bold bg-amber-600 text-white border border-amber-400/50 shadow transition">⚔️ Fight</button>
+                            <button type="button" id="btn-coloseum-sub-spectate" onclick="selectColoseumSubTab('spectate')" class="py-2 px-3 rounded-lg text-xs font-semibold bg-[#18202e] text-slate-400 hover:text-slate-200 border border-[#2d3a52] transition">👁️ Spectate</button>
+                        </div>
+
+                        <!-- Fight Sub-Tab Body (PvE Battles) -->
+                        <div id="coloseum-sub-fight-body" class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-4 space-y-3">
+                            <div class="space-y-1">
+                                <h4 class="font-bold text-xs text-amber-300 title-font">PvE Skirmish — Team Suzaku (Human) vs. Team Genbu (AI)</h4>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Command your deployed squad in tactical turn-based combat to earn EXP, Gold, and Gear Coupons.</p>
+                            </div>
+                            <div class="flex justify-end pt-1">
+                                <button type="button" id="btn-deploy-battle" onclick="openBattleConfigModal('human')" class="px-4 py-2 bg-[#b45309] hover:bg-amber-600 text-xs font-bold rounded-lg shadow border border-amber-500/40 text-white transition">Start Fight (PvE)</button>
+                            </div>
+                        </div>
+
+                        <!-- Spectate Sub-Tab Body (AI vs. AI Battles) -->
+                        <div id="coloseum-sub-spectate-body" class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-4 space-y-3 hidden">
+                            <div class="space-y-1">
+                                <h4 class="font-bold text-xs text-emerald-300 title-font">AI Exhibition — Team Seiryuu (AI) vs. Team Genbu (AI)</h4>
+                                <p class="text-[11px] text-slate-300 leading-relaxed">Configure two AI squads, set their levels and intelligence ranges, and spectate an automated battle (no gold, EXP, or fatigue changes).</p>
+                            </div>
+                            <div class="flex justify-end pt-1">
+                                <button type="button" id="btn-spectate-battle" onclick="openBattleConfigModal('ai')" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-xs font-bold rounded-lg shadow border border-emerald-500/40 text-white transition">Start Spectate (AI vs. AI)</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -2552,6 +2592,23 @@
                     { class: 'Trainee', level: 10 }
                 ],
                 mods: {}
+            },
+            SpecialAgent: {
+                name: 'Special Agent',
+                primaryRole: 'physical',
+                secondaryRole: '1',
+                tertiaryRole: 'Tank',
+                classTier: 99,
+                isFutureClass: true,
+                row: ['front'],
+                desc: 'A specialized bodyguard who defends leaders around the world',
+                allowedWeapons: ['pistol', 'dagger'],
+                allowedArmor: ['light', 'medium'],
+                allowedOffHands: ['shield', 'bracer', 'bead'],
+                requiresAll: [
+                    { class: 'Trainee', level: 10 }
+                ],
+                mods: { hp: 3, mp: -3 }
             }
         };
 
@@ -2647,7 +2704,8 @@
             Hoplite: [['#fbbf24','#f59e0b','#d97706','#fef08a','#b91c1c','#991b1b','#7f1d1d','#451a03','#cbd5e1'], [[36,8,56,8,0],[28,16,72,8,1],[24,24,80,76,2],[32,16,64,84,4],[36,24,56,68,5],[44,32,40,52,6],[24,24,8,76,0],[96,24,8,76,2],[28,100,72,8,2],[36,108,56,8,7],[48,116,32,4,7],[56,28,16,68,0],[36,52,56,16,1],[52,48,24,24,3],[58,54,12,12,8]]],
             Grey: [['#94a3b8','#cbd5e1','#e2e8f0','#64748b','#090d16','#1e293b','#f8fafc'], [[44,12,40,8,0],[32,20,64,10,1],[24,30,80,16,2],[20,46,88,20,1],[24,66,80,16,0],[30,82,68,14,0],[38,96,52,12,3],[48,108,32,10,3],[34,24,24,8,2],[28,50,24,18,4],[32,46,16,24,4],[34,50,6,6,6],[76,50,24,18,4],[80,46,16,24,4],[82,50,6,6,6],[56,80,4,6,5],[68,80,4,6,5],[52,98,24,4,5]]],
             Grenaux: [['#1e3a8a','#2563eb','#60a5fa','#dbeafe','#7f1d1d','#dc2626','#f87171','#fee2e2','#334155','#64748b','#94a3b8','#0f172a'], [[18,32,42,8,0],[12,40,48,36,1],[18,44,36,14,2],[22,46,16,6,3],[68,32,42,8,4],[68,40,48,36,5],[74,44,36,14,6],[90,46,16,6,7],[58,28,12,48,11],[60,32,8,40,10],[10,76,108,10,8],[18,86,92,10,9],[26,96,20,12,8],[82,96,20,12,8]]],
-            Gladiator: [['#d97706','#f59e0b','#fbbf24','#fef08a','#92400e','#b91c1c','#dc2626','#94a3b8','#e2e8f0','#451a03'], [[42,14,44,8,0],[32,22,64,12,1],[28,34,72,22,2],[24,56,12,24,0],[92,56,12,24,0],[40,36,18,16,9],[70,36,18,16,9],[58,36,12,44,1],[44,52,40,10,1],[38,62,52,18,4],[46,10,36,4,5],[52,6,24,4,6],[14,44,10,44,7],[16,36,6,8,8],[12,88,14,8,0],[16,96,6,14,4]]]
+            Gladiator: [['#d97706','#f59e0b','#fbbf24','#fef08a','#92400e','#b91c1c','#dc2626','#94a3b8','#e2e8f0','#451a03'], [[42,14,44,8,0],[32,22,64,12,1],[28,34,72,22,2],[24,56,12,24,0],[92,56,12,24,0],[40,36,18,16,9],[70,36,18,16,9],[58,36,12,44,1],[44,52,40,10,1],[38,62,52,18,4],[46,10,36,4,5],[52,6,24,4,6],[14,44,10,44,7],[16,36,6,8,8],[12,88,14,8,0],[16,96,6,14,4]]],
+            SpecialAgent: [['#0f172a','#1e293b','#334155','#38bdf8','#bae6fd','#f8fafc','#64748b'], [[10,44,108,8,0],[14,42,100,4,2],[16,52,42,26,0],[20,56,34,18,1],[22,58,30,14,3],[26,60,12,6,4],[28,62,6,4,5],[70,52,42,26,0],[74,56,34,18,1],[76,58,30,14,3],[80,60,12,6,4],[82,62,6,4,5],[58,52,12,8,0],[60,54,8,4,6],[18,78,38,6,0],[72,78,38,6,0],[8,48,8,14,2],[112,48,8,14,2]]]
         };
 
         // Saved pixel-art icons reserved for future classes/items
@@ -10951,7 +11009,31 @@
 
                     { id: 'a2_1', name: 'Dual Shot', cost: 1, tier: 2, requires: 'a2_2', desc: 'Requires Bow or Musket. Weapon range, 12 MP, 100% Hit%. Fires once at 175% power with Knockback 1; if the target remains in weapon range, fires a second shot at 100% power.', type: 'action', actionId: 'dual_shot', actionData: { name: 'Dual Shot', type: 'archer_dual_shot', weaponDamageType: 'physical', requiresBowOrCrossbow: true, useWeaponRange: true, mult: 1.75, followUpMult: 1.0, knockback: 1, costMp: 12, hitChance: 100 } },
 
-                    { id: 'a3_0', name: 'Binding Shot', cost: 1, tier: 1, requires: 'a0', desc: 'Requires Physical Weapon. Weapon range, 10 MP. Physical strike at 150% power that inflicts Disabled.', type: 'action', actionId: 'binding_shot', actionData: { name: 'Binding Shot', type: 'attack', weaponDamageType: 'physical', requiresPhysicalWeapon: true, useWeaponRange: true, mult: 1.5, costMp: 10, hitChance: 100, inflictStatus: 'disabled' } },
+                    {
+                        id: 'a3_0',
+                        name: 'Binding Shot',
+                        cost: 1,
+                        tier: 1,
+                        requires: 'a0',
+                        desc: 'Requires a physical weapon. Weapon range, 10 MP. Deals 90% physical damage and inflicts Disabled for 2 turns.',
+                        type: 'action',
+                        actionId: 'binding_shot',
+                        actionData: {
+                            name: 'Binding Shot',
+                            type: 'attack',
+                            weaponDamageType: 'physical',
+                            requiresPhysicalWeapon: true,
+                            useWeaponRange: true,
+                            range: 4,
+                            minRange: 2,
+                            hitChance: 100,
+                            mult: 0.9,
+                            costMp: 10,
+                            inflictStatus: 'disabled',
+                            statusChance: 100,
+                            inflictStatusTurns: 2
+                        }
+                    },
                     { id: 'a3_1', name: 'To The Knee!', cost: 2, tier: 2, requires: 'a3_0', desc: 'Requires Bow or Musket. Weapon range, 10 MP. Physical strike at 150% power that inflicts Paralysis.', type: 'action', actionId: 'to_the_knee', actionData: { name: 'To The Knee!', type: 'attack', weaponDamageType: 'physical', requiresBowOrCrossbow: true, useWeaponRange: true, mult: 1.5, costMp: 10, hitChance: 100, inflictStatus: 'paralysis' } },
                     { id: 'a4', name: 'Improved Eyesight', cost: 4, tier: 1, requires: ['a0'], desc: 'Passive: Improves max range of equipped ranged weapons by 1.', type: 'passive', effect: 'archer_improved_eyesight' }
                 ]
@@ -12160,6 +12242,11 @@
             Gladiator: {
                 name: 'Arena',
                 className: 'Gladiator',
+                nodes: []
+            },
+            SpecialAgent: {
+                name: 'Secret Service',
+                className: 'SpecialAgent',
                 nodes: []
             },
             Cangaceiro: {
@@ -16893,7 +16980,7 @@
             }
 
             gameState.activeTab = tabKey;
-            ['roster', 'formation', 'stash', 'shop', 'compendium', 'commands', 'status', 'combatlog', 'options'].forEach(t => {
+            ['roster', 'formation', 'stash', 'shop', 'coloseum', 'compendium', 'commands', 'status', 'combatlog', 'options'].forEach(t => {
                 const el = document.getElementById(`tab-${t}`);
                 const btn = document.getElementById(`tab-btn-${t}`);
                 if (el) {
@@ -16913,8 +17000,40 @@
             if (tabKey === 'formation') renderFormationTab();
             if (tabKey === 'stash') renderStashTab();
             if (tabKey === 'shop') renderShopTab();
+            if (tabKey === 'coloseum') renderColoseumTab();
             if (tabKey === 'compendium') renderCompendiumTab();
             if (tabKey === 'commands') updateCommandsTab();
+        }
+
+        let activeColoseumSubTab = 'fight';
+
+        function selectColoseumSubTab(subTabKey) {
+            activeColoseumSubTab = subTabKey === 'spectate' ? 'spectate' : 'fight';
+            renderColoseumTab();
+        }
+
+        function renderColoseumTab() {
+            const isFight = activeColoseumSubTab !== 'spectate';
+            const fightBtn = document.getElementById('btn-coloseum-sub-fight');
+            const spectateBtn = document.getElementById('btn-coloseum-sub-spectate');
+            const fightBody = document.getElementById('coloseum-sub-fight-body');
+            const spectateBody = document.getElementById('coloseum-sub-spectate-body');
+
+            if (fightBtn) {
+                fightBtn.className = isFight
+                    ? 'py-2 px-3 rounded-lg text-xs font-bold bg-amber-600 text-white border border-amber-400/50 shadow transition'
+                    : 'py-2 px-3 rounded-lg text-xs font-semibold bg-[#18202e] text-slate-400 hover:text-slate-200 border border-[#2d3a52] transition';
+            }
+            if (spectateBtn) {
+                spectateBtn.className = !isFight
+                    ? 'py-2 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white border border-emerald-400/50 shadow transition'
+                    : 'py-2 px-3 rounded-lg text-xs font-semibold bg-[#18202e] text-slate-400 hover:text-slate-200 border border-[#2d3a52] transition';
+            }
+            if (fightBody) fightBody.classList.toggle('hidden', !isFight);
+            if (spectateBody) spectateBody.classList.toggle('hidden', isFight);
+
+            const deployBtn = document.getElementById('btn-deploy-battle');
+            if (deployBtn) deployBtn.disabled = false;
         }
 
         // --- 4C. Stash & Shop Renderers ---
@@ -18540,6 +18659,7 @@
             const formationBtn = document.getElementById('tab-btn-formation');
             const stashBtn = document.getElementById('tab-btn-stash');
             const shopBtn = document.getElementById('tab-btn-shop');
+            const coloseumBtn = document.getElementById('tab-btn-coloseum');
             const compendiumBtn = document.getElementById('tab-btn-compendium');
             const commandsBtn = document.getElementById('tab-btn-commands');
 
@@ -18556,6 +18676,7 @@
                 if (formationBtn) formationBtn.classList.add('hidden');
                 if (stashBtn) stashBtn.classList.add('hidden');
                 if (shopBtn) shopBtn.classList.add('hidden');
+                if (coloseumBtn) coloseumBtn.classList.add('hidden');
                 if (compendiumBtn) compendiumBtn.classList.add('hidden');
                 commandsBtn.classList.add('hidden');
 
@@ -18578,6 +18699,7 @@
                 if (formationBtn) formationBtn.classList.remove('hidden');
                 if (stashBtn) stashBtn.classList.remove('hidden');
                 if (shopBtn) shopBtn.classList.remove('hidden');
+                if (coloseumBtn) coloseumBtn.classList.remove('hidden');
                 if (compendiumBtn) compendiumBtn.classList.add('hidden');
                 commandsBtn.classList.add('hidden');
 
@@ -24292,9 +24414,11 @@
             }
         }
 
-        function openBattleConfigModal() {
+        function openBattleConfigModal(forcedController = null) {
             const cfg = gameState.battleConfig || {};
-            const hasHuman = cfg.southController ? (cfg.southController === 'human') : (cfg.mode !== 'ai_vs_ai');
+            const hasHuman = forcedController
+                ? (forcedController === 'human')
+                : (cfg.southController ? (cfg.southController === 'human') : (cfg.mode !== 'ai_vs_ai'));
 
             const ctrlSel = document.getElementById('cfg-south-controller');
             const gridSel = document.getElementById('cfg-grid-size');
@@ -28196,17 +28320,20 @@
 
                     return `
                         <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-2">
-                            <button type="button" onclick="toggleGalleryPortraitSection('${clsKey}')" class="w-full flex items-center justify-between gap-2 text-left cursor-pointer">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    ${headerIcon}
-                                    <span class="font-bold text-amber-300 title-font truncate">${clsLabel}</span>
-                                    <span class="text-[10px] font-mono text-slate-400 shrink-0">${isFutureClass(clsKey) ? 'Future' : `Tier ${clsDef.classTier ?? 0}`}</span>
+                            <button type="button" onclick="toggleGalleryPortraitSection('${clsKey}')" class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-left cursor-pointer">
+                                <div class="flex items-center justify-between gap-2 w-full sm:w-auto min-w-0">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        ${headerIcon}
+                                        <span class="font-bold text-amber-300 title-font truncate">${clsLabel}</span>
+                                        <span class="text-[10px] font-mono text-slate-400 shrink-0">${isFutureClass(clsKey) ? 'Future' : `Tier ${clsDef.classTier ?? 0}`}</span>
+                                    </div>
+                                    <span class="text-slate-400 font-bold text-xs pl-1 sm:hidden">${isOpen ? '▲' : '▼'}</span>
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
+                                <div class="flex flex-wrap items-center gap-1.5 shrink-0 pl-8 sm:pl-0">
                                     <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#121722] border border-[#2d3a52] text-sky-300">${type3Label}</span>
                                     <span class="px-1.5 py-0.5 rounded text-[9px] font-mono ${hasSpr ? 'bg-emerald-950 text-emerald-300 border border-emerald-600/40' : 'bg-slate-900 text-slate-500 border border-slate-700'}">Sprite</span>
                                     <span class="px-1.5 py-0.5 rounded text-[9px] font-mono ${hasPort ? 'bg-sky-950 text-sky-300 border border-sky-600/40' : 'bg-slate-900 text-slate-500 border border-slate-700'}">Portrait</span>
-                                    <span class="text-slate-400 font-bold text-xs pl-1">${isOpen ? '▲' : '▼'}</span>
+                                    <span class="hidden sm:inline text-slate-400 font-bold text-xs pl-1">${isOpen ? '▲' : '▼'}</span>
                                 </div>
                             </button>
                             ${bodyHtml}
@@ -29761,14 +29888,38 @@
                 protectedSpawns.forEach(key => {
                     delete gameState.emptyTiles[key];
                 });
-            } else if (cfg.generateEmptyHoles) {
-                const holeCount = Math.max(4, Math.floor(GRID_SIZE * 0.65));
+            } else if (cfg.generateEmptyHoles || selectedMapId === 'airship') {
+                // Carve an airship hull silhouette (tapered bow/stern sky voids) plus interior deck gaps & catwalk bridges
+                const mid = Math.floor(GRID_SIZE / 2);
+                const maxBowTaper = Math.max(1, Math.floor(GRID_SIZE * 0.24));
+
+                for (let y = 0; y < GRID_SIZE; y++) {
+                    const distFromMidY = Math.abs(y - mid);
+                    const bowRatio = mid > 0 ? Math.max(0, (distFromMidY - Math.floor(GRID_SIZE * 0.22)) / Math.max(1, mid - Math.floor(GRID_SIZE * 0.22))) : 0;
+                    const sideVoidCols = Math.floor(bowRatio * maxBowTaper);
+
+                    for (let x = 0; x < GRID_SIZE; x++) {
+                        const k = `${x},${y}`;
+                        if (protectedSpawns.has(k)) continue;
+                        if (x < sideVoidCols || x >= GRID_SIZE - sideVoidCols) {
+                            gameState.emptyTiles[k] = true;
+                            if (gameState.gridHeights) gameState.gridHeights[k] = 0;
+                        }
+                    }
+                }
+
+                // Scatter interior deck hatches / sky gaps with optional wooden catwalk bridges
+                const holeCount = Math.max(5, Math.floor(GRID_SIZE * 0.85));
                 const candidates = getShuffledEligibleCoords(GRID_SIZE, protectedSpawns);
                 let placedHoles = 0;
                 for (let i = 0; i < candidates.length && placedHoles < holeCount; i++) {
                     const { x: hx, y: hy, key: hKey } = candidates[i];
-                    if (gameState.obstacleTiles[hKey] || gameState.waterTiles?.[hKey] || gameState.lavaTiles?.[hKey] || gameState.marshTiles?.[hKey] || isRoadTile(hx, hy)) continue;
-                    gameState.emptyTiles[hKey] = true;
+                    if (gameState.emptyTiles[hKey] || gameState.obstacleTiles[hKey] || gameState.waterTiles?.[hKey] || gameState.lavaTiles?.[hKey] || gameState.marshTiles?.[hKey] || isRoadTile(hx, hy)) continue;
+                    if (placedHoles % 4 === 0 && hx > 1 && hx < GRID_SIZE - 2 && hy > 1 && hy < GRID_SIZE - 2) {
+                        gameState.bridgeTiles[hKey] = bridge('wood', 'empty');
+                    } else {
+                        gameState.emptyTiles[hKey] = true;
+                    }
                     if (gameState.gridHeights) gameState.gridHeights[hKey] = 0;
                     placedHoles++;
                 }
@@ -39465,10 +39616,12 @@
                                 (equippedWpnId === 'bow' ? activeActForStatus.bowInflictStatus : null) ||
                                 (equippedWpnId === 'crossbow' ? activeActForStatus.crossbowInflictStatus : null))
                             : null;
-                        const skillStatusBaseChance = activeActForStatus?.statusChance ?? 100;
+                        const rawSkillChance = Number(activeActForStatus?.statusChance ?? activeActForStatus?.inflictChance);
+                        const skillStatusBaseChance = Number.isFinite(rawSkillChance) ? rawSkillChance : 100;
                         const effectiveSkillStatusChance = Math.min(100, skillStatusBaseChance + alchemistStatusBonusPct);
                         const skillStatusRolled = effectiveSkillStatusChance >= 100 || (Math.random() * 100) < effectiveSkillStatusChance;
                         if (skillStatusKey && skillStatusRolled && !isUnitUnconscious(defender)) {
+                            try {
                             if (skillStatusKey === 'charm') {
                                 const charmTurns = typeof activeActForStatus?.inflictStatusTurns === 'number'
                                     ? activeActForStatus.inflictStatusTurns
@@ -39501,9 +39654,18 @@
                                     }
                                     applyAlchemistOnStatusInflicted(attacker, defender, skillStatusKey);
 
+                                    if (Number(activeActForStatus?.inflictStatusTurns) > 1 && defender.statusEffectTurns) {
+                                        defender.statusEffectTurns[skillStatusKey] = -(Number(activeActForStatus.inflictStatusTurns) - 1);
+                                    }
                                     if (typeof invalidateCharacterStatsCache === 'function' && defender.id) {
                                         invalidateCharacterStatsCache(defender.id);
                                     }
+                                }
+                            }
+                            } catch (statusErr) {
+                                console.error('[inflictStatus error]', statusErr);
+                                if (typeof logMessage === 'function') {
+                                    logMessage(`Warning: Status ${skillStatusKey} failed (${statusErr?.message || statusErr})`);
                                 }
                             }
                         }
@@ -40475,11 +40637,22 @@
                 return resultText;
             };
 
+            const safeComputeOutcome = (payload) => {
+                try {
+                    return typeof computeResultFn === 'function' ? computeResultFn(payload) : '';
+                } catch (seqErr) {
+                    console.error('[ActionSequence Error]', seqErr);
+                    const errMsg = `Skill Error (${resolvedPreLabel || 'Action'}): ${seqErr?.message || seqErr}`;
+                    if (typeof logMessage === 'function') logMessage(errMsg);
+                    return errMsg;
+                }
+            };
+
             const runStep2AnimThenStep3Result = (animPayload) => {
                 if (typeof playAnimationFn !== 'function') {
                     pendingDistortionUnitIds = [];
                     pendingCounterSequenceQueue = [];
-                    const res = typeof computeResultFn === 'function' ? computeResultFn(animPayload) : '';
+                    const res = safeComputeOutcome(animPayload);
                     const distortionNote = flushPendingDistortions();
                     finishWithResult(distortionNote ? `${res} — ${distortionNote}` : res);
                     return;
@@ -40497,7 +40670,7 @@
                     }
                     pendingDistortionUnitIds = [];
                     pendingCounterSequenceQueue = [];
-                    const res = typeof computeResultFn === 'function' ? computeResultFn(donePayload) : '';
+                    const res = safeComputeOutcome(donePayload);
                     const distortionNote = flushPendingDistortions();
                     finishWithResult(distortionNote ? `${res} — ${distortionNote}` : res);
                 };
