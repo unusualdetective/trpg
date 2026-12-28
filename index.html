@@ -2126,7 +2126,7 @@
                 trait: {
                     id: 'trait_plague_doctor_alchemist',
                     name: 'Alchemist',
-                    desc: 'Max range of items is equal to weapon\'s max range. If this unit causes a status effect to a target with a skill or basic attack, they also get Infection(1 + overflow points). If a skill or basic attack would cause a status effect, increase that chance by 1 crit% (+5%) for each overflow point.',
+                    desc: 'If this unit causes a status effect to a target with a skill or basic attack, they also get Infection(1 + overflow points). If a skill or basic attack would cause a status effect, increase that chance by 1 crit% (+5%) for each overflow point.',
                     effect: 'alchemist'
                 },
                 mods: {}
@@ -4044,6 +4044,11 @@
             return ensureSkillTreeLookupMaps().nodeById.get(passiveId) || null;
         }
 
+        function isLoadoutNode(nodeOrId) {
+            const node = typeof nodeOrId === 'string' ? getPassiveNodeById(nodeOrId) : nodeOrId;
+            return Boolean(node && node.type === 'loadout');
+        }
+
         function isCounterPassiveNode(nodeOrId) {
             const node = typeof nodeOrId === 'string' ? getPassiveNodeById(nodeOrId) : nodeOrId;
             return Boolean(node && node.type === 'passive' && node.passiveSubtype === 'counter');
@@ -4124,14 +4129,28 @@
                 }
                 return false;
             };
-            // 1. Check actively equipped passive slots (only if belonging to an equipped skill tree)
+
+            // 0. Primary Class Loadout (Tier 0) is always active for the unit's current class
+            const primaryClassTreeKey = char.class === 'Trainee'
+                ? (char.equippedFirstTree || '')
+                : (SKILL_TREES_DEF[char.class] ? char.class : Object.keys(SKILL_TREES_DEF).find(k => SKILL_TREES_DEF[k]?.className === char.class));
+            if (primaryClassTreeKey && SKILL_TREES_DEF[primaryClassTreeKey]) {
+                (SKILL_TREES_DEF[primaryClassTreeKey].nodes || []).forEach(node => {
+                    if (node && node.type === 'loadout' && !seenNodeIds.has(node.id)) {
+                        seenNodeIds.add(node.id);
+                        activePassives.push(node);
+                    }
+                });
+            }
+
+            // 1. Check actively equipped passive slots (passives + secondary equipped tree Loadouts)
             const equippedPassives = Array.isArray(char.equippedPassives) ? char.equippedPassives : [];
             equippedPassives.forEach(pId => {
                 if (!pId || seenNodeIds.has(pId)) return;
                 for (const [treeKey, treeDef] of Object.entries(SKILL_TREES_DEF)) {
                     if (!equippedTreeNames.has(treeKey)) continue;
                     const node = treeDef.nodes.find(n => n.id === pId || n.actionId === pId);
-                    if (node && isNodeInEquippedTree(node.id, pId)) {
+                    if (node && (node.type === 'passive' || (node.type === 'loadout' && treeKey !== primaryClassTreeKey)) && isNodeInEquippedTree(node.id, pId)) {
                         seenNodeIds.add(node.id);
                         seenNodeIds.add(pId);
                         activePassives.push(node);
@@ -4888,21 +4907,30 @@
             const traineeClassLvl = getUnitTraineeClassLevel(char);
             if (typeof item.level === 'number' && traineeClassLvl < item.level) return false;
 
+            const activeLoadouts = getActiveCharacterPassives(char).filter(n => n && n.type === 'loadout');
+            const loadoutAllowedWeapons = new Set(activeLoadouts.flatMap(l => Array.isArray(l.allowedWeapons) ? l.allowedWeapons : []));
+            const loadoutAllowedArmor = new Set(activeLoadouts.flatMap(l => Array.isArray(l.allowedArmor) ? l.allowedArmor : []));
+            const loadoutAllowedOffHands = new Set(activeLoadouts.flatMap(l => Array.isArray(l.allowedOffHands) ? l.allowedOffHands : []));
+            const loadoutSpearOneHanded = activeLoadouts.some(l => l.effect === 'hoplite_phalanx_loadout' || l.spearOneHanded);
+
             if (item.slot === 'weapon') {
-                if (!allowAllGear && !canClassEquipItem(char.class, item)) return false;
+                const allowedByLoadout = loadoutAllowedWeapons.has(item.weaponType);
+                if (!allowAllGear && !allowedByLoadout && !canClassEquipItem(char.class, item)) return false;
                 const wType = WEAPON_TYPES[item.weaponType];
-                if (wType && wType.hands > getRaceHands(char.race)) return false;
+                const effectiveHands = (item.weaponType === 'spear' && (hasPhalanxTrait(char) || loadoutSpearOneHanded)) ? 1 : (wType?.hands || 1);
+                if (wType && effectiveHands > getRaceHands(char.race)) return false;
             }
 
             const offHandTypeId = item.offHandType || (item.slot === 'bracer' || item.slot === 'bead' || item.slot === 'shield' ? item.slot : null);
             if (offHandTypeId || item.slot === 'offHand') {
                 if (item.weaponType || getRaceHands(char.race) < 1) return false;
                 const mainWpnItem = char.equipment?.mainHand ? EQUIPMENT_ITEMS[char.equipment.mainHand] : null;
-                if (hasPhalanxTrait(char) && mainWpnItem?.weaponType === 'spear' && offHandTypeId !== 'shield') {
+                if ((hasPhalanxTrait(char) || loadoutSpearOneHanded) && mainWpnItem?.weaponType === 'spear' && offHandTypeId !== 'shield') {
                     return false;
                 }
+                if (loadoutAllowedOffHands.has(offHandTypeId)) return true;
                 if (offHandTypeId === 'shield') {
-                    return ['Trainee', 'Fighter', 'Knight', 'Lancer', 'Hoplite'].includes(char.class) || hasPhalanxTrait(char);
+                    return ['Trainee', 'Fighter', 'Knight', 'Lancer', 'Hoplite'].includes(char.class) || hasPhalanxTrait(char) || loadoutSpearOneHanded;
                 }
                 if (offHandTypeId === 'bracer') return true;
                 const allowedOff = CLASSES[char.class]?.allowedOffHands || ['shield', 'bead'];
@@ -4911,7 +4939,8 @@
 
             if (item.slot === 'armor') {
                 const cls = CLASSES[char.class];
-                if (!allowAllGear && cls && Array.isArray(cls.allowedArmor) && !cls.allowedArmor.includes(item.armorType)) {
+                const allowedByLoadout = loadoutAllowedArmor.has(item.armorType);
+                if (!allowAllGear && !allowedByLoadout && cls && Array.isArray(cls.allowedArmor) && !cls.allowedArmor.includes(item.armorType)) {
                     return false;
                 }
             }
@@ -8244,6 +8273,33 @@
             if (!unit || (typeof isUnitDisabled === 'function' && isUnitDisabled(unit))) return false;
             return CLASSES[unit.class]?.trait?.effect === 'alchemist' ||
                 (typeof getEquippedClassTraits === 'function' && getEquippedClassTraits(unit).some(t => t && t.effect === 'alchemist'));
+        }
+
+        function hasThrowItemsLoadout(unit) {
+            if (!unit) return false;
+            if (typeof hasEquippedPassiveEffect === 'function' && hasEquippedPassiveEffect(unit, 'plague_doctor_throw_items')) {
+                return true;
+            }
+            if (typeof getActiveCharacterPassives === 'function') {
+                return getActiveCharacterPassives(unit).some(p => p && (p.id === 'pd_loadout' || p.effect === 'plague_doctor_throw_items'));
+            }
+            return false;
+        }
+
+        function getUnitConsumableItemRange(unit, item = null) {
+            const minRange = item && item.allowSelf ? 0 : 1;
+            if (!unit) return { minRange, maxRange: 1 };
+
+            const baseItemRange = hasThrowItemsLoadout(unit)
+                ? Math.max(1, getUnitActionRangeBounds(unit, null).maxRange)
+                : 1;
+            const physiologyBonus = (typeof hasEquippedPassiveEffect === 'function' && hasEquippedPassiveEffect(unit, 'pd_physiology')) ? 1 : 0;
+            const glovesBonus = (typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(unit, 'surgical_gloves')) ? 1 : 0;
+
+            return {
+                minRange,
+                maxRange: baseItemRange + physiologyBonus + glovesBonus
+            };
         }
 
         function getAlchemistStatusChanceBonusPct(unit) {
@@ -12243,6 +12299,15 @@
                         }
                     },
                     {
+                        id: 'pd_loadout',
+                        name: 'Throw Items',
+                        desc: 'Loadout (Tier 0): Items have Max Range: weapon. Always active while Plague Doctor; can be equipped in a Passive slot when Plague Doctor is your secondary equipped skill tree.',
+                        type: 'loadout',
+                        effect: 'plague_doctor_throw_items',
+                        cost: 0,
+                        tier: 0
+                    },
+                    {
                         id: 'pd1_herbal_boost',
                         name: 'Herbal Boost',
                         cost: 1,
@@ -12262,16 +12327,6 @@
                         }
                     },
                     {
-                        id: 'pd1_physiology',
-                        name: 'Physiology',
-                        cost: 1,
-                        tier: 1,
-                        requires: 'pd0_tampering_medicine',
-                        desc: 'Passive: Increases max range of consumable items by 1 (affects normal items and items used through skills).',
-                        type: 'passive',
-                        effect: 'pd_physiology'
-                    },
-                    {
                         id: 'pd1',
                         name: 'Auto-Potion',
                         cost: 4,
@@ -12282,6 +12337,16 @@
                         type: 'passive',
                         passiveSubtype: 'counter',
                         effect: 'pd_auto_potion'
+                    },
+                    {
+                        id: 'pd1_physiology',
+                        name: 'Physiology',
+                        cost: 1,
+                        tier: 1,
+                        requires: 'pd_loadout',
+                        desc: 'Passive: Increases max range of consumable items by 1 (affects normal items and items used through skills).',
+                        type: 'passive',
+                        effect: 'pd_physiology'
                     },
                     {
                         id: 'pd2_contaminate',
@@ -22959,20 +23024,20 @@
                         char.equippedTraineeTrait2 = '';
                     }
 
-                    const hasSpentSpInTree = (tKey) => {
+                    const hasAtLeastLv1InTreeClass = (tKey) => {
                         const treeDef = SKILL_TREES_DEF[tKey];
-                        const spentIds = (char.spentNodes && char.spentNodes[tKey]) || [];
-                        if (!treeDef || spentIds.length === 0) return false;
-                        return spentIds.some(nid => {
-                            const node = treeDef.nodes.find(n => n.id === nid);
-                            return node && !node.isFreeCommand && (node.cost || 0) > 0;
-                        });
+                        if (!treeDef) return false;
+                        const ownerClass = treeDef.className || tKey;
+                        const clsLvl = (char.classLevels && typeof char.classLevels[ownerClass] === 'number')
+                            ? char.classLevels[ownerClass]
+                            : ((char.classLevels && typeof char.classLevels[tKey] === 'number') ? char.classLevels[tKey] : 0);
+                        return clsLvl >= 1;
                     };
 
                     const hasItemsCommandUnlocked = canUnitUseItems(char);
                     const availableTrees = [
                         ...(hasItemsCommandUnlocked ? ['Items'] : []),
-                        ...Object.keys(SKILL_TREES_DEF).filter(k => k !== 'Trainee').filter(hasSpentSpInTree)
+                        ...Object.keys(SKILL_TREES_DEF).filter(k => k !== 'Trainee').filter(hasAtLeastLv1InTreeClass)
                     ];
                     if (isTrainee && char.equippedFirstTree && !availableTrees.includes(char.equippedFirstTree)) {
                         char.equippedFirstTree = '';
@@ -23024,16 +23089,30 @@
                             : Object.keys(SKILL_TREES_DEF).find(k => SKILL_TREES_DEF[k]?.className === activeDiplomaCls);
                         if (dipTree) passiveSourceTrees.add(dipTree);
                     }
+                    const primaryTreeName = isTrainee
+                        ? (char.equippedFirstTree || '')
+                        : (SKILL_TREES_DEF[char.class] ? char.class : Object.keys(SKILL_TREES_DEF).find(k => SKILL_TREES_DEF[k]?.className === char.class));
+
                     passiveSourceTrees.forEach(treeName => {
                         if (!SKILL_TREES_DEF[treeName]) return;
                         const spent = (char.spentNodes && char.spentNodes[treeName]) || [];
+                        const isSecondaryEquippedTree = getEquippedTrees(char).includes(treeName) && treeName !== primaryTreeName;
                         SKILL_TREES_DEF[treeName].nodes.forEach(node => {
                             if (node.type === 'passive' && spent.includes(node.id)) {
                                 unlockedPassives.push({
                                     id: node.id,
                                     name: `${node.name}${!getEquippedTrees(char).includes(treeName) ? ` (${CLASSES[treeName]?.name || treeName} Diploma)` : ''}`,
                                     isCounter: isCounterPassiveNode(node),
-                                    isDualWield: isDualWieldPassiveNode(node)
+                                    isDualWield: isDualWieldPassiveNode(node),
+                                    isLoadout: false
+                                });
+                            } else if (node.type === 'loadout' && isSecondaryEquippedTree) {
+                                unlockedPassives.push({
+                                    id: node.id,
+                                    name: `${node.name} (${CLASSES[treeName]?.name || treeName} Loadout)`,
+                                    isCounter: false,
+                                    isDualWield: false,
+                                    isLoadout: true
                                 });
                             }
                         });
@@ -23053,9 +23132,11 @@
                     let pass1OptionsHtml = '<option value="">None</option>';
                     let pass2OptionsHtml = '<option value="">None</option>';
                     unlockedPassives.forEach(pas => {
-                        const label = pas.isCounter
-                            ? `${pas.name} [Counter]`
-                            : (pas.isDualWield ? `${pas.name} [Dual Wield]` : pas.name);
+                        const label = pas.isLoadout
+                            ? `${pas.name} [Loadout]`
+                            : (pas.isCounter
+                                ? `${pas.name} [Counter]`
+                                : (pas.isDualWield ? `${pas.name} [Dual Wield]` : pas.name));
                         if (pas.id !== char.equippedPassives[1] && !(pas.isCounter && slot2HasCounter) && !(pas.isDualWield && slot2HasDualWield)) {
                             pass1OptionsHtml += `<option value="${pas.id}" ${char.equippedPassives[0] === pas.id ? 'selected' : ''}>${label}</option>`;
                         }
@@ -23790,11 +23871,48 @@
             logMessage(`Hero dismissed from roster.`);
         }
 
+        function validateUnitEquipmentAgainstRules(char) {
+            if (!char) return;
+            const eq = ensureCharacterEquipment(char);
+            const stash = ensureGameStash();
+            if (eq.mainHand && !canCharacterEquipItem(char, EQUIPMENT_ITEMS[eq.mainHand])) {
+                stash.push(eq.mainHand);
+                eq.mainHand = '';
+            }
+            eq.offHands = eq.offHands.map(itemId => {
+                if (itemId && !canItemGoInOffHandSlot(char, EQUIPMENT_ITEMS[itemId])) {
+                    stash.push(itemId);
+                    return '';
+                }
+                return itemId;
+            });
+            if (eq.armor && !canCharacterEquipItem(char, EQUIPMENT_ITEMS[eq.armor])) {
+                stash.push(eq.armor);
+                eq.armor = '';
+            }
+            if (typeof invalidateCharacterStatsCache === 'function') {
+                invalidateCharacterStatsCache(char.id);
+            }
+        }
+
         function onEquipSecondTree(val, targetCharId = null) {
             const charId = targetCharId || activeCustomizingCharId;
             const char = gameState.roster.find(c => c.id === charId);
             if (!char) return;
+            if (val && val !== 'Items') {
+                const ownerClass = SKILL_TREES_DEF[val]?.className || val;
+                const clsLvl = (char.classLevels && typeof char.classLevels[ownerClass] === 'number')
+                    ? char.classLevels[ownerClass]
+                    : ((char.classLevels && typeof char.classLevels[val] === 'number') ? char.classLevels[val] : 0);
+                if (clsLvl < 1) {
+                    showModal('Requirement Not Met', `Equipping the ${CLASSES[ownerClass]?.name || val} skill tree requires at least Lv. 1 in that class.`);
+                    if (gameState.phase === 'prep') renderRoster();
+                    return;
+                }
+            }
             char.equippedSecondTree = val;
+            syncEquippedPassivesWithActiveTrees(char);
+            validateUnitEquipmentAgainstRules(char);
             if (gameState.phase === 'prep') renderRoster();
         }
 
@@ -23960,15 +24078,7 @@
             }
             char.equippedPassives[slotIdx] = val;
             enforceSingleCounterPassive(char);
-            const eq = ensureCharacterEquipment(char);
-            const stash = ensureGameStash();
-            eq.offHands = eq.offHands.map(itemId => {
-                if (itemId && !canItemGoInOffHandSlot(char, EQUIPMENT_ITEMS[itemId])) {
-                    stash.push(itemId);
-                    return '';
-                }
-                return itemId;
-            });
+            validateUnitEquipmentAgainstRules(char);
             if (gameState.phase === 'prep') renderRoster();
         }
 
@@ -31496,11 +31606,7 @@
 
         function getConsumableTargetTiles(caster, item) {
             const tiles = [];
-            const baseItemRange = hasPlagueDoctorAlchemistTrait(caster)
-                ? Math.max(1, getUnitActionRangeBounds(caster, null).maxRange)
-                : 1;
-            const physiologyBonus = (caster && typeof hasEquippedPassiveEffect === 'function' && hasEquippedPassiveEffect(caster, 'pd_physiology')) ? 1 : 0;
-            const maxItemRange = baseItemRange + physiologyBonus + ((caster && typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(caster, 'surgical_gloves')) ? 1 : 0);
+            const { maxRange: maxItemRange } = getUnitConsumableItemRange(caster, item);
             for (let y = Math.max(0, caster.y - maxItemRange); y <= Math.min(GRID_SIZE - 1, caster.y + maxItemRange); y++) {
                 for (let x = Math.max(0, caster.x - maxItemRange); x <= Math.min(GRID_SIZE - 1, caster.x + maxItemRange); x++) {
                     const dist = Math.abs(x - caster.x) + Math.abs(y - caster.y);
@@ -35060,7 +35166,7 @@
 
                 const unlockedSet = new Set();
                 treeDef.nodes.forEach(n => {
-                    if (n.isFreeCommand && (spentSet.has(n.id) || !n.requires)) {
+                    if ((n.isFreeCommand || n.type === 'loadout') && (spentSet.has(n.id) || !n.requires)) {
                         unlockedSet.add(n.id);
                     }
                 });
@@ -35494,11 +35600,7 @@
 
             if (!chosenItem || !itemTarget) return null;
 
-            const baseAiItemRange = hasPlagueDoctorAlchemistTrait(enemy)
-                ? Math.max(1, getUnitActionRangeBounds(enemy, null).maxRange)
-                : 1;
-            const aiPhysiologyBonus = (typeof hasEquippedPassiveEffect === 'function' && hasEquippedPassiveEffect(enemy, 'pd_physiology')) ? 1 : 0;
-            const aiItemRange = baseAiItemRange + aiPhysiologyBonus + (typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(enemy, 'surgical_gloves') ? 1 : 0);
+            const { maxRange: aiItemRange } = getUnitConsumableItemRange(enemy, chosenItem);
             const validMoveTile = candidateTiles.find(t =>
                 isTargetInActionRange(t, itemTarget.x, itemTarget.y, aiItemRange, 'diagonal', chosenItem.allowSelf ? 0 : 1)
             );
@@ -46847,10 +46949,10 @@
             const sp = (char.skillPoints && char.skillPoints[selectedClass]) || 0;
             const spent = (char.spentNodes && char.spentNodes[selectedClass]) || [];
 
-            // Helper: A node is considered unlocked if it's the free root command OR its ID is in spentNodes
+            // Helper: A node is considered unlocked if it's the free root command, a Tier 0 Loadout, OR its ID is in spentNodes
             const isNodeUnlocked = (nodeId) => {
                 const n = treeDef.nodes.find(item => item.id === nodeId);
-                return n && (n.isFreeCommand || spent.includes(nodeId));
+                return n && (n.isFreeCommand || n.type === 'loadout' || spent.includes(nodeId));
             };
 
             // Filter out nodes whose prerequisites haven't been met yet (supports both AND and OR/anyRequires gating)
@@ -46972,7 +47074,10 @@
                     let typeBadgeClass = node.passiveSubtype === 'counter'
                         ? 'bg-orange-950/80 text-orange-300 border-orange-700/50'
                         : 'bg-sky-950/80 text-sky-300 border-sky-700/50';
-                    if (node.type === 'action') {
+                    if (node.type === 'loadout') {
+                        typeLabel = 'Loadout';
+                        typeBadgeClass = 'bg-teal-950/80 text-teal-300 border-teal-600/60';
+                    } else if (node.type === 'action') {
                         typeLabel = 'Command';
                         typeBadgeClass = 'bg-amber-950/80 text-amber-300 border-amber-700/50';
                     } else if (node.type === 'stat') {
@@ -47010,8 +47115,8 @@
 
                                 <!-- Bottom-Right Action / Status -->
                                 <div class="flex items-center space-x-1.5">
-                                    ${node.isFreeCommand ?
-                                        `<span class="text-[10px] font-semibold px-2.5 py-1 bg-emerald-950/90 text-emerald-300 rounded-lg border border-emerald-700/60">Unlocked</span>` :
+                                    ${(node.isFreeCommand || node.type === 'loadout') ?
+                                        `<span class="text-[10px] font-semibold px-2.5 py-1 bg-emerald-950/90 text-emerald-300 rounded-lg border border-emerald-700/60">${node.type === 'loadout' ? 'Always Active (Class)' : 'Unlocked'}</span>` :
                                         unlocked ?
                                         `<button onclick="respecNode('${selectedClass}', '${node.id}')" class="px-2 py-1 bg-rose-900/90 hover:bg-rose-800 rounded-lg text-[10px] font-semibold text-white transition">Respec</button>
                                          <span class="text-[10px] font-semibold px-2 py-1 bg-emerald-950/90 text-emerald-300 rounded-lg border border-emerald-700/60">Unlocked</span>` :
@@ -47561,20 +47666,24 @@
             const charId = document.getElementById('flowchart-char-select')?.value || '';
             const char = charId ? (gameState.roster || []).find(c => c.id === charId) : null;
             const spentSet = new Set((char?.spentNodes?.[activeSkillTreeFlowchartClass]) || []);
-            const isUnlocked = char ? (node.isFreeCommand || spentSet.has(node.id)) : null;
+            const isUnlocked = char ? (node.isFreeCommand || node.type === 'loadout' || spentSet.has(node.id)) : null;
 
-            const typeLabel = node.type === 'action'
-                ? 'Command'
-                : (node.type === 'passive'
-                    ? (node.passiveSubtype === 'counter' ? 'Counter' : 'Passive')
-                    : 'Permanent');
-            const typeBadgeClass = node.type === 'action'
-                ? 'bg-rose-950/80 text-rose-300 border-rose-700/50'
-                : (node.type === 'passive'
-                    ? (node.passiveSubtype === 'counter'
-                        ? 'bg-orange-950/80 text-orange-300 border-orange-700/50'
-                        : 'bg-purple-950/80 text-purple-300 border-purple-700/50')
-                    : 'bg-sky-950/80 text-sky-300 border-sky-700/50');
+            const typeLabel = node.type === 'loadout'
+                ? 'Loadout'
+                : (node.type === 'action'
+                    ? 'Command'
+                    : (node.type === 'passive'
+                        ? (node.passiveSubtype === 'counter' ? 'Counter' : 'Passive')
+                        : 'Permanent'));
+            const typeBadgeClass = node.type === 'loadout'
+                ? 'bg-teal-950/80 text-teal-300 border-teal-600/60'
+                : (node.type === 'action'
+                    ? 'bg-rose-950/80 text-rose-300 border-rose-700/50'
+                    : (node.type === 'passive'
+                        ? (node.passiveSubtype === 'counter'
+                            ? 'bg-orange-950/80 text-orange-300 border-orange-700/50'
+                            : 'bg-purple-950/80 text-purple-300 border-purple-700/50')
+                        : 'bg-sky-950/80 text-sky-300 border-sky-700/50'));
 
             const statusBadge = !char
                 ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#121722] text-amber-300 border border-[#2d3a52]">Tier ${node.tier ?? 0}</span>`
@@ -47764,7 +47873,7 @@
                 const tierNodes = nodes.filter(n => (n.tier ?? 0) === tierNum);
                 const cardsHtml = tierNodes.map(node => {
                     const isSelected = activeStFlowchartSelectedNode === node.id;
-                    const isUnlocked = char && (node.isFreeCommand || spentSet.has(node.id));
+                    const isUnlocked = char && (node.isFreeCommand || node.type === 'loadout' || spentSet.has(node.id));
                     const cardBorder = isSelected
                         ? 'border-amber-300 ring-2 ring-amber-400/50 bg-[#1f293d]'
                         : (isUnlocked ? 'border-emerald-600/60' : 'border-[#2d3a52]');
