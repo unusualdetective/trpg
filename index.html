@@ -442,15 +442,46 @@
 
         <!-- Bottom Tabs Panel (Expands to flex-1 outside of battle, h-72 inside battle) -->
         <div id="bottom-tabs-panel" class="flex-1 min-h-0 bg-[#121722] border-t md:border-t-0 md:border-l border-[#1e2637] flex flex-col z-20 shadow-2xl transition-all">
-            <!-- Tab Navigation Header -->
-            <div id="tab-nav-header" class="flex border-b border-[#1e2637] bg-[#0c0f17] px-2 shrink-0 overflow-x-auto">
-                <button onclick="switchTab('roster')" id="tab-btn-roster" class="px-4 py-2 text-xs font-semibold border-b-2 border-amber-500 text-amber-400 whitespace-nowrap transition">Roster & Recruits</button>
-                <button onclick="switchTab('formation')" id="tab-btn-formation" class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">Formation</button>
-                <button onclick="switchTab('stash')" id="tab-btn-stash" class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">Stash</button>
-                <button onclick="switchTab('shop')" id="tab-btn-shop" class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">Shop</button>
-                <button onclick="switchTab('coloseum')" id="tab-btn-coloseum" class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">Coloseum</button>
-                <button onclick="switchTab('compendium')" id="tab-btn-compendium" class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition hidden">Compendium</button>
-                <button onclick="switchTab('commands')" id="tab-btn-commands" class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition hidden">Commands</button>
+            <!-- Floating Menu Bar (1 - Units, 2 - Item, 3 - Colosseum) -->
+            <div id="tab-nav-header" class="relative flex items-center gap-2 border-b border-[#1e2637] bg-[#0c0f17] px-3 py-2 shrink-0 z-30">
+                <!-- 1 - Units -->
+                <div class="relative" id="prep-menu-wrap-units">
+                    <button type="button" id="prep-menu-btn-units" onclick="togglePrepNavMenu(event, 'units')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#18202e] hover:bg-[#253043] border border-amber-500/70 text-amber-400 transition flex items-center gap-1.5 shadow">
+                        <span>Units</span>
+                        <span class="text-[10px]">▼</span>
+                    </button>
+                    <div id="prep-menu-drop-units" onclick="event.stopPropagation()" class="hidden absolute left-0 top-full mt-1.5 bg-[#121722]/95 backdrop-blur-sm border border-[#2d3a52] rounded-xl p-1.5 shadow-2xl space-y-1 min-w-[152px] z-50">
+                        <button type="button" id="tab-btn-roster" onclick="closeAllPrepNavMenus(); switchTab('roster')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-amber-300 transition">Roster</button>
+                        <button type="button" id="tab-btn-formation" onclick="closeAllPrepNavMenus(); switchTab('formation')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Formation</button>
+                    </div>
+                </div>
+
+                <!-- 2 - Item -->
+                <div class="relative" id="prep-menu-wrap-item">
+                    <button type="button" id="prep-menu-btn-item" onclick="togglePrepNavMenu(event, 'item')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#18202e] hover:bg-[#253043] border border-[#2d3a52] text-slate-300 transition flex items-center gap-1.5 shadow">
+                        <span>Item</span>
+                        <span class="text-[10px]">▼</span>
+                    </button>
+                    <div id="prep-menu-drop-item" onclick="event.stopPropagation()" class="hidden absolute left-0 top-full mt-1.5 bg-[#121722]/95 backdrop-blur-sm border border-[#2d3a52] rounded-xl p-1.5 shadow-2xl space-y-1 min-w-[152px] z-50">
+                        <button type="button" id="tab-btn-stash" onclick="closeAllPrepNavMenus(); switchTab('stash')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Stash</button>
+                        <button type="button" id="tab-btn-shop" onclick="closeAllPrepNavMenus(); switchTab('shop')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Shop</button>
+                    </div>
+                </div>
+
+                <!-- 3 - Colosseum -->
+                <div class="relative" id="prep-menu-wrap-colosseum">
+                    <button type="button" id="prep-menu-btn-colosseum" onclick="togglePrepNavMenu(event, 'colosseum')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#18202e] hover:bg-[#253043] border border-[#2d3a52] text-slate-300 transition flex items-center gap-1.5 shadow">
+                        <span>Colosseum</span>
+                        <span class="text-[10px]">▼</span>
+                    </button>
+                    <div id="prep-menu-drop-colosseum" onclick="event.stopPropagation()" class="hidden absolute left-0 top-full mt-1.5 bg-[#121722]/95 backdrop-blur-sm border border-[#2d3a52] rounded-xl p-1.5 shadow-2xl space-y-1 min-w-[152px] z-50">
+                        <button type="button" id="tab-btn-coloseum-fight" onclick="closeAllPrepNavMenus(); openColosseumSection('fight')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Fight</button>
+                        <button type="button" id="tab-btn-coloseum-spectate" onclick="closeAllPrepNavMenus(); openColosseumSection('spectate')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Spectate</button>
+                    </div>
+                </div>
+
+                <button onclick="switchTab('compendium')" id="tab-btn-compendium" class="hidden">Compendium</button>
+                <button onclick="switchTab('commands')" id="tab-btn-commands" class="hidden">Commands</button>
             </div>
 
             <!-- Tab Content Bodies -->
@@ -2200,6 +2231,31 @@
                 mods: { mp: 2, patk: -1, speed: -1 }
             },
 
+            Hoplite: {
+                name: 'Hoplite',
+                primaryRole: 'physical',
+                secondaryRole: '1',
+                tertiaryRole: 'Tank',
+                classTier: 3,
+                row: ['front'],
+                desc: 'A heavy phalanx spearman who locks down flank approaches with shield and spear.',
+                allowedWeapons: ['spear', 'sword_1h', 'sword_2h'],
+                allowedArmor: ['heavy'],
+                allowedOffHands: ['shield', 'bracer', 'bead'],
+                preferredGear: ['spear', 'shield'],
+                requiresAll: [
+                    { class: 'Knight', level: 2 },
+                    { class: 'Fighter', level: 3 }
+                ],
+                trait: {
+                    id: 'trait_hoplite_phalanx',
+                    name: 'Phalanx',
+                    desc: 'Allows the unit to equip Spears as one-handed weapons. If they do, they can only equip Shields as off-hands. Enemy units cannot cross tiles on the side of this unit in range:weapon; they must stop in that tile and keep going on the next turn. At the end of the turn, extend this range by 1 per Overflow point until the beginning of the next turn.',
+                    effect: 'hoplite_phalanx'
+                },
+                mods: { hp: 2, speed: -2 }
+            },
+
             Itako: {
                 name: 'Itako',
                 primaryRole: 'magic',
@@ -2510,9 +2566,10 @@
 
             Fireman: {
                 name: 'Fireman',
-                primaryRole: 'support',
+                primaryRole: 'elemental',
                 secondaryRole: 'support',
                 tertiaryRole: 'Displacement',
+                requiredElementResist: 'water',
                 classTier: 99,
                 isFutureClass: true,
                 row: ['front', 'back'],
@@ -2520,23 +2577,6 @@
                 allowedWeapons: ['spear', 'battle_axe', 'rod'],
                 allowedArmor: ['medium', 'heavy'],
                 allowedOffHands: ['bracer', 'bead'],
-                requiresAll: [
-                    { class: 'Trainee', level: 10 }
-                ],
-                mods: {}
-            },
-            Hoplite: {
-                name: 'Hoplite',
-                primaryRole: 'physical',
-                secondaryRole: 'physical',
-                tertiaryRole: 'Defender',
-                classTier: 99,
-                isFutureClass: true,
-                row: ['front'],
-                desc: 'A unit that defends allies with a combination of spear and shield',
-                allowedWeapons: ['spear'],
-                allowedArmor: ['medium', 'heavy'],
-                allowedOffHands: ['shield', 'bead'],
                 requiresAll: [
                     { class: 'Trainee', level: 10 }
                 ],
@@ -2609,6 +2649,40 @@
                     { class: 'Trainee', level: 10 }
                 ],
                 mods: { hp: 3, mp: -3 }
+            },
+            Tributarist: {
+                name: 'Tributarist',
+                primaryRole: 'support',
+                secondaryRole: '1',
+                tertiaryRole: 'Politician',
+                classTier: 99,
+                isFutureClass: true,
+                row: ['back', 'front'],
+                desc: 'A crooked politician specialized in collecting and misspending taxes',
+                allowedWeapons: ['dagger', 'rod', 'wand'],
+                allowedArmor: ['light', 'medium'],
+                allowedOffHands: ['bead', 'bracer'],
+                requiresAll: [
+                    { class: 'Trainee', level: 10 }
+                ],
+                mods: {}
+            },
+            GarbageCollector: {
+                name: 'Garbage Collector',
+                primaryRole: 'support',
+                secondaryRole: '1',
+                tertiaryRole: 'Buff',
+                classTier: 99,
+                isFutureClass: true,
+                row: ['back', 'front'],
+                desc: 'A unit that recycles buffs',
+                allowedWeapons: ['staff', 'rod', 'wand'],
+                allowedArmor: ['light', 'medium'],
+                allowedOffHands: ['bead', 'shield'],
+                requiresAll: [
+                    { class: 'Trainee', level: 10 }
+                ],
+                mods: {}
             }
         };
 
@@ -2623,7 +2697,8 @@
         const CLASS_ROLE_SORT_ORDER = {
             physical: 0,
             support: 1,
-            magic: 2
+            magic: 2,
+            elemental: 3
         };
 
         function getClassTypeRank(rawVal) {
@@ -2705,7 +2780,9 @@
             Grey: [['#94a3b8','#cbd5e1','#e2e8f0','#64748b','#090d16','#1e293b','#f8fafc'], [[44,12,40,8,0],[32,20,64,10,1],[24,30,80,16,2],[20,46,88,20,1],[24,66,80,16,0],[30,82,68,14,0],[38,96,52,12,3],[48,108,32,10,3],[34,24,24,8,2],[28,50,24,18,4],[32,46,16,24,4],[34,50,6,6,6],[76,50,24,18,4],[80,46,16,24,4],[82,50,6,6,6],[56,80,4,6,5],[68,80,4,6,5],[52,98,24,4,5]]],
             Grenaux: [['#1e3a8a','#2563eb','#60a5fa','#dbeafe','#7f1d1d','#dc2626','#f87171','#fee2e2','#334155','#64748b','#94a3b8','#0f172a'], [[18,32,42,8,0],[12,40,48,36,1],[18,44,36,14,2],[22,46,16,6,3],[68,32,42,8,4],[68,40,48,36,5],[74,44,36,14,6],[90,46,16,6,7],[58,28,12,48,11],[60,32,8,40,10],[10,76,108,10,8],[18,86,92,10,9],[26,96,20,12,8],[82,96,20,12,8]]],
             Gladiator: [['#d97706','#f59e0b','#fbbf24','#fef08a','#92400e','#b91c1c','#dc2626','#94a3b8','#e2e8f0','#451a03'], [[42,14,44,8,0],[32,22,64,12,1],[28,34,72,22,2],[24,56,12,24,0],[92,56,12,24,0],[40,36,18,16,9],[70,36,18,16,9],[58,36,12,44,1],[44,52,40,10,1],[38,62,52,18,4],[46,10,36,4,5],[52,6,24,4,6],[14,44,10,44,7],[16,36,6,8,8],[12,88,14,8,0],[16,96,6,14,4]]],
-            SpecialAgent: [['#0f172a','#1e293b','#334155','#38bdf8','#bae6fd','#f8fafc','#64748b'], [[10,44,108,8,0],[14,42,100,4,2],[16,52,42,26,0],[20,56,34,18,1],[22,58,30,14,3],[26,60,12,6,4],[28,62,6,4,5],[70,52,42,26,0],[74,56,34,18,1],[76,58,30,14,3],[80,60,12,6,4],[82,62,6,4,5],[58,52,12,8,0],[60,54,8,4,6],[18,78,38,6,0],[72,78,38,6,0],[8,48,8,14,2],[112,48,8,14,2]]]
+            SpecialAgent: [['#0f172a','#1e293b','#334155','#38bdf8','#bae6fd','#f8fafc','#64748b'], [[10,44,108,8,0],[14,42,100,4,2],[16,52,42,26,0],[20,56,34,18,1],[22,58,30,14,3],[26,60,12,6,4],[28,62,6,4,5],[70,52,42,26,0],[74,56,34,18,1],[76,58,30,14,3],[80,60,12,6,4],[82,62,6,4,5],[58,52,12,8,0],[60,54,8,4,6],[18,78,38,6,0],[72,78,38,6,0],[8,48,8,14,2],[112,48,8,14,2]]],
+            Tributarist: [['#78350f','#92400e','#b45309','#d97706','#f59e0b','#fbbf24','#fef08a','#15803d','#22c55e'], [[48,14,32,8,3],[44,22,40,8,4],[52,30,24,8,0],[46,36,36,6,7],[36,42,56,12,3],[28,54,72,20,4],[24,74,80,22,3],[30,96,68,14,2],[40,110,48,8,1],[60,48,8,54,6],[50,54,28,8,5],[48,62,10,12,5],[50,74,28,8,5],[70,82,10,12,5],[48,94,28,8,5],[20,86,16,10,5],[92,90,16,10,8]]],
+            GarbageCollector: [['#334155','#475569','#64748b','#94a3b8','#cbd5e1','#1e293b','#16a34a','#4ade80'], [[50,12,28,6,1],[46,18,8,8,2],[74,18,8,8,2],[26,26,76,10,3],[30,28,68,4,4],[24,36,80,6,0],[32,42,64,68,2],[36,42,14,68,3],[78,42,14,68,1],[44,52,6,48,5],[61,52,6,48,5],[78,52,6,48,5],[28,110,72,8,0],[40,18,14,8,6],[76,16,14,10,7]]]
         };
 
         // Saved pixel-art icons reserved for future classes/items
@@ -2777,7 +2854,8 @@
             Lancer:         { male: true, female: true, neutral: true },
             Archer:         { male: true, female: true, neutral: true },
             Mage:           { male: true, female: true, neutral: true },
-            PlagueDoctor:   { male: true, female: true, neutral: true }
+            PlagueDoctor:   { male: true, female: true, neutral: true },
+            Hoplite:        { male: true, female: true, neutral: true }
         };
 
         const READY_SPRITE_CLASSES = {
@@ -2789,7 +2867,8 @@
             Lancer:         { male: true, female: true, neutral: true },
             Archer:         { male: true, female: true, neutral: true },
             Mage:           { male: true, female: true, neutral: true },
-            PlagueDoctor:   { male: true, female: true, neutral: true }
+            PlagueDoctor:   { male: true, female: true, neutral: true },
+            Hoplite:        { male: true, female: true, neutral: true }
         };
 
         function isCharacterAssetReady(registryMap, classKey, genderKey = 'neutral') {
@@ -3005,11 +3084,17 @@
                 neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
             },
 
-
             PlagueDoctor: {
                 male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
                 female:  { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
                 neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
+            },
+
+            Hoplite: {
+                male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
+                female:  { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
+                neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
+
             }
 
 
@@ -4812,8 +4897,12 @@
             const offHandTypeId = item.offHandType || (item.slot === 'bracer' || item.slot === 'bead' || item.slot === 'shield' ? item.slot : null);
             if (offHandTypeId || item.slot === 'offHand') {
                 if (item.weaponType || getRaceHands(char.race) < 1) return false;
+                const mainWpnItem = char.equipment?.mainHand ? EQUIPMENT_ITEMS[char.equipment.mainHand] : null;
+                if (hasPhalanxTrait(char) && mainWpnItem?.weaponType === 'spear' && offHandTypeId !== 'shield') {
+                    return false;
+                }
                 if (offHandTypeId === 'shield') {
-                    return ['Trainee', 'Fighter', 'Knight', 'Lancer'].includes(char.class);
+                    return ['Trainee', 'Fighter', 'Knight', 'Lancer', 'Hoplite'].includes(char.class) || hasPhalanxTrait(char);
                 }
                 if (offHandTypeId === 'bracer') return true;
                 const allowedOff = CLASSES[char.class]?.allowedOffHands || ['shield', 'bead'];
@@ -5489,6 +5578,17 @@
                 badgeClass: 'bg-sky-950/90 text-sky-300 border-sky-500/60',
                 defaultTurns: 2
             },
+            low_gravity: {
+                id: 'low_gravity',
+                name: 'Low Gravity',
+                type: 'conditional',
+                type1: 'conditional',
+                type2: 'magic',
+                condition: 'conditional',
+                tag: 'LOW GRAVITY',
+                badgeClass: 'bg-indigo-950/90 text-indigo-200 border-indigo-400/70',
+                desc: 'Low Gravity(n): Multiplies unit Move by n. Unit can only move in straight lines and can only land on tiles whose distance is a multiple of n.'
+            },
             slow: {
                 id: 'slow',
                 name: 'Slow',
@@ -5756,6 +5856,34 @@
 
         function hasInvertedCycleStatus(unit) {
             return Boolean(unit && !isUnitUnconscious(unit) && hasUnitStatus(unit, 'inverted_cycle'));
+        }
+
+        function getUnitLowGravityFactor(unit) {
+            if (!unit || isUnitUnconscious(unit) || !hasUnitStatus(unit, 'low_gravity')) return 0;
+            const rawVal = Number(unit.lowGravityFactor ?? unit.statusTurnCounters?.low_gravity ?? 2);
+            return Math.max(2, Math.floor(Number.isFinite(rawVal) ? rawVal : 2));
+        }
+
+        function setUnitLowGravity(unit, active, n = 2) {
+            if (!unit) return 0;
+            if (!Array.isArray(unit.statusEffects)) unit.statusEffects = [];
+            const idx = unit.statusEffects.indexOf('low_gravity');
+            if (active && !isUnitUnconscious(unit)) {
+                const factor = Math.max(2, Math.floor(Number(n) || 2));
+                unit.lowGravityFactor = factor;
+                if (idx === -1) unit.statusEffects.push('low_gravity');
+                if (typeof invalidateCharacterStatsCache === 'function' && unit.id) {
+                    invalidateCharacterStatsCache(unit.id);
+                }
+                return factor;
+            }
+            unit.lowGravityFactor = 0;
+            if (idx !== -1) unit.statusEffects.splice(idx, 1);
+            if (unit.status === 'low_gravity') unit.status = 'healthy';
+            if (typeof invalidateCharacterStatsCache === 'function' && unit.id) {
+                invalidateCharacterStatsCache(unit.id);
+            }
+            return 0;
         }
 
         function isDarkSunActive(unit) {
@@ -9123,11 +9251,21 @@
             return applyGemstoneToWeapon(unit, withMonk);
         }
 
+        function hasPhalanxTrait(unit) {
+            if (!unit) return false;
+            if (unit.class === 'Hoplite') return true;
+            return typeof getEquippedClassTraits === 'function' &&
+                getEquippedClassTraits(unit).some(t => t && (t.id === 'trait_hoplite_phalanx' || t.effect === 'hoplite_phalanx'));
+        }
+
         function getUnitMainWeaponType(unit) {
             const item = getUnitMainWeaponItem(unit);
             if (!item || !item.weaponType) return null;
             const baseType = WEAPON_TYPES[item.weaponType] || null;
             if (!baseType) return null;
+            if (item.weaponType === 'spear' && hasPhalanxTrait(unit)) {
+                return { ...baseType, hands: 1 };
+            }
             if (item.weaponType === 'bow') {
                 const isHyoi = isHyoiGattaiActive(unit);
                 const isJouka = unitHasJoukaNoYa(unit);
@@ -10438,6 +10576,14 @@
                     if (isUnitInUnderflow(unit)) {
                         const stUn = STATUS_EFFECTS.underflow;
                         badges.push(`<span class="ml-1 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${stUn.badgeClass}">${stUn.tag}</span>`);
+                    }
+                    return;
+                }
+                if (effId === 'low_gravity') {
+                    const lgFactor = getUnitLowGravityFactor(unit);
+                    if (lgFactor > 0) {
+                        const stLg = STATUS_EFFECTS.low_gravity;
+                        badges.push(`<span class="ml-1 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${stLg.badgeClass}">LOW GRAVITY (${lgFactor})</span>`);
                     }
                     return;
                 }
@@ -12247,6 +12393,16 @@
             SpecialAgent: {
                 name: 'Secret Service',
                 className: 'SpecialAgent',
+                nodes: []
+            },
+            Tributarist: {
+                name: 'Taxation',
+                className: 'Tributarist',
+                nodes: []
+            },
+            GarbageCollector: {
+                name: 'Recycling',
+                className: 'GarbageCollector',
                 nodes: []
             },
             Cangaceiro: {
@@ -14460,11 +14616,22 @@
             return traits;
         }
 
+        function meetsClassElementRequirement(char, cDef) {
+            if (!cDef) return false;
+            const reqEl = cDef.requiredElementResist
+                ? String(cDef.requiredElementResist).toLowerCase().trim()
+                : '';
+            if (!reqEl) return true;
+            if (!char || !char.zodiac || !ZODIAC_SIGNS[char.zodiac]) return false;
+            return String(ZODIAC_SIGNS[char.zodiac].resist || '').toLowerCase() === reqEl;
+        }
+
         function getUnlockedClassesForTree(char) {
             let unlocked = [];
             if (!char || !char.classLevels) {
                 return Object.keys(CLASSES).filter(cKey => {
                     const cDef = CLASSES[cKey];
+                    if (!meetsClassElementRequirement(char, cDef)) return false;
                     const reqList = Array.isArray(cDef?.requiresAll)
                         ? cDef.requiresAll
                         : (cDef?.requires ? [cDef.requires] : []);
@@ -14474,6 +14641,7 @@
 
             Object.keys(CLASSES).forEach(cKey => {
                 const cDef = CLASSES[cKey];
+                if (!meetsClassElementRequirement(char, cDef)) return;
                 const reqList = Array.isArray(cDef?.requiresAll)
                     ? cDef.requiresAll
                     : (cDef?.requires ? [cDef.requires] : []);
@@ -16564,7 +16732,7 @@
                 }
             }
 
-            const statusKey = `${Array.isArray(char.statusEffects) ? char.statusEffects.join(',') : ''}|tp:${char.tpCurrent ?? 0}|ov:${char.tpOverflow ?? 0}`;
+            const statusKey = `${Array.isArray(char.statusEffects) ? char.statusEffects.join(',') : ''}|tp:${char.tpCurrent ?? 0}|ov:${char.tpOverflow ?? 0}|lg:${char.lowGravityFactor ?? 0}`;
             const rentKey = char.rentEquipment
                 ? Object.entries(char.rentEquipment).map(([k, v]) => `${k}:${v?.turns || 0}`).join(',')
                 : '';
@@ -16868,7 +17036,12 @@
                     const raceMove = getRaceMove(char.race);
                     const moveDebuffFlat = inBattle ? buffContrib.flatDelta : 0;
                     const tempTurnMove = (inBattle && typeof char.tempTurnMoveBonus === 'number') ? char.tempTurnMoveBonus : 0;
-                    stats[key] = Math.max(1, Math.round(raceMove + classModGrad + traitGrad + passiveFlat + equipModGrad + moveDebuffFlat + tempTurnMove));
+                    let baseComputedMove = Math.max(1, Math.round(raceMove + classModGrad + traitGrad + passiveFlat + equipModGrad + moveDebuffFlat + tempTurnMove));
+                    const lowGravN = inBattle && typeof getUnitLowGravityFactor === 'function' ? getUnitLowGravityFactor(char) : 0;
+                    if (lowGravN > 0) {
+                        baseComputedMove = Math.max(1, baseComputedMove * lowGravN);
+                    }
+                    stats[key] = baseComputedMove;
                 } else if (key === 'tp') {
                     const baseTotalTp = getRaceTp(char.race) + getClassTp(char.class);
                     const tpFlatDelta = inBattle ? buffContrib.flatDelta : 0;
@@ -16982,7 +17155,6 @@
             gameState.activeTab = tabKey;
             ['roster', 'formation', 'stash', 'shop', 'coloseum', 'compendium', 'commands', 'status', 'combatlog', 'options'].forEach(t => {
                 const el = document.getElementById(`tab-${t}`);
-                const btn = document.getElementById(`tab-btn-${t}`);
                 if (el) {
                     if (t === 'commands') {
                         el.classList.toggle('hidden', gameState.phase !== 'battle');
@@ -16990,13 +17162,10 @@
                         el.classList.toggle('hidden', t !== tabKey);
                     }
                 }
-                if (btn) {
-                    const isHidden = btn.classList.contains('hidden');
-                    btn.className = (isHidden ? "hidden " : "") + (t === tabKey ? 
-                        "px-4 py-2 text-xs font-semibold border-b-2 border-amber-500 text-amber-400 whitespace-nowrap transition" : 
-                        "px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition");
-                }
             });
+            if (typeof syncPrepNavMenuHighlights === 'function') {
+                syncPrepNavMenuHighlights(tabKey);
+            }
             if (tabKey === 'formation') renderFormationTab();
             if (tabKey === 'stash') renderStashTab();
             if (tabKey === 'shop') renderShopTab();
@@ -17005,10 +17174,68 @@
             if (tabKey === 'commands') updateCommandsTab();
         }
 
+        function closeAllPrepNavMenus() {
+            ['units', 'item', 'colosseum'].forEach(k => {
+                const drop = document.getElementById(`prep-menu-drop-${k}`);
+                if (drop) drop.classList.add('hidden');
+            });
+        }
+
+        function togglePrepNavMenu(e, groupKey) {
+            if (e) e.stopPropagation();
+            const targetDrop = document.getElementById(`prep-menu-drop-${groupKey}`);
+            const wasHidden = targetDrop ? targetDrop.classList.contains('hidden') : true;
+            closeAllPrepNavMenus();
+            if (targetDrop && wasHidden) {
+                targetDrop.classList.remove('hidden');
+            }
+        }
+
+        function syncPrepNavMenuHighlights(activeKey = gameState.activeTab) {
+            const groupByTab = {
+                roster: 'units',
+                formation: 'units',
+                stash: 'item',
+                shop: 'item',
+                coloseum: 'colosseum'
+            };
+            const activeGroup = groupByTab[activeKey] || 'units';
+
+            ['units', 'item', 'colosseum'].forEach(grp => {
+                const btn = document.getElementById(`prep-menu-btn-${grp}`);
+                if (!btn) return;
+                btn.className = grp === activeGroup
+                    ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#18202e] hover:bg-[#253043] border border-amber-500/70 text-amber-400 transition flex items-center gap-1.5 shadow'
+                    : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#18202e] hover:bg-[#253043] border border-[#2d3a52] text-slate-300 transition flex items-center gap-1.5 shadow';
+            });
+
+            const itemHighlights = [
+                { id: 'tab-btn-roster', active: activeKey === 'roster' },
+                { id: 'tab-btn-formation', active: activeKey === 'formation' },
+                { id: 'tab-btn-stash', active: activeKey === 'stash' },
+                { id: 'tab-btn-shop', active: activeKey === 'shop' },
+                { id: 'tab-btn-coloseum-fight', active: activeKey === 'coloseum' && activeColoseumSubTab !== 'spectate' },
+                { id: 'tab-btn-coloseum-spectate', active: activeKey === 'coloseum' && activeColoseumSubTab === 'spectate' }
+            ];
+            itemHighlights.forEach(({ id, active }) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.className = active
+                    ? 'w-full text-left px-3 py-1.5 bg-[#253043] rounded-lg text-xs font-bold text-amber-300 transition'
+                    : 'w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition';
+            });
+        }
+
+        function openColosseumSection(subTabKey) {
+            activeColoseumSubTab = subTabKey === 'spectate' ? 'spectate' : 'fight';
+            switchTab('coloseum');
+        }
+
         let activeColoseumSubTab = 'fight';
 
         function selectColoseumSubTab(subTabKey) {
             activeColoseumSubTab = subTabKey === 'spectate' ? 'spectate' : 'fight';
+            syncPrepNavMenuHighlights('coloseum');
             renderColoseumTab();
         }
 
@@ -18655,35 +18882,23 @@
             const bottomPanel = document.getElementById('bottom-tabs-panel');
             const cameraMenu = document.getElementById('floating-camera-menu');
 
-            const rosterBtn = document.getElementById('tab-btn-roster');
-            const formationBtn = document.getElementById('tab-btn-formation');
-            const stashBtn = document.getElementById('tab-btn-stash');
-            const shopBtn = document.getElementById('tab-btn-shop');
-            const coloseumBtn = document.getElementById('tab-btn-coloseum');
-            const compendiumBtn = document.getElementById('tab-btn-compendium');
-            const commandsBtn = document.getElementById('tab-btn-commands');
-
+            const navHeader = document.getElementById('tab-nav-header');
             const headerPrepControls = document.getElementById('header-prep-controls');
 
             if (inBattle) {
+                closeAllPrepNavMenus();
+                if (navHeader) navHeader.classList.add('hidden');
                 if (headerPrepControls) headerPrepControls.classList.add('hidden');
                 if (cameraMenu) cameraMenu.classList.remove('hidden');
                 setFloatingCameraMenuOpen(false);
                 boardContainer.classList.remove('hidden');
                 bottomPanel.classList.add('hidden');
-       
-                rosterBtn.classList.add('hidden');
-                if (formationBtn) formationBtn.classList.add('hidden');
-                if (stashBtn) stashBtn.classList.add('hidden');
-                if (shopBtn) shopBtn.classList.add('hidden');
-                if (coloseumBtn) coloseumBtn.classList.add('hidden');
-                if (compendiumBtn) compendiumBtn.classList.add('hidden');
-                commandsBtn.classList.add('hidden');
 
                 updateAiPauseButtonUI();
                 updateSaveButtonsState();
                 switchTab('commands');
             } else {
+                if (navHeader) navHeader.classList.remove('hidden');
                 if (headerPrepControls) headerPrepControls.classList.remove('hidden');
                 if (cameraMenu) cameraMenu.classList.add('hidden');
                 setFloatingCameraMenuOpen(false);
@@ -18694,14 +18909,6 @@
                 boardContainer.classList.add('hidden');
                 bottomPanel.classList.remove('hidden', 'h-72', 'md:h-full', 'md:w-96', 'shrink-0');
                 bottomPanel.classList.add('flex-1');
-
-                rosterBtn.classList.remove('hidden');
-                if (formationBtn) formationBtn.classList.remove('hidden');
-                if (stashBtn) stashBtn.classList.remove('hidden');
-                if (shopBtn) shopBtn.classList.remove('hidden');
-                if (coloseumBtn) coloseumBtn.classList.remove('hidden');
-                if (compendiumBtn) compendiumBtn.classList.add('hidden');
-                commandsBtn.classList.add('hidden');
 
                 if (['commands', 'status', 'combatlog', 'compendium'].includes(gameState.activeTab)) {
                     switchTab('roster');
@@ -19533,6 +19740,47 @@
             return opposingPool.some(o => o.x === x && o.y === y);
         }
 
+        function getPhalanxSideZoneTiles(hoplite) {
+            if (!hoplite || isUnitUnconscious(hoplite) || !hasPhalanxTrait(hoplite)) return [];
+            const { minRange, maxRange } = getUnitActionRangeBounds(hoplite, null);
+            const bonusRange = Math.max(0, Number(hoplite.phalanxOverflowRangeBonus) || 0);
+            const effectiveMaxRange = Math.max(1, maxRange + bonusRange);
+            const effectiveMinRange = Math.max(1, minRange);
+
+            const fVec = FACING_VECTORS[hoplite.facing || 'S'] || { dx: 0, dy: 1 };
+            // Perpendicular side vectors relative to the unit's facing direction
+            const sideDirs = [
+                { dx: fVec.dy, dy: -fVec.dx },
+                { dx: -fVec.dy, dy: fVec.dx }
+            ];
+
+            const tiles = [];
+            sideDirs.forEach(sDir => {
+                for (let step = 1; step <= effectiveMaxRange; step++) {
+                    const tx = hoplite.x + sDir.dx * step;
+                    const ty = hoplite.y + sDir.dy * step;
+                    if (tx < 0 || tx >= GRID_SIZE || ty < 0 || ty >= GRID_SIZE) break;
+                    if (getTileObstacleInfo(tx, ty).blocksMovement || getTileObstacleInfo(tx, ty).blocksSight) break;
+                    if (step >= effectiveMinRange) {
+                        tiles.push({ x: tx, y: ty });
+                    }
+                }
+            });
+            return tiles;
+        }
+
+        function isTileInEnemyPhalanxSideZone(unit, tx, ty) {
+            if (!unit || gameState.phase !== 'battle') return false;
+            const opposingUnits = unit.faction === 'enemy'
+                ? getSouthTeamUnits().filter(u => isUnitInBattle(u) && !isUnitUnconscious(u))
+                : (gameState.enemies || []).filter(e => isUnitInBattle(e) && !isUnitUnconscious(e));
+
+            return opposingUnits.some(opp => {
+                if (!hasPhalanxTrait(opp)) return false;
+                return getPhalanxSideZoneTiles(opp).some(pt => pt.x === tx && pt.y === ty);
+            });
+        }
+
         function getTileStepMoveCost(fromX, fromY, toX, toY, unit = null) {
             if (!canUnitStepOnEmptyTile(unit, toX, toY)) return Infinity;
             if (unit && !canUnitMoveToHazardTile(unit, toX, toY)) return Infinity;
@@ -19540,6 +19788,10 @@
                 const dx = Math.abs(toX - fromX);
                 const dy = Math.abs(toY - fromY);
                 if (dx > 0 && dy > 0) return Infinity;
+            }
+            // Enemies cannot cross tiles on the side of a Phalanx unit in range:weapon; they must stop on that tile
+            if (unit && (fromX !== unit.x || fromY !== unit.y) && isTileInEnemyPhalanxSideZone(unit, fromX, fromY)) {
+                return Infinity;
             }
             return 1;
         }
@@ -19612,6 +19864,61 @@
             const stats = computeCharacterStats(unit);
             const moveRange = stats.move || 3;
             const { occupiedSet, blockedFoeSet } = buildMovementOccupancySets(unit);
+            const lowGravN = typeof getUnitLowGravityFactor === 'function' ? getUnitLowGravityFactor(unit) : 0;
+
+            if (lowGravN > 0) {
+                const reachable = [];
+                const cardinals = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                const canJump = hasLancerJumpTrait(unit);
+
+                for (let i = 0; i < 4; i++) {
+                    const dx = cardinals[i][0];
+                    const dy = cardinals[i][1];
+                    let cx = unit.x;
+                    let cy = unit.y;
+                    let dist = 0;
+
+                    while (dist < moveRange) {
+                        const nx = cx + dx;
+                        const ny = cy + dy;
+                        if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) break;
+                        const key = `${nx},${ny}`;
+
+                        if (canJump) {
+                            if (isTileJumpBlockedByObstacle(nx, ny)) break;
+                            cx = nx;
+                            cy = ny;
+                            dist += 1;
+                            if (
+                                dist % lowGravN === 0 &&
+                                !occupiedSet.has(key) &&
+                                canUnitStepOnEmptyTile(unit, nx, ny) &&
+                                !getTileObstacleInfo(nx, ny).blocksMovement &&
+                                canUnitMoveToHazardTile(unit, nx, ny)
+                            ) {
+                                reachable.push({ x: nx, y: ny });
+                            }
+                        } else {
+                            if (blockedFoeSet.has(key) || getTileObstacleInfo(nx, ny).blocksMovement) break;
+                            const stepCost = getTileStepMoveCost(cx, cy, nx, ny, unit);
+                            if (!Number.isFinite(stepCost)) break;
+                            const nextDist = dist + stepCost;
+                            if (nextDist > moveRange) break;
+                            cx = nx;
+                            cy = ny;
+                            dist = nextDist;
+                            if (
+                                dist % lowGravN === 0 &&
+                                !occupiedSet.has(key) &&
+                                canUnitMoveToHazardTile(unit, nx, ny)
+                            ) {
+                                reachable.push({ x: nx, y: ny });
+                            }
+                        }
+                    }
+                }
+                return reachable;
+            }
 
             if (hasLancerJumpTrait(unit)) {
                 const reachable = [];
@@ -19680,6 +19987,45 @@
         }
 
         function findMovementPath(unit, targetX, targetY) {
+            const lowGravN = typeof getUnitLowGravityFactor === 'function' ? getUnitLowGravityFactor(unit) : 0;
+            if (lowGravN > 0) {
+                const dxTotal = targetX - unit.x;
+                const dyTotal = targetY - unit.y;
+                if ((dxTotal !== 0 && dyTotal !== 0) || (dxTotal === 0 && dyTotal === 0)) return [];
+                const stats = computeCharacterStats(unit);
+                const moveRange = stats.move || 3;
+                const stepDx = Math.sign(dxTotal);
+                const stepDy = Math.sign(dyTotal);
+                if (hasLancerJumpTrait(unit)) {
+                    const dist = Math.abs(dxTotal) + Math.abs(dyTotal);
+                    if (dist > moveRange || dist % lowGravN !== 0) return [];
+                    return isJumpPathClearOfObstacles(unit.x, unit.y, targetX, targetY)
+                        ? [{ x: targetX, y: targetY }]
+                        : [];
+                }
+                const { blockedFoeSet } = buildMovementOccupancySets(unit);
+                const path = [];
+                let cx = unit.x;
+                let cy = unit.y;
+                let dist = 0;
+                while (cx !== targetX || cy !== targetY) {
+                    const nx = cx + stepDx;
+                    const ny = cy + stepDy;
+                    if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) return [];
+                    const key = `${nx},${ny}`;
+                    if (blockedFoeSet.has(key) || getTileObstacleInfo(nx, ny).blocksMovement) return [];
+                    const stepCost = getTileStepMoveCost(cx, cy, nx, ny, unit);
+                    if (!Number.isFinite(stepCost)) return [];
+                    const nextDist = dist + stepCost;
+                    if (nextDist > moveRange) return [];
+                    cx = nx;
+                    cy = ny;
+                    dist = nextDist;
+                    path.push({ x: cx, y: cy });
+                }
+                return (dist > 0 && dist % lowGravN === 0) ? path : [];
+            }
+
             if (hasLancerJumpTrait(unit)) {
                 return isJumpPathClearOfObstacles(unit.x, unit.y, targetX, targetY)
                     ? [{ x: targetX, y: targetY }]
@@ -23775,11 +24121,19 @@
 
             if (activeEquippingSlotKey === 'mainHand') {
                 const newItem = getCatalogItem(itemId);
-                const newWType = newItem && newItem.weaponType ? WEAPON_TYPES[newItem.weaponType] : null;
-                if (newWType && newWType.hands >= 2 && Array.isArray(eq.offHands)) {
+                const effWType = getUnitMainWeaponType(char);
+                const isTwoHanded = Boolean(effWType && effWType.hands >= 2);
+                const phalanxSpearOnlyShield = Boolean(hasPhalanxTrait(char) && newItem?.weaponType === 'spear');
+                if (Array.isArray(eq.offHands)) {
                     eq.offHands = eq.offHands.map(offId => {
-                        if (offId) stash.push(offId);
-                        return '';
+                        if (!offId) return '';
+                        const offObj = getCatalogItem(offId);
+                        const invalidForPhalanx = phalanxSpearOnlyShield && offObj && offObj.slot !== 'shield' && offObj.offHandType !== 'shield';
+                        if (isTwoHanded || invalidForPhalanx) {
+                            stash.push(offId);
+                            return '';
+                        }
+                        return offId;
                     });
                 }
             }
@@ -24072,6 +24426,10 @@
                 } else if (stId === 'underflow') {
                     if (!isUnitInUnderflow(unit)) return;
                     label = 'UNDERFLOW';
+                } else if (stId === 'low_gravity') {
+                    const lgVal = getUnitLowGravityFactor(unit);
+                    if (lgVal <= 0) return;
+                    label = `Low Gravity (${lgVal})`;
                 } else if (stId === 'fury') {
                     const fStacks = getUnitFuryStacks(unit);
                     if (fStacks <= 0 || !hasFuryTrait(unit)) return;
@@ -27952,6 +28310,20 @@
             setImageGalleryTab(activeImageGalleryTab || 'portraits');
         }
 
+        function openImageGalleryForClass(classKey) {
+            if (gameState.phase === 'battle' || !classKey) return;
+            if (typeof closeClassFlowchartModal === 'function') {
+                closeClassFlowchartModal();
+            }
+            galleryPortraitSectionStates[classKey] = true;
+            activeImageGalleryTab = 'portraits';
+            openImageGalleryModal();
+            requestAnimationFrame(() => {
+                const secEl = document.querySelector(`[data-gallery-class-sec="${classKey}"]`);
+                if (secEl) secEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        }
+
         let portraitDetailState = {
             classKey: 'Fighter',
             gender: 'Female',
@@ -28277,14 +28649,21 @@
             if (activeImageGalleryTab === 'portraits') {
                 const classKeys = typeof getSortedClassKeys === 'function' ? getSortedClassKeys(CLASSES) : Object.keys(CLASSES);
                 const entries = classKeys
-                    .filter(k => k !== 'Trainee')
+                    .filter(k => k !== 'Trainee' && !isFutureClass(k))
                     .map(clsKey => [clsKey, PORTRAIT_CATALOG_DEFS?.[clsKey] || null]);
 
+                const topFlowchartBarHtml = `
+                    <div class="flex items-center justify-between gap-2 bg-[#121722] border border-[#2d3a52] rounded-xl px-3 py-2">
+                        <span class="text-[11px] text-slate-400">Browse class progression &amp; unlock requirements:</span>
+                        <button type="button" onclick="openClassFlowchartModal()" class="px-3 py-1 bg-[#1e3a8a] hover:bg-blue-600 text-xs font-bold rounded-lg text-white border border-blue-500/40 shadow transition shrink-0">Class Flowchart</button>
+                    </div>
+                `;
+
                 if (entries.length === 0) {
-                    bodyEl.innerHTML = '<div class="text-slate-400 italic text-center py-6">No classes found.</div>';
+                    bodyEl.innerHTML = `${topFlowchartBarHtml}<div class="text-slate-400 italic text-center py-6">No classes found.</div>`;
                     return;
                 }
-                bodyEl.innerHTML = `<div class="space-y-2.5">` + entries.map(([clsKey, pDef]) => {
+                bodyEl.innerHTML = `<div class="space-y-2.5">${topFlowchartBarHtml}` + entries.map(([clsKey, pDef]) => {
                     const clsDef = CLASSES[clsKey] || {};
                     const clsLabel = clsDef.name || clsKey;
                     const type3Label = clsDef.tertiaryRole || clsDef.primaryRole || '';
@@ -28319,23 +28698,24 @@
                     }
 
                     return `
-                        <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-2">
-                            <button type="button" onclick="toggleGalleryPortraitSection('${clsKey}')" class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-left cursor-pointer">
+                        <div data-gallery-class-sec="${clsKey}" class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-2">
+                            <div onclick="toggleGalleryPortraitSection('${clsKey}')" class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-left cursor-pointer">
                                 <div class="flex items-center justify-between gap-2 w-full sm:w-auto min-w-0">
                                     <div class="flex items-center gap-2 min-w-0">
                                         ${headerIcon}
                                         <span class="font-bold text-amber-300 title-font truncate">${clsLabel}</span>
-                                        <span class="text-[10px] font-mono text-slate-400 shrink-0">${isFutureClass(clsKey) ? 'Future' : `Tier ${clsDef.classTier ?? 0}`}</span>
+                                        <span class="text-[10px] font-mono text-slate-400 shrink-0">Tier ${clsDef.classTier ?? 0}</span>
                                     </div>
                                     <span class="text-slate-400 font-bold text-xs pl-1 sm:hidden">${isOpen ? '▲' : '▼'}</span>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-1.5 shrink-0 pl-8 sm:pl-0">
+                                    <button type="button" onclick="event.stopPropagation(); openSkillTreeFlowchartModal('${clsKey}')" class="px-2 py-0.5 bg-[#1e3a8a] hover:bg-blue-600 text-[10px] font-bold rounded text-white border border-blue-500/40 transition">Skill Tree</button>
                                     <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#121722] border border-[#2d3a52] text-sky-300">${type3Label}</span>
                                     <span class="px-1.5 py-0.5 rounded text-[9px] font-mono ${hasSpr ? 'bg-emerald-950 text-emerald-300 border border-emerald-600/40' : 'bg-slate-900 text-slate-500 border border-slate-700'}">Sprite</span>
                                     <span class="px-1.5 py-0.5 rounded text-[9px] font-mono ${hasPort ? 'bg-sky-950 text-sky-300 border border-sky-600/40' : 'bg-slate-900 text-slate-500 border border-slate-700'}">Portrait</span>
                                     <span class="hidden sm:inline text-slate-400 font-bold text-xs pl-1">${isOpen ? '▲' : '▼'}</span>
                                 </div>
-                            </button>
+                            </div>
                             ${bodyHtml}
                         </div>
                     `;
@@ -31923,7 +32303,11 @@
                 if (!stDef) return;
 
                 let stLabel = stDef.tag || stDef.name || stId.toUpperCase();
-                if (stId === 'wu_xing') {
+                if (stId === 'low_gravity') {
+                    const lgFactorCard = getUnitLowGravityFactor(unit);
+                    if (lgFactorCard <= 0) return;
+                    stLabel = `LOW GRAVITY (${lgFactorCard})`;
+                } else if (stId === 'wu_xing') {
                     const wxType = getUnitWuXingType(unit);
                     if (!wxType) return;
                     stLabel = `Wu Xing (${wxType})`;
@@ -34391,6 +34775,9 @@
             if (typeof applyWuXingTurnStartEffect === 'function') {
                 applyWuXingTurnStartEffect(current.unit);
             }
+            if (current.unit.phalanxOverflowRangeBonus) {
+                current.unit.phalanxOverflowRangeBonus = 0;
+            }
             if (typeof applyPincerTurnStartEffect === 'function') {
                 applyPincerTurnStartEffect(current.unit);
             }
@@ -34610,6 +34997,15 @@
 
             // Reset Overflow to 0 at end of turn and reset Action Bar to 0 + 5 per positive unspent TP (up to 10)
             if (current && current.unit) {
+                if (hasPhalanxTrait(current.unit)) {
+                    const endOv = getUnitTpOverflow(current.unit);
+                    current.unit.phalanxOverflowRangeBonus = endOv;
+                    if (endOv > 0) {
+                        const phxMsg = `${current.unit.name}'s Phalanx extends side interception range by +${endOv} until next turn!`;
+                        if (typeof logMessage === 'function') logMessage(phxMsg);
+                        if (typeof recordTurnEvent === 'function') recordTurnEvent(phxMsg);
+                    }
+                }
                 processBerserkrTurnEndFury(current.unit);
                 current.unit.tpOverflow = 0;
                 if (typeof syncUnitTpFlowStatuses === 'function') {
@@ -41814,6 +42210,9 @@
                 if (!e.target.closest('#header-gear-menu-wrapper')) {
                     closeHeaderGearMenu();
                 }
+                if (!e.target.closest('#tab-nav-header')) {
+                    closeAllPrepNavMenus();
+                }
             });
 
             window.addEventListener('keydown', (e) => {
@@ -46163,7 +46562,7 @@
                     return heldLvl >= (req.level ?? 0);
                 });
 
-                if (meetsSingleReq && meetsAllReqs) {
+                if (meetsSingleReq && meetsAllReqs && meetsClassElementRequirement(char, clsDef)) {
                     char.unlockedClasses.push(classKey);
                 }
             });
@@ -46759,13 +47158,21 @@
                 : null;
 
             const reqs = getClassRequirementEntries(classKey);
-            const reqText = reqs.length > 0
-                ? reqs.map(r => {
-                    const reqClassName = CLASSES[r.class]?.name || r.class;
-                    const cur = char ? (char.classLevels?.[r.class] || 0) : null;
-                    const ok = char ? cur >= r.level : false;
-                    return `<span class="${char ? (ok ? 'text-emerald-300 font-bold' : 'text-amber-300') : 'text-slate-300'}">${reqClassName} Lv.${r.level}${char ? ` (${cur}/${r.level})` : ''}</span>`;
-                }).join(' + ')
+            const reqParts = reqs.map(r => {
+                const reqClassName = CLASSES[r.class]?.name || r.class;
+                const cur = char ? (char.classLevels?.[r.class] || 0) : null;
+                const ok = char ? cur >= r.level : false;
+                return `<span class="${char ? (ok ? 'text-emerald-300 font-bold' : 'text-amber-300') : 'text-slate-300'}">${reqClassName} Lv.${r.level}${char ? ` (${cur}/${r.level})` : ''}</span>`;
+            });
+            if (cDef.requiredElementResist) {
+                const elKey = String(cDef.requiredElementResist).toLowerCase();
+                const elDef = ELEMENTS[elKey];
+                const elName = elDef ? elDef.name : (elKey.charAt(0).toUpperCase() + elKey.slice(1));
+                const elOk = char ? meetsClassElementRequirement(char, cDef) : false;
+                reqParts.push(`<span class="${char ? (elOk ? 'text-emerald-300 font-bold' : 'text-rose-300 font-bold') : 'text-cyan-300'}">${elName} sign</span>`);
+            }
+            const reqText = reqParts.length > 0
+                ? reqParts.join(' + ')
                 : '<span class="text-slate-400">None</span>';
 
             const isUnlocked = !unlockedSet || unlockedSet.has(classKey);
@@ -46803,7 +47210,10 @@
                 </div>
 
                 <div class="flex items-center justify-between gap-1.5 flex-wrap">
-                    <button type="button" onclick="event.stopPropagation(); openSkillTreeFlowchartModal('${classKey}')" class="px-2.5 py-1 bg-[#1e3a8a] hover:bg-blue-600 text-[11px] font-bold rounded-lg text-white border border-blue-500/40 shadow transition">Skill Tree</button>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="event.stopPropagation(); openSkillTreeFlowchartModal('${classKey}')" class="px-2.5 py-1 bg-[#1e3a8a] hover:bg-blue-600 text-[11px] font-bold rounded-lg text-white border border-blue-500/40 shadow transition">Skill Tree</button>
+                        ${!isFutureClass(classKey) && classKey !== 'Trainee' ? `<button type="button" onclick="event.stopPropagation(); openImageGalleryForClass('${classKey}')" class="px-2.5 py-1 bg-emerald-800 hover:bg-emerald-700 text-[11px] font-bold rounded-lg text-white border border-emerald-500/40 shadow transition">Sprites</button>` : ''}
+                    </div>
                     <div class="flex items-center gap-1">
                         ${roleBadge}
                         ${statusBadge}
@@ -46976,6 +47386,9 @@
             if (shownType === 'magic') {
                 return { label: 'Magic', badgeClass: 'bg-sky-950/90 text-sky-300 border-sky-500/50' };
             }
+            if (shownType === 'elemental') {
+                return { label: 'Elemental', badgeClass: 'bg-cyan-950/90 text-cyan-300 border-cyan-500/50' };
+            }
             return { label: shownType.charAt(0).toUpperCase() + shownType.slice(1), badgeClass: 'bg-[#121722] text-slate-300 border-[#2d3a52]' };
         }
 
@@ -47024,9 +47437,10 @@
             };
 
             const columns = [
-                { key: 'physical', label: 'Physical', headerClass: 'text-rose-300' },
-                { key: 'support',  label: 'Support',  headerClass: 'text-emerald-300' },
-                { key: 'magic',    label: 'Magic',    headerClass: 'text-sky-300' }
+                { key: 'physical',  label: 'Physical',  headerClass: 'text-rose-300' },
+                { key: 'support',   label: 'Support',   headerClass: 'text-emerald-300' },
+                { key: 'magic',     label: 'Magic',     headerClass: 'text-sky-300' },
+                { key: 'elemental', label: 'Elemental', headerClass: 'text-cyan-300' }
             ];
 
             const hasActiveTier5 = Object.keys(CLASSES).some(k =>
@@ -47034,7 +47448,7 @@
             );
 
             const tierRows = [
-                { showHeader: false, cols: { physical: '', support: renderClassCard('Trainee'), magic: '' } },
+                { showHeader: false, cols: { physical: '', support: renderClassCard('Trainee'), magic: '', elemental: '' } },
                 { showHeader: false, tier: 1 },
                 { showHeader: false, tier: 2 },
                 { showHeader: false, tier: 3 },
@@ -47093,9 +47507,9 @@
                     : '';
 
                 return `
-                    <div class="w-full min-w-[400px] max-w-xl space-y-2.5">
+                    <div class="w-full min-w-[520px] max-w-3xl space-y-2.5">
                         ${headerHtml}
-                        <div class="grid grid-cols-3 gap-2 items-start">${cellsHtml}</div>
+                        <div class="grid grid-cols-4 gap-2 items-start">${cellsHtml}</div>
                     </div>
                 `;
             }).join('');
