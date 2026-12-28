@@ -1,5 +1,20 @@
 # Tactical RPG — Changelog
 
+## v0.15.0 — 2026-12-28
+
+### Classes, Traits & Progression
+* **Hoplite Promotion & Phalanx Trait:** Promoted **Hoplite** from Future Classes to **Tier 3** (`Physical` / `1` / `Tank`, requiring *Knight Lv. 2* and *Fighter Lv. 3*), with the **Phalanx** trait allowing one-handed spears (shield-only off-hand), intercepting enemy movement along side weapon-range tiles, and extending interception range by `+1` per Overflow point until the next turn.
+* **Elemental Class Category:** Added the **Elemental** class category (sorting rank `4`) with Zodiac sign elemental-resistance prerequisites (`meetsClassElementRequirement`), formatted in the Class Flowchart as `(Element) sign` (e.g., `Water sign`).
+* **Fireman Reclassification:** Updated **Fireman** to an **Elemental** class requiring a `Water sign`.
+* **New Future Classes:** Added **Tributarist** (`Support` / `1` / `Politician`, money-bag icon, *Taxation* tree) and **Garbage Collector** (`Support` / `1` / `Buff`, garbage-bin icon, *Recycling* tree).
+
+### Status Effects & Combat Mechanics
+* **Low Gravity(`n`) Status Effect:** Added the conditional magical `low_gravity` status effect, multiplying unit Move by `n`, restricting movement to straight cardinal lines, and requiring landing on tiles whose distance is a multiple of `n` (with `Low Gravity (n)` badges and status modal labels).
+
+### UI, Navigation & Galleries
+* **Floating Out-of-Battle Navigation:** Reworked the main preparation tab bar into three floating dropdown menus: **Units** (*Roster*, *Formation*), **Item** (*Stash*, *Shop*), and **Colosseum** (*Fight*, *Spectate*).
+* **Image Gallery & Flowchart Cross-Links:** Hid future class sections in the **Image Gallery**, added a top **Class Flowchart** button, added per-section **Skill Tree** buttons, and added a **Sprites** button on Class Flowchart popovers to jump directly to that class's gallery section.
+
 ## v0.14.0 — 2026-12-27
 
 ### Classes, Skills & Status Effects
