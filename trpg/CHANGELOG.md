@@ -1,5 +1,30 @@
 # Tactical RPG — Changelog
 
+## v0.16.0 — 2026-12-29
+
+### Classes, Skills & Traits
+* **Hoplite — Phalanx Zone of Influence & Skill Tree:**
+  * Updated **Phalanx** so the Hoplite projects a green **Zone of Influence** across the **3 tiles directly in front** of the unit, expanding by **1 extra tile on each side per Overflow point** counted at turn start (`3` tiles at 0 Overflow, `5` at 1 Overflow, `7` at 2 Overflow) until the start of the next turn. Enemies may stop on an influenced tile, cannot cross through it on the same turn, and will path around it if they have enough Move.
+  * Added **Close Encounter** (`T0`, `0 SP`, `10 MP`, Action): Attacks all targets in the Hoplite's Zone of Influence with `100% + 25% × targets` power (`125%` for 2 targets, `150%` for 3, and so on).
+  * Added **Defensive Maneuver** (`T0`, `0 SP`, Loadout): Moved the 1-handed Spear + Shield-only off-hand rule out of *Phalanx* and into this Tier 0 Loadout.
+* **Secondary Loadout Passive Requirement:** Loadouts from a secondary equipped skill tree can now only be equipped in a Passive slot once the unit reaches **Lv. 5** in that loadout's class.
+* **Plague Doctor — Throw Items Loadout:** Decoupled weapon-range item throwing from *Alchemist* into the Tier 0 **Throw Items** loadout (`plague_doctor_throw_items`).
+
+### Weapons, Elevation & Rewards
+* **Crossbow, Musket, Rifle & Harp Reworks:**
+  * **Crossbows** can now hit any target in range along a 4-direction line, while **Muskets** and **Rifles** continue to hit the closest target in line.
+  * **Bows** now gain `+1` maximum range for every `+2` elevation advantage over the target.
+  * **Staves** were reworked as a magic variant of the **Spear** (`Range 1–2` in a line without piercing, `2-Handed`, `+1 M.Atk` and `+1 Block` base grads).
+  * **Harps** now hit a single target in range instead of all targets in an aura.
+* **Long-Range Elevation Obstruction:** Natural terrain elevation taller than the attacker's top half (`tile height + unit height`) now blocks non-Bow long-range physical weapon attacks.
+* **Updated PvE Drop Formula:** Updated per-item PvE coupon drop chance to `(Sum of surviving party members' Luck) + (Enemy strength modifier) - (Level of rolled item)`.
+
+### Maps, Sprites & UI
+* **New Map — The Moon:** Added **The Moon** under *Fantasy & Sky* with cratered lunar terrain; all units gain inherent `Low Gravity (2)`, and any skill or item inflicting `Low Gravity (n)` inflicts `Low Gravity (n+1)` instead.
+* **Top-Header Navigation & Direct Colosseum Tab:** Moved the **Units**, **Item**, and **Colosseum** dropdown menus to the top header (shown only out of battle) and converted **Fight** / **Spectate** into a direct battle configuration tab, skipping the intermediary Colosseum window.
+* **Shop & Stash Weapon Categorization:** Grouped weapons in both the Shop and Stash into **Melee weapons**, **Range weapons**, and **Magic Weapons**.
+* **Sprite Mode G Cleanup:** Standardized all sprite sheets on **Mode G** and removed legacy Mode P sprite code.
+
 ## v0.15.0 — 2026-12-28
 
 ### Classes, Traits & Progression
