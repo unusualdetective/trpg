@@ -136,8 +136,49 @@
 
     <!-- Top Header -->
     <header class="bg-[#121722] border-b border-[#1e2637] px-2.5 py-1.5 sm:px-4 sm:py-2.5 flex items-center justify-between shrink-0 z-40 shadow-lg">
-        <div class="flex items-center space-x-3">
-            <span id="game-phase-badge" class="px-2.5 py-0.5 text-[11px] font-semibold rounded bg-[#1b2333] text-[#f59e0b] border border-[#2d3a52] uppercase tracking-wide">Preparation</span>
+        <div class="flex items-center space-x-2">
+            <!-- Out-of-Battle Navigation Menus (Units, Item, Colosseum) -->
+            <div id="tab-nav-header" class="relative flex items-center gap-1.5 sm:gap-2 z-30">
+                <!-- 1 - Units -->
+                <div class="relative" id="prep-menu-wrap-units">
+                    <button type="button" id="prep-menu-btn-units" onclick="togglePrepNavMenu(event, 'units')" class="px-2.5 sm:px-3.5 py-1 rounded-xl text-xs font-bold bg-[#18202e] hover:bg-[#253043] border border-amber-500/70 text-amber-400 transition flex items-center gap-1.5 shadow">
+                        <span>Units</span>
+                        <span class="text-[10px]">▼</span>
+                    </button>
+                    <div id="prep-menu-drop-units" onclick="event.stopPropagation()" class="hidden absolute left-0 top-full mt-1.5 bg-[#121722]/95 backdrop-blur-sm border border-[#2d3a52] rounded-xl p-1.5 shadow-2xl space-y-1 min-w-[152px] z-50">
+                        <button type="button" id="tab-btn-roster" onclick="closeAllPrepNavMenus(); switchTab('roster')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-amber-300 transition">Roster</button>
+                        <button type="button" id="tab-btn-formation" onclick="closeAllPrepNavMenus(); switchTab('formation')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Formation</button>
+                    </div>
+                </div>
+
+                <!-- 2 - Item -->
+                <div class="relative" id="prep-menu-wrap-item">
+                    <button type="button" id="prep-menu-btn-item" onclick="togglePrepNavMenu(event, 'item')" class="px-2.5 sm:px-3.5 py-1 rounded-xl text-xs font-semibold bg-[#18202e] hover:bg-[#253043] border border-[#2d3a52] text-slate-300 transition flex items-center gap-1.5 shadow">
+                        <span>Item</span>
+                        <span class="text-[10px]">▼</span>
+                    </button>
+                    <div id="prep-menu-drop-item" onclick="event.stopPropagation()" class="hidden absolute left-0 top-full mt-1.5 bg-[#121722]/95 backdrop-blur-sm border border-[#2d3a52] rounded-xl p-1.5 shadow-2xl space-y-1 min-w-[152px] z-50">
+                        <button type="button" id="tab-btn-stash" onclick="closeAllPrepNavMenus(); switchTab('stash')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Stash</button>
+                        <button type="button" id="tab-btn-shop" onclick="closeAllPrepNavMenus(); switchTab('shop')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Shop</button>
+                    </div>
+                </div>
+
+                <!-- 3 - Colosseum -->
+                <div class="relative" id="prep-menu-wrap-colosseum">
+                    <button type="button" id="prep-menu-btn-colosseum" onclick="togglePrepNavMenu(event, 'colosseum')" class="px-2.5 sm:px-3.5 py-1 rounded-xl text-xs font-semibold bg-[#18202e] hover:bg-[#253043] border border-[#2d3a52] text-slate-300 transition flex items-center gap-1.5 shadow">
+                        <span>Colosseum</span>
+                        <span class="text-[10px]">▼</span>
+                    </button>
+                    <div id="prep-menu-drop-colosseum" onclick="event.stopPropagation()" class="hidden absolute left-0 top-full mt-1.5 bg-[#121722]/95 backdrop-blur-sm border border-[#2d3a52] rounded-xl p-1.5 shadow-2xl space-y-1 min-w-[152px] z-50">
+                        <button type="button" id="tab-btn-coloseum-fight" onclick="closeAllPrepNavMenus(); openColosseumSection('fight')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Fight</button>
+                        <button type="button" id="tab-btn-coloseum-spectate" onclick="closeAllPrepNavMenus(); openColosseumSection('spectate')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Spectate</button>
+                    </div>
+                </div>
+
+                <button onclick="switchTab('compendium')" id="tab-btn-compendium" class="hidden">Compendium</button>
+                <button onclick="switchTab('commands')" id="tab-btn-commands" class="hidden">Commands</button>
+            </div>
+            <span id="game-phase-badge" class="hidden px-2.5 py-0.5 text-[11px] font-semibold rounded bg-[#1b2333] text-[#f59e0b] border border-[#2d3a52] uppercase tracking-wide">Battle Active</span>
         </div>
         <div class="flex items-center space-x-2">
             <div id="header-prep-controls" class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-200">
@@ -442,47 +483,6 @@
 
         <!-- Bottom Tabs Panel (Expands to flex-1 outside of battle, h-72 inside battle) -->
         <div id="bottom-tabs-panel" class="flex-1 min-h-0 bg-[#121722] border-t md:border-t-0 md:border-l border-[#1e2637] flex flex-col z-20 shadow-2xl transition-all">
-            <!-- Floating Menu Bar (1 - Units, 2 - Item, 3 - Colosseum) -->
-            <div id="tab-nav-header" class="relative flex items-center gap-2 border-b border-[#1e2637] bg-[#0c0f17] px-3 py-2 shrink-0 z-30">
-                <!-- 1 - Units -->
-                <div class="relative" id="prep-menu-wrap-units">
-                    <button type="button" id="prep-menu-btn-units" onclick="togglePrepNavMenu(event, 'units')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#18202e] hover:bg-[#253043] border border-amber-500/70 text-amber-400 transition flex items-center gap-1.5 shadow">
-                        <span>Units</span>
-                        <span class="text-[10px]">▼</span>
-                    </button>
-                    <div id="prep-menu-drop-units" onclick="event.stopPropagation()" class="hidden absolute left-0 top-full mt-1.5 bg-[#121722]/95 backdrop-blur-sm border border-[#2d3a52] rounded-xl p-1.5 shadow-2xl space-y-1 min-w-[152px] z-50">
-                        <button type="button" id="tab-btn-roster" onclick="closeAllPrepNavMenus(); switchTab('roster')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-amber-300 transition">Roster</button>
-                        <button type="button" id="tab-btn-formation" onclick="closeAllPrepNavMenus(); switchTab('formation')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Formation</button>
-                    </div>
-                </div>
-
-                <!-- 2 - Item -->
-                <div class="relative" id="prep-menu-wrap-item">
-                    <button type="button" id="prep-menu-btn-item" onclick="togglePrepNavMenu(event, 'item')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#18202e] hover:bg-[#253043] border border-[#2d3a52] text-slate-300 transition flex items-center gap-1.5 shadow">
-                        <span>Item</span>
-                        <span class="text-[10px]">▼</span>
-                    </button>
-                    <div id="prep-menu-drop-item" onclick="event.stopPropagation()" class="hidden absolute left-0 top-full mt-1.5 bg-[#121722]/95 backdrop-blur-sm border border-[#2d3a52] rounded-xl p-1.5 shadow-2xl space-y-1 min-w-[152px] z-50">
-                        <button type="button" id="tab-btn-stash" onclick="closeAllPrepNavMenus(); switchTab('stash')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Stash</button>
-                        <button type="button" id="tab-btn-shop" onclick="closeAllPrepNavMenus(); switchTab('shop')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Shop</button>
-                    </div>
-                </div>
-
-                <!-- 3 - Colosseum -->
-                <div class="relative" id="prep-menu-wrap-colosseum">
-                    <button type="button" id="prep-menu-btn-colosseum" onclick="togglePrepNavMenu(event, 'colosseum')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#18202e] hover:bg-[#253043] border border-[#2d3a52] text-slate-300 transition flex items-center gap-1.5 shadow">
-                        <span>Colosseum</span>
-                        <span class="text-[10px]">▼</span>
-                    </button>
-                    <div id="prep-menu-drop-colosseum" onclick="event.stopPropagation()" class="hidden absolute left-0 top-full mt-1.5 bg-[#121722]/95 backdrop-blur-sm border border-[#2d3a52] rounded-xl p-1.5 shadow-2xl space-y-1 min-w-[152px] z-50">
-                        <button type="button" id="tab-btn-coloseum-fight" onclick="closeAllPrepNavMenus(); openColosseumSection('fight')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Fight</button>
-                        <button type="button" id="tab-btn-coloseum-spectate" onclick="closeAllPrepNavMenus(); openColosseumSection('spectate')" class="w-full text-left px-3 py-1.5 hover:bg-[#253043] rounded-lg text-xs font-semibold text-slate-200 transition">Spectate</button>
-                    </div>
-                </div>
-
-                <button onclick="switchTab('compendium')" id="tab-btn-compendium" class="hidden">Compendium</button>
-                <button onclick="switchTab('commands')" id="tab-btn-commands" class="hidden">Commands</button>
-            </div>
 
             <!-- Tab Content Bodies -->
             <div class="flex-1 min-h-0 overflow-y-auto p-3 pb-8 relative bg-[#0e121b]">
@@ -635,42 +635,186 @@
                     </div>
                 </div>
 
-                <!-- Coloseum Tab (Prep Only: Fight PvE & Spectate AI vs AI) -->
+                <!-- Colosseum Tab (Prep Only: Direct Configure Battle Tab for Fight & Spectate) -->
                 <div id="tab-coloseum" class="space-y-3 hidden">
-                    <div class="bg-[#121722] p-4 rounded-xl border border-[#1e2637] space-y-4 max-w-2xl mx-auto shadow-md">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e2637] pb-2.5">
+                    <div class="bg-[#121722] border border-[#2d3a52] rounded-2xl w-full max-w-2xl mx-auto flex flex-col shadow-xl overflow-hidden">
+                        <div class="px-5 py-3.5 border-b border-[#1e2637] flex flex-wrap items-center justify-between gap-2 bg-[#0c0f17]">
                             <div>
-                                <h3 class="font-bold text-sm text-amber-400 title-font">Coloseum</h3>
-                                <p class="text-[11px] text-slate-400">Deploy your squad into PvE skirmishes or spectate automated AI exhibitions.</p>
+                                <h2 id="coloseum-tab-title" class="font-bold text-base text-amber-400 title-font">Colosseum — Fight (PvE)</h2>
+                                <p id="coloseum-tab-subtitle" class="text-xs text-slate-400">Customize encounter parameters before deploying.</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" id="btn-coloseum-sub-fight" onclick="selectColoseumSubTab('fight')" class="py-1.5 px-3 rounded-lg text-xs font-bold bg-amber-600 text-white border border-amber-400/50 shadow transition">⚔️ Fight</button>
+                                <button type="button" id="btn-coloseum-sub-spectate" onclick="selectColoseumSubTab('spectate')" class="py-1.5 px-3 rounded-lg text-xs font-semibold bg-[#18202e] text-slate-400 hover:text-slate-200 border border-[#2d3a52] transition">👁️ Spectate</button>
                             </div>
                         </div>
 
-                        <!-- Fight (PvE) & Spectate (AI vs. AI) Sub-Tabs -->
-                        <div class="grid grid-cols-2 gap-2">
-                            <button type="button" id="btn-coloseum-sub-fight" onclick="selectColoseumSubTab('fight')" class="py-2 px-3 rounded-lg text-xs font-bold bg-amber-600 text-white border border-amber-400/50 shadow transition">⚔️ Fight</button>
-                            <button type="button" id="btn-coloseum-sub-spectate" onclick="selectColoseumSubTab('spectate')" class="py-2 px-3 rounded-lg text-xs font-semibold bg-[#18202e] text-slate-400 hover:text-slate-200 border border-[#2d3a52] transition">👁️ Spectate</button>
+                        <div class="p-5 space-y-4 bg-[#0e121b] text-xs">
+                            <!-- Battlefield Section -->
+                            <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3.5 space-y-3">
+                                <div class="flex items-center justify-between border-b border-[#2d3a52] pb-2">
+                                    <h3 class="font-bold text-xs text-amber-300 title-font">Battlefield</h3>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2.5 items-end">
+                                    <div class="space-y-1">
+                                        <label for="cfg-grid-size" class="block text-[11px] font-semibold text-slate-300">Grid Size</label>
+                                        <select id="cfg-grid-size" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-3 py-2 text-slate-200 font-medium focus:outline-none focus:border-amber-500">
+                                            <option value="7">7x7 (Microscopic)</option>
+                                            <option value="9">9x9 (Totally small)</option>
+                                            <option value="11">11x11 (Very small)</option>
+                                            <option value="13">13x13 (Small)</option>
+                                            <option value="15" selected>15x15 (Medium)</option>
+                                            <option value="17">17x17 (Large)</option>
+                                            <option value="19">19x19 (Very large)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="space-y-1">
+                                        <label for="cfg-light-mode" class="block text-[11px] font-semibold text-slate-300">Light Mode</label>
+                                        <select id="cfg-light-mode" onchange="onLightModeOptionChange()" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-3 py-2 text-slate-200 font-medium focus:outline-none focus:border-amber-500">
+                                            <option value="day" selected>☀️ Day</option>
+                                            <option value="night">🌙 Night</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2.5 items-stretch">
+                                    <button type="button" id="btn-cfg-choose-map" onclick="openChooseMapModal()" class="w-full py-2 px-2.5 bg-[#121722] hover:bg-[#1e293b] text-sky-300 text-xs font-semibold rounded-lg border border-[#2d3a52] transition text-center">
+                                        Choose map (<span id="cfg-selected-map-label">Grasslands</span>)
+                                    </button>
+
+                                    <button type="button" id="btn-cfg-terrain-config" onclick="openTerrainConfigModal()" class="w-full py-2 px-2.5 bg-[#121722] hover:bg-[#1e293b] text-amber-300 text-xs font-semibold rounded-lg border border-[#2d3a52] transition text-center">
+                                        Terrain configuration (experimental)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Max Units / Team & Number of Teams Side by Side -->
+                            <div class="grid grid-cols-2 gap-3 items-stretch">
+                                <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
+                                    <label for="cfg-enemy-count" class="block font-semibold text-slate-300">Max Units / Team</label>
+                                    <select id="cfg-enemy-count" onchange="onBattleConfigPartySizeChange()" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-3 py-2 text-slate-200 font-medium focus:outline-none focus:border-amber-500">
+                                        <option value="3" selected>3 Units</option>
+                                        <option value="4">4 Units</option>
+                                        <option value="5">5 Units</option>
+                                    </select>
+                                </div>
+
+                                <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 flex flex-col justify-between space-y-1.5">
+                                    <span class="block font-semibold text-slate-300">Number of Teams</span>
+                                    <button type="button" id="btn-cfg-num-teams" disabled class="w-full py-2 px-3 bg-[#121722] border border-[#2d3a52] rounded-lg font-semibold text-slate-200 flex items-center justify-between cursor-default">
+                                        <span>Teams</span>
+                                        <span class="font-mono font-bold text-amber-400">2</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Section: Team Suzaku of the South (Blue) / Team Seiryuu of the East (Green) -->
+                            <div id="cfg-south-team-card" class="bg-[#18202e] border border-blue-700/60 rounded-xl p-3.5 space-y-3">
+                                <div class="flex items-center justify-between border-b border-[#2d3a52] pb-2">
+                                    <h3 id="cfg-south-team-title" class="font-bold text-xs text-blue-300 title-font">Team Suzaku of the South (blue)</h3>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2.5 items-end">
+                                    <div class="space-y-1">
+                                        <label for="cfg-south-controller" class="block text-[11px] font-semibold text-slate-300">Controller</label>
+                                        <select id="cfg-south-controller" onchange="onSouthTeamControllerChange()" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-3 py-2 text-slate-200 font-medium focus:outline-none focus:border-amber-500">
+                                            <option value="human" selected>Human</option>
+                                            <option value="ai">AI</option>
+                                        </select>
+                                    </div>
+
+                                    <div id="cfg-south-formation-wrap" class="space-y-1">
+                                        <label for="cfg-formation-slot" class="block text-[11px] font-semibold text-slate-300">Formation</label>
+                                        <select id="cfg-formation-slot" onchange="onBattleConfigFormationTypeChange()" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-3 py-2 text-slate-200 font-medium focus:outline-none focus:border-amber-500">
+                                            <option value="main" selected>Main Formation</option>
+                                            <option value="backup">Backup Formation</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- South AI Sliders (Shown when South Team = AI) -->
+                                <div id="cfg-south-ai-controls" class="space-y-3 pt-1 hidden">
+                                    <div class="bg-[#121722] border border-[#2d3a52] rounded-xl p-3 space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <span class="font-semibold text-slate-300">Intelligence Range</span>
+                                            <span id="cfg-south-intel-label" class="font-mono font-bold text-amber-400">0% – 100%</span>
+                                        </div>
+                                        <div class="relative h-6 flex items-center">
+                                            <div class="w-full h-1.5 bg-[#090c13] rounded-full border border-[#2d3a52] relative">
+                                                <div id="cfg-south-intel-range-bar" class="h-full bg-amber-500 rounded-full absolute" style="left: 0%; width: 100%;"></div>
+                                            </div>
+                                            <input type="range" id="cfg-south-intel-min" min="0" max="100" value="0" oninput="onTeamIntelChange('south', 'min')" class="dual-range-input absolute inset-0 w-full h-full m-0">
+                                            <input type="range" id="cfg-south-intel-max" min="0" max="100" value="100" oninput="onTeamIntelChange('south', 'max')" class="dual-range-input absolute inset-0 w-full h-full m-0">
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-[#121722] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
+                                        <div class="flex items-center justify-between">
+                                            <label for="cfg-south-level" class="font-semibold text-slate-300">Character Level</label>
+                                            <span id="cfg-south-level-label" class="font-mono font-bold text-amber-400">Lv.0</span>
+                                        </div>
+                                        <input type="range" id="cfg-south-level" min="0" max="50" step="1" value="0" oninput="onTeamLevelChange('south')" class="w-full accent-amber-500 cursor-pointer">
+                                        <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                                            <span>Lv.0</span>
+                                            <span id="cfg-south-level-cap-hint">Max Cap</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section: Team Genbu of the North (Red) -->
+                            <div id="cfg-north-team-card" class="bg-[#18202e] border border-rose-700/60 rounded-xl p-3.5 space-y-3">
+                                <div class="flex items-center justify-between border-b border-[#2d3a52] pb-2">
+                                    <h3 id="cfg-north-team-title" class="font-bold text-xs text-rose-300 title-font">Team Genbu of the North (red)</h3>
+                                </div>
+
+                                <div class="bg-[#121722] border border-[#2d3a52] rounded-xl p-3 space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-semibold text-slate-300">Intelligence Range</span>
+                                        <span id="cfg-north-intel-label" class="font-mono font-bold text-amber-400">0% – 100%</span>
+                                    </div>
+                                    <div class="relative h-6 flex items-center">
+                                        <div class="w-full h-1.5 bg-[#090c13] rounded-full border border-[#2d3a52] relative">
+                                            <div id="cfg-north-intel-range-bar" class="h-full bg-amber-500 rounded-full absolute" style="left: 0%; width: 100%;"></div>
+                                        </div>
+                                        <input type="range" id="cfg-north-intel-min" min="0" max="100" value="0" oninput="onTeamIntelChange('north', 'min')" class="dual-range-input absolute inset-0 w-full h-full m-0">
+                                        <input type="range" id="cfg-north-intel-max" min="0" max="100" value="100" oninput="onTeamIntelChange('north', 'max')" class="dual-range-input absolute inset-0 w-full h-full m-0">
+                                    </div>
+                                </div>
+
+                                <!-- AI-Only North Team Character Level -->
+                                <div id="cfg-north-ai-level-wrap" class="bg-[#121722] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <label for="cfg-north-level" class="font-semibold text-slate-300">Character Level</label>
+                                        <span id="cfg-north-level-label" class="font-mono font-bold text-amber-400">Lv.0</span>
+                                    </div>
+                                    <input type="range" id="cfg-north-level" min="0" max="50" step="1" value="0" oninput="onTeamLevelChange('north')" class="w-full accent-amber-500 cursor-pointer">
+                                    <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                                        <span>Lv.0</span>
+                                        <span id="cfg-north-level-cap-hint">Max Cap</span>
+                                    </div>
+                                </div>
+
+                                <!-- PvE-Only Strength Modifier (-10 to +10) -->
+                                <div id="cfg-pve-strength-wrap" class="bg-[#121722] border border-[#2d3a52] rounded-xl p-3 space-y-1.5 hidden">
+                                    <div class="flex items-center justify-between">
+                                        <label for="cfg-pve-strength" class="font-semibold text-slate-300">Strength modifier</label>
+                                        <span id="cfg-pve-strength-label" class="font-mono font-bold text-amber-400">0</span>
+                                    </div>
+                                    <input type="range" id="cfg-pve-strength" min="-10" max="10" step="1" value="0" oninput="onPveStrengthChange()" class="w-full accent-amber-500 cursor-pointer">
+                                    <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                                        <span>-10 (-100%, floor)</span>
+                                        <span>0 (=)</span>
+                                        <span>+10 (+100%, ceil)</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- Fight Sub-Tab Body (PvE Battles) -->
-                        <div id="coloseum-sub-fight-body" class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-4 space-y-3">
-                            <div class="space-y-1">
-                                <h4 class="font-bold text-xs text-amber-300 title-font">PvE Skirmish — Team Suzaku (Human) vs. Team Genbu (AI)</h4>
-                                <p class="text-[11px] text-slate-300 leading-relaxed">Command your deployed squad in tactical turn-based combat to earn EXP, Gold, and Gear Coupons.</p>
-                            </div>
-                            <div class="flex justify-end pt-1">
-                                <button type="button" id="btn-deploy-battle" onclick="openBattleConfigModal('human')" class="px-4 py-2 bg-[#b45309] hover:bg-amber-600 text-xs font-bold rounded-lg shadow border border-amber-500/40 text-white transition">Start Fight (PvE)</button>
-                            </div>
-                        </div>
-
-                        <!-- Spectate Sub-Tab Body (AI vs. AI Battles) -->
-                        <div id="coloseum-sub-spectate-body" class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-4 space-y-3 hidden">
-                            <div class="space-y-1">
-                                <h4 class="font-bold text-xs text-emerald-300 title-font">AI Exhibition — Team Seiryuu (AI) vs. Team Genbu (AI)</h4>
-                                <p class="text-[11px] text-slate-300 leading-relaxed">Configure two AI squads, set their levels and intelligence ranges, and spectate an automated battle (no gold, EXP, or fatigue changes).</p>
-                            </div>
-                            <div class="flex justify-end pt-1">
-                                <button type="button" id="btn-spectate-battle" onclick="openBattleConfigModal('ai')" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-xs font-bold rounded-lg shadow border border-emerald-500/40 text-white transition">Start Spectate (AI vs. AI)</button>
-                            </div>
+                        <div class="px-5 py-3 border-t border-[#1e2637] bg-[#0c0f17] flex justify-end space-x-2">
+                            <button type="button" id="btn-deploy-battle" onclick="confirmStartBattleFromConfig()" class="px-5 py-2 bg-[#b45309] hover:bg-amber-600 rounded-lg font-bold text-xs shadow transition border border-amber-500/40 text-white">Start Battle</button>
                         </div>
                     </div>
                 </div>
@@ -1332,187 +1476,6 @@
             </div>
             <div class="px-5 py-3 border-t border-[#1e2637] bg-[#0c0f17] flex justify-end shrink-0">
                 <button onclick="closeBattleStatusModal()" class="px-4 py-1.5 bg-[#b45309] hover:bg-amber-600 rounded-lg font-bold text-xs text-white transition">Close</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Configure Battle Modal -->
-    <div id="battle-config-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-[#121722] border border-[#2d3a52] rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-[#1e2637] flex items-center justify-between bg-[#0c0f17] shrink-0">
-                <div>
-                    <h2 class="font-bold text-base text-amber-400 title-font">Configure Battle</h2>
-                    <p class="text-xs text-slate-400">Customize encounter parameters before deploying.</p>
-                </div>
-                <button onclick="closeBattleConfigModal()" class="text-slate-400 hover:text-slate-200 text-lg font-bold px-2 py-1 transition">&times;</button>
-            </div>
-
-            <div class="p-5 space-y-4 bg-[#0e121b] text-xs overflow-y-auto flex-1 min-h-0">
-                <!-- Battlefield Section -->
-                <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3.5 space-y-3">
-                    <div class="flex items-center justify-between border-b border-[#2d3a52] pb-2">
-                        <h3 class="font-bold text-xs text-amber-300 title-font">Battlefield</h3>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2.5 items-end">
-                        <div class="space-y-1">
-                            <label for="cfg-grid-size" class="block text-[11px] font-semibold text-slate-300">Grid Size</label>
-                            <select id="cfg-grid-size" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-3 py-2 text-slate-200 font-medium focus:outline-none focus:border-amber-500">
-                                <option value="7">7x7 (Microscopic)</option>
-                                <option value="9">9x9 (Totally small)</option>
-                                <option value="11">11x11 (Very small)</option>
-                                <option value="13">13x13 (Small)</option>
-                                <option value="15" selected>15x15 (Medium)</option>
-                                <option value="17">17x17 (Large)</option>
-                                <option value="19">19x19 (Very large)</option>
-                            </select>
-                        </div>
-
-                        <div class="space-y-1">
-                            <label for="cfg-light-mode" class="block text-[11px] font-semibold text-slate-300">Light Mode</label>
-                            <select id="cfg-light-mode" onchange="onLightModeOptionChange()" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-3 py-2 text-slate-200 font-medium focus:outline-none focus:border-amber-500">
-                                <option value="day" selected>☀️ Day</option>
-                                <option value="night">🌙 Night</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2.5 items-stretch">
-                        <button type="button" id="btn-cfg-choose-map" onclick="openChooseMapModal()" class="w-full py-2 px-2.5 bg-[#121722] hover:bg-[#1e293b] text-sky-300 text-xs font-semibold rounded-lg border border-[#2d3a52] transition text-center">
-                            Choose map (<span id="cfg-selected-map-label">Grasslands</span>)
-                        </button>
-
-                        <button type="button" id="btn-cfg-terrain-config" onclick="openTerrainConfigModal()" class="w-full py-2 px-2.5 bg-[#121722] hover:bg-[#1e293b] text-amber-300 text-xs font-semibold rounded-lg border border-[#2d3a52] transition text-center">
-                            Terrain configuration (experimental)
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Max Units / Team & Number of Teams Side by Side -->
-                <div class="grid grid-cols-2 gap-3 items-stretch">
-                    <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
-                        <label for="cfg-enemy-count" class="block font-semibold text-slate-300">Max Units / Team</label>
-                        <select id="cfg-enemy-count" onchange="onBattleConfigPartySizeChange()" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-3 py-2 text-slate-200 font-medium focus:outline-none focus:border-amber-500">
-                            <option value="3" selected>3 Units</option>
-                            <option value="4">4 Units</option>
-                            <option value="5">5 Units</option>
-                        </select>
-                    </div>
-
-                    <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 flex flex-col justify-between space-y-1.5">
-                        <span class="block font-semibold text-slate-300">Number of Teams</span>
-                        <button type="button" id="btn-cfg-num-teams" disabled class="w-full py-2 px-3 bg-[#121722] border border-[#2d3a52] rounded-lg font-semibold text-slate-200 flex items-center justify-between cursor-default">
-                            <span>Teams</span>
-                            <span class="font-mono font-bold text-amber-400">2</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Section: Team Suzaku of the South (Blue) / Team Seiryuu of the East (Green) -->
-                <div id="cfg-south-team-card" class="bg-[#18202e] border border-blue-700/60 rounded-xl p-3.5 space-y-3">
-                    <div class="flex items-center justify-between border-b border-[#2d3a52] pb-2">
-                        <h3 id="cfg-south-team-title" class="font-bold text-xs text-blue-300 title-font">Team Suzaku of the South (blue)</h3>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2.5 items-end">
-                        <div class="space-y-1">
-                            <label for="cfg-south-controller" class="block text-[11px] font-semibold text-slate-300">Controller</label>
-                            <select id="cfg-south-controller" onchange="onSouthTeamControllerChange()" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-3 py-2 text-slate-200 font-medium focus:outline-none focus:border-amber-500">
-                                <option value="human" selected>Human</option>
-                                <option value="ai">AI</option>
-                            </select>
-                        </div>
-
-                        <div id="cfg-south-formation-wrap" class="space-y-1">
-                            <label for="cfg-formation-slot" class="block text-[11px] font-semibold text-slate-300">Formation</label>
-                            <select id="cfg-formation-slot" onchange="onBattleConfigFormationTypeChange()" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-3 py-2 text-slate-200 font-medium focus:outline-none focus:border-amber-500">
-                                <option value="main" selected>Main Formation</option>
-                                <option value="backup">Backup Formation</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- South AI Sliders (Shown when South Team = AI) -->
-                    <div id="cfg-south-ai-controls" class="space-y-3 pt-1 hidden">
-                        <div class="bg-[#121722] border border-[#2d3a52] rounded-xl p-3 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="font-semibold text-slate-300">Intelligence Range</span>
-                                <span id="cfg-south-intel-label" class="font-mono font-bold text-amber-400">0% – 100%</span>
-                            </div>
-                            <div class="relative h-6 flex items-center">
-                                <div class="w-full h-1.5 bg-[#090c13] rounded-full border border-[#2d3a52] relative">
-                                    <div id="cfg-south-intel-range-bar" class="h-full bg-amber-500 rounded-full absolute" style="left: 0%; width: 100%;"></div>
-                                </div>
-                                <input type="range" id="cfg-south-intel-min" min="0" max="100" value="0" oninput="onTeamIntelChange('south', 'min')" class="dual-range-input absolute inset-0 w-full h-full m-0">
-                                <input type="range" id="cfg-south-intel-max" min="0" max="100" value="100" oninput="onTeamIntelChange('south', 'max')" class="dual-range-input absolute inset-0 w-full h-full m-0">
-                            </div>
-                        </div>
-
-                        <div class="bg-[#121722] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <label for="cfg-south-level" class="font-semibold text-slate-300">Character Level</label>
-                                <span id="cfg-south-level-label" class="font-mono font-bold text-amber-400">Lv.0</span>
-                            </div>
-                            <input type="range" id="cfg-south-level" min="0" max="50" step="1" value="0" oninput="onTeamLevelChange('south')" class="w-full accent-amber-500 cursor-pointer">
-                            <div class="flex justify-between text-[10px] font-mono text-slate-400">
-                                <span>Lv.0</span>
-                                <span id="cfg-south-level-cap-hint">Max Cap</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Section: Team Genbu of the North (Red) -->
-                <div id="cfg-north-team-card" class="bg-[#18202e] border border-rose-700/60 rounded-xl p-3.5 space-y-3">
-                    <div class="flex items-center justify-between border-b border-[#2d3a52] pb-2">
-                        <h3 id="cfg-north-team-title" class="font-bold text-xs text-rose-300 title-font">Team Genbu of the North (red)</h3>
-                    </div>
-
-                    <div class="bg-[#121722] border border-[#2d3a52] rounded-xl p-3 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="font-semibold text-slate-300">Intelligence Range</span>
-                            <span id="cfg-north-intel-label" class="font-mono font-bold text-amber-400">0% – 100%</span>
-                        </div>
-                        <div class="relative h-6 flex items-center">
-                            <div class="w-full h-1.5 bg-[#090c13] rounded-full border border-[#2d3a52] relative">
-                                <div id="cfg-north-intel-range-bar" class="h-full bg-amber-500 rounded-full absolute" style="left: 0%; width: 100%;"></div>
-                            </div>
-                            <input type="range" id="cfg-north-intel-min" min="0" max="100" value="0" oninput="onTeamIntelChange('north', 'min')" class="dual-range-input absolute inset-0 w-full h-full m-0">
-                            <input type="range" id="cfg-north-intel-max" min="0" max="100" value="100" oninput="onTeamIntelChange('north', 'max')" class="dual-range-input absolute inset-0 w-full h-full m-0">
-                        </div>
-                    </div>
-
-                    <!-- AI-Only North Team Character Level -->
-                    <div id="cfg-north-ai-level-wrap" class="bg-[#121722] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <label for="cfg-north-level" class="font-semibold text-slate-300">Character Level</label>
-                            <span id="cfg-north-level-label" class="font-mono font-bold text-amber-400">Lv.0</span>
-                        </div>
-                        <input type="range" id="cfg-north-level" min="0" max="50" step="1" value="0" oninput="onTeamLevelChange('north')" class="w-full accent-amber-500 cursor-pointer">
-                        <div class="flex justify-between text-[10px] font-mono text-slate-400">
-                            <span>Lv.0</span>
-                            <span id="cfg-north-level-cap-hint">Max Cap</span>
-                        </div>
-                    </div>
-
-                    <!-- PvE-Only Strength Modifier (-10 to +10) -->
-                    <div id="cfg-pve-strength-wrap" class="bg-[#121722] border border-[#2d3a52] rounded-xl p-3 space-y-1.5 hidden">
-                        <div class="flex items-center justify-between">
-                            <label for="cfg-pve-strength" class="font-semibold text-slate-300">Strength modifier</label>
-                            <span id="cfg-pve-strength-label" class="font-mono font-bold text-amber-400">0</span>
-                        </div>
-                        <input type="range" id="cfg-pve-strength" min="-10" max="10" step="1" value="0" oninput="onPveStrengthChange()" class="w-full accent-amber-500 cursor-pointer">
-                        <div class="flex justify-between text-[10px] font-mono text-slate-400">
-                            <span>-10 (-100%, floor)</span>
-                            <span>0 (=)</span>
-                            <span>+10 (+100%, ceil)</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="px-5 py-3 border-t border-[#1e2637] bg-[#0c0f17] flex justify-end space-x-2 shrink-0">
-                <button onclick="closeBattleConfigModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg font-bold text-xs text-white transition">Cancel</button>
-                <button onclick="confirmStartBattleFromConfig()" class="px-4 py-2 bg-[#b45309] hover:bg-amber-600 rounded-lg font-bold text-xs shadow transition border border-amber-500/40 text-white">Start Battle</button>
             </div>
         </div>
     </div>
@@ -2250,7 +2213,7 @@
                 trait: {
                     id: 'trait_hoplite_phalanx',
                     name: 'Phalanx',
-                    desc: 'Allows the unit to equip Spears as one-handed weapons. If they do, they can only equip Shields as off-hands. Enemy units cannot cross tiles on the side of this unit in range:weapon; they must stop in that tile and keep going on the next turn. At the end of the turn, extend this range by 1 per Overflow point until the beginning of the next turn.',
+                    desc: 'Projects a Zone of Influence across the 3 tiles directly in front of this unit, expanding by 1 tile on each side per Overflow point counted at turn start (3 tiles at 0 Overflow, 5 at 1, 7 at 2) until the start of the next turn. Enemies may stop on an influenced tile, cannot cross through it on the same turn, and may path around it if they have enough Move.',
                     effect: 'hoplite_phalanx'
                 },
                 mods: { hp: 2, speed: -2 }
@@ -2950,22 +2913,24 @@
             return resolvePortraitAssetPath(rawPath);
         }
 
-        // 3. SPRITE SHEET DEFAULTS
-
+        // 3. SPRITE SHEET DEFAULTS (Mode G Standard)
         const DEFAULT_SPRITE_DEFAULTS = {
-            cellW: SPRITE_SIZE_CONFIG.DEFAULT_CELL_W,
-            cellH: SPRITE_SIZE_CONFIG.DEFAULT_CELL_H,
+            mode: 'G',
             columns: 8,
+            rows: 5,
+            scaleG: 1.0,
+            aspectG: 1.0,
             frameDurationMs: 280,
             walkCyclesPerTile: 1,
             heightInTiles: SPRITE_SIZE_CONFIG.DEFAULT_HEIGHT_IN_TILES,
             spriteSizeBoost: SPRITE_SIZE_CONFIG.GLOBAL_SIZE_BOOST,
             minDrawH: SPRITE_SIZE_CONFIG.MIN_DRAW_HEIGHT_PX,
-            centerOffsetX: 0,       // Horizontal offset from tile center (in tile widths)
-            centerOffsetY: 0,       // Vertical offset from ground anchor (in tile heights)
+            centerOffsetX: 0,
+            centerOffsetY: 0,
             anchorOffsetX: 0,
             anchorOffsetY: 0,
             antiSlideX: 0,
+            footAnchorBias: 0,
             idleRotationRow: 0,
             idleDirectionCol: {
                 south: 0,
@@ -2986,53 +2951,16 @@
             frameOffsets: {}
         };
 
-         // Sprite Sheet Modes:
-        // - Mode G ('G'): Current standard format — auto-derives cellW/cellH from naturalWidth/columns & naturalHeight/rows.
-        //   Manual Type G proportion parameters (editable right beside `path` in SPRITE_CATALOG_DEFS):
-        //     * scaleG:  Overall height proportion multiplier for Type G sprites (default 1.0; e.g. 0.85 = shorter, 1.2 = taller)
-        //     * aspectG: Width-to-height proportion multiplier for Type G sprites (default 1.0; e.g. 0.9 = narrower, 1.15 = wider)
-        // - Mode P ('P'): Legacy format (used by everything else) — phased out over time.
-        const SPRITE_SHEET_MODES = {
-            G: {
-                id: 'G',
-                label: 'Mode G',
-                columns: 8,
-                rows: 5,
-                autoCellFromImage: true,
-                scaleG: 1.0,
-                aspectG: 1.0,
-                heightInTiles: SPRITE_SIZE_CONFIG.DEFAULT_HEIGHT_IN_TILES,
-                spriteSizeBoost: SPRITE_SIZE_CONFIG.GLOBAL_SIZE_BOOST,
-                centerOffsetY: 0,
-                footAnchorBias: 0,
-                antiSlideX: 0,
-                idleRotationRow: 0,
-                idleDirectionCol: { ...DEFAULT_SPRITE_DEFAULTS.idleDirectionCol },
-                walkRowsByDirection: { ...DEFAULT_SPRITE_DEFAULTS.walkRowsByDirection }
-            },
-            P: {
-                id: 'P',
-                label: 'Mode P (Legacy)',
-                legacy: true,
-                autoCellFromImage: false,
-                scaleG: 1.0,
-                aspectG: 1.0
-            }
-        };
-
-        function spriteSheetPreset(mode, overrides = {}) {
-            const normalizedMode = String(mode || 'P').toUpperCase() === 'G' ? 'G' : 'P';
-            const modePreset = SPRITE_SHEET_MODES[normalizedMode] || {};
+        function spriteSheetPreset(overrides = {}) {
             return {
-                mode: normalizedMode,
-                ...modePreset,
+                ...DEFAULT_SPRITE_DEFAULTS,
                 ...overrides,
                 idleDirectionCol: {
-                    ...(modePreset.idleDirectionCol || DEFAULT_SPRITE_DEFAULTS.idleDirectionCol),
+                    ...DEFAULT_SPRITE_DEFAULTS.idleDirectionCol,
                     ...(overrides.idleDirectionCol || {})
                 },
                 walkRowsByDirection: {
-                    ...(modePreset.walkRowsByDirection || DEFAULT_SPRITE_DEFAULTS.walkRowsByDirection),
+                    ...DEFAULT_SPRITE_DEFAULTS.walkRowsByDirection,
                     ...(overrides.walkRowsByDirection || {})
                 }
             };
@@ -3109,7 +3037,7 @@
                 .map(clsKey => {
                     const overrides = SPRITE_TUNING_OVERRIDES[clsKey] || {};
                     const buildGenderSpec = (gKey) => isCharacterAssetReady(READY_SPRITE_CLASSES, clsKey, gKey)
-                        ? spriteSheetPreset('G', {
+                        ? spriteSheetPreset({
                             path: buildCharacterFolderAssetPath(clsKey, gKey, 'sprite.png'),
                             ...(overrides[gKey] || {})
                         })
@@ -3135,53 +3063,24 @@
             return `${SPRITE_ASSET_BASE_DIR}${trimmed}`;
         }
 
-        function normalizeSpriteSheetSpec(specOrJson) {
-            if (!specOrJson) return null;
-            if (specOrJson.spritesheet) {
-                const s = specOrJson.spritesheet;
-                const rotRow = (s.rows || []).find(r => r.type === 'rotations') || { row: 0, directions: [] };
-                const idleDirectionCol = { ...DEFAULT_SPRITE_DEFAULTS.idleDirectionCol };
-                (rotRow.directions || []).forEach((dirName, idx) => {
-                    idleDirectionCol[dirName] = idx;
-                });
-                const walkRowsByDirection = { ...DEFAULT_SPRITE_DEFAULTS.walkRowsByDirection };
-                (s.rows || []).forEach(r => {
-                    if (r.type === 'animation' && String(r.animation || '').toLowerCase() === 'walking' && r.direction) {
-                        walkRowsByDirection[r.direction] = r.row;
-                    }
-                });
-                return {
-                    ...DEFAULT_SPRITE_DEFAULTS,
-                    ...specOrJson,
-                    src: resolveSpriteAssetPath(s.path || specOrJson.path || ''),
-                    cellW: s.cell_size?.width ?? specOrJson.cellW ?? DEFAULT_SPRITE_DEFAULTS.cellW,
-                    cellH: s.cell_size?.height ?? specOrJson.cellH ?? DEFAULT_SPRITE_DEFAULTS.cellH,
-                    columns: s.columns ?? specOrJson.columns ?? DEFAULT_SPRITE_DEFAULTS.columns,
-                    idleRotationRow: rotRow.row ?? DEFAULT_SPRITE_DEFAULTS.idleRotationRow,
-                    idleDirectionCol,
-                    walkRowsByDirection
-                };
-            }
-
-           const resolvedMode = String(specOrJson.mode || (specOrJson.autoCellFromImage ? 'G' : 'P')).toUpperCase() === 'G' ? 'G' : 'P';
-            const modeDefaults = SPRITE_SHEET_MODES[resolvedMode] || {};
+        function normalizeSpriteSheetSpec(spec) {
+            if (!spec) return null;
             return {
                 ...DEFAULT_SPRITE_DEFAULTS,
-                ...modeDefaults,
-                ...specOrJson,
-                mode: resolvedMode,
-                src: resolveSpriteAssetPath(specOrJson.path || specOrJson.src || ''),
+                ...spec,
+                mode: 'G',
+                src: resolveSpriteAssetPath(spec.path || spec.src || ''),
                 idleDirectionCol: {
                     ...DEFAULT_SPRITE_DEFAULTS.idleDirectionCol,
-                    ...(specOrJson.idleDirectionCol || {})
+                    ...(spec.idleDirectionCol || {})
                 },
                 walkRowsByDirection: {
                     ...DEFAULT_SPRITE_DEFAULTS.walkRowsByDirection,
-                    ...(specOrJson.walkRowsByDirection || {})
+                    ...(spec.walkRowsByDirection || {})
                 },
                 frameOffsets: {
                     ...DEFAULT_SPRITE_DEFAULTS.frameOffsets,
-                    ...(specOrJson.frameOffsets || {})
+                    ...(spec.frameOffsets || {})
                 }
             };
         }
@@ -3445,17 +3344,16 @@
         function computeSpriteRenderMetrics(sheet, sourceImg, sx, sy, centerX, centerY, maxTileW, maxTileH, col = 0, row = 0) {
             const cols = Math.max(1, Number(sheet.columns) || 8);
             const sheetRows = Math.max(1, Number(sheet.rows) || 5);
-            const sw = (sheet.autoCellFromImage && sourceImg?.naturalWidth)
+            const sw = sourceImg?.naturalWidth
                 ? Math.floor(sourceImg.naturalWidth / cols)
-                : Math.max(1, Number(sheet.cellW) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_W);
-            const sh = (sheet.autoCellFromImage && sourceImg?.naturalHeight)
+                : SPRITE_SIZE_CONFIG.DEFAULT_CELL_W;
+            const sh = sourceImg?.naturalHeight
                 ? Math.floor(sourceImg.naturalHeight / sheetRows)
-                : Math.max(1, Number(sheet.cellH) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_H);
+                : SPRITE_SIZE_CONFIG.DEFAULT_CELL_H;
             const aspect = sw / sh;
 
-            const isModeG = String(sheet.mode || '').toUpperCase() === 'G' || Boolean(sheet.autoCellFromImage);
-            const typeGScale = isModeG ? (Number(sheet.scaleG) || 1.0) : 1.0;
-            const typeGAspect = isModeG ? (Number(sheet.aspectG) || 1.0) : 1.0;
+            const typeGScale = Number(sheet.scaleG) || 1.0;
+            const typeGAspect = Number(sheet.aspectG) || 1.0;
 
             const clampedTilesHigh = Math.min(
                 SPRITE_SIZE_CONFIG.MAX_HEIGHT_IN_TILES,
@@ -3561,12 +3459,8 @@
             }
 
             const sheetRows = Math.max(1, Number(sheet.rows) || 5);
-            const sw = (sheet.autoCellFromImage && cached.img.naturalWidth)
-                ? Math.floor(cached.img.naturalWidth / cols)
-                : Math.max(1, Number(sheet.cellW) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_W);
-            const sh = (sheet.autoCellFromImage && cached.img.naturalHeight)
-                ? Math.floor(cached.img.naturalHeight / sheetRows)
-                : Math.max(1, Number(sheet.cellH) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_H);
+            const sw = Math.floor(cached.img.naturalWidth / cols);
+            const sh = Math.floor(cached.img.naturalHeight / sheetRows);
             const sx = col * sw;
             const sy = row * sh;
 
@@ -3718,19 +3612,18 @@
                     if (!cached || !cached.failed) {
                         const cols = Math.max(1, Number(sheet.columns) || 8);
                         const rows = Math.max(1, Number(sheet.rows) || 5);
-                        const useAutoCell = Boolean(sheet.autoCellFromImage || String(sheet.mode || '').toUpperCase() === 'G');
-                        const sw = (useAutoCell && cached?.img?.naturalWidth)
+                        const sw = cached?.img?.naturalWidth
                             ? Math.floor(cached.img.naturalWidth / cols)
-                            : Math.max(1, Number(sheet.cellW) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_W);
-                        const sh = (useAutoCell && cached?.img?.naturalHeight)
+                            : SPRITE_SIZE_CONFIG.DEFAULT_CELL_W;
+                        const sh = cached?.img?.naturalHeight
                             ? Math.floor(cached.img.naturalHeight / rows)
-                            : Math.max(1, Number(sheet.cellH) || SPRITE_SIZE_CONFIG.DEFAULT_CELL_H);
+                            : SPRITE_SIZE_CONFIG.DEFAULT_CELL_H;
                         const walkRow = sheet.walkRowsByDirection?.['south-east'] ?? 1;
                         const frameDuration = Math.max(90, Number(sheet.frameDurationMs) || 190);
 
                         spriteOrIconHtml = `
                             <span data-cclass-sprite-wrap="${classKey}" class="inline-flex items-center justify-center shrink-0 ${sizeClasses} rounded-lg ${bgCls} ${borderCls} overflow-hidden relative">
-                                <canvas width="${sw}" height="${sh}" data-cclass-sprite-canvas="1" data-sprite-src="${sheet.src}" data-sprite-sw="${sw}" data-sprite-sh="${sh}" data-sprite-cols="${cols}" data-sprite-rows="${rows}" data-sprite-auto-cell="${useAutoCell ? '1' : '0'}" data-sprite-row="${walkRow}" data-sprite-ms="${frameDuration}" class="w-full h-full block" style="image-rendering: pixelated;"></canvas>
+                                <canvas width="${sw}" height="${sh}" data-cclass-sprite-canvas="1" data-sprite-src="${sheet.src}" data-sprite-cols="${cols}" data-sprite-rows="${rows}" data-sprite-row="${walkRow}" data-sprite-ms="${frameDuration}" class="w-full h-full block" style="image-rendering: pixelated;"></canvas>
                                 <span data-cclass-sprite-fallback="1" class="${cached && cached.loaded ? 'hidden' : 'inline-flex'} items-center justify-center w-full h-full">${iconFallbackHtml}</span>
                             </span>
                         `;
@@ -3797,13 +3690,8 @@
 
                 const cols = Math.max(1, Number(cv.getAttribute('data-sprite-cols')) || 8);
                 const rows = Math.max(1, Number(cv.getAttribute('data-sprite-rows')) || 5);
-                const autoCell = cv.getAttribute('data-sprite-auto-cell') === '1';
-                const sw = (autoCell && cached.img.naturalWidth)
-                    ? Math.floor(cached.img.naturalWidth / cols)
-                    : Math.max(1, Number(cv.getAttribute('data-sprite-sw')) || 88);
-                const sh = (autoCell && cached.img.naturalHeight)
-                    ? Math.floor(cached.img.naturalHeight / rows)
-                    : Math.max(1, Number(cv.getAttribute('data-sprite-sh')) || 88);
+                const sw = Math.floor(cached.img.naturalWidth / cols);
+                const sh = Math.floor(cached.img.naturalHeight / rows);
                 if (cv.width !== sw) cv.width = sw;
                 if (cv.height !== sh) cv.height = sh;
                 const row = Math.max(0, Number(cv.getAttribute('data-sprite-row')) || 1);
@@ -4150,7 +4038,9 @@
                 for (const [treeKey, treeDef] of Object.entries(SKILL_TREES_DEF)) {
                     if (!equippedTreeNames.has(treeKey)) continue;
                     const node = treeDef.nodes.find(n => n.id === pId || n.actionId === pId);
-                    if (node && (node.type === 'passive' || (node.type === 'loadout' && treeKey !== primaryClassTreeKey)) && isNodeInEquippedTree(node.id, pId)) {
+                    const ownerClassForLoadout = treeDef.className || treeKey;
+                    const meetsLoadoutLvlReq = node?.type !== 'loadout' || ((char.classLevels?.[ownerClassForLoadout] || 0) >= 5);
+                    if (node && meetsLoadoutLvlReq && (node.type === 'passive' || (node.type === 'loadout' && treeKey !== primaryClassTreeKey)) && isNodeInEquippedTree(node.id, pId)) {
                         seenNodeIds.add(node.id);
                         seenNodeIds.add(pId);
                         activePassives.push(node);
@@ -4925,13 +4815,13 @@
             if (offHandTypeId || item.slot === 'offHand') {
                 if (item.weaponType || getRaceHands(char.race) < 1) return false;
                 const mainWpnItem = char.equipment?.mainHand ? EQUIPMENT_ITEMS[char.equipment.mainHand] : null;
-                if ((hasPhalanxTrait(char) || loadoutSpearOneHanded) && mainWpnItem?.weaponType === 'spear' && offHandTypeId !== 'shield') {
-                    return false;
-                }
-                if (loadoutAllowedOffHands.has(offHandTypeId)) return true;
-                if (offHandTypeId === 'shield') {
-                    return ['Trainee', 'Fighter', 'Knight', 'Lancer', 'Hoplite'].includes(char.class) || hasPhalanxTrait(char) || loadoutSpearOneHanded;
-                }
+            if (loadoutSpearOneHanded && mainWpnItem?.weaponType === 'spear' && offHandTypeId !== 'shield') {
+                return false;
+            }
+            if (loadoutAllowedOffHands.has(offHandTypeId)) return true;
+            if (offHandTypeId === 'shield') {
+                return ['Trainee', 'Fighter', 'Knight', 'Lancer', 'Hoplite'].includes(char.class) || loadoutSpearOneHanded;
+            }
                 if (offHandTypeId === 'bracer') return true;
                 const allowedOff = CLASSES[char.class]?.allowedOffHands || ['shield', 'bead'];
                 return allowAllGear || allowedOff.includes(offHandTypeId || 'shield');
@@ -5304,7 +5194,7 @@
                 firearmExtraTpCost: 1
             },
 
-            //Magic and close range
+            //Magic and close range (Magic variant of Spear: Range 1–2 in a line, without piercing)
             staff: {
                 id: 'staff',
                 name: 'Staff',
@@ -5313,10 +5203,10 @@
                 range: 2,
                 damageType: 'magic',
                 weaponCategory: 'close',
-                direction: 'diagonal',
+                direction: 'line',
                 size: 2,
                 sizeLabel: 'Medium',
-                bonusGrads: { block: 1 }
+                bonusGrads: { matk: 1, block: 1 }
             },
 
             //Magic and long range
@@ -5353,7 +5243,6 @@
                 damageType: 'magic',
                 weaponCategory: 'ranged',
                 direction: 'diagonal',
-                pattern: 'self_aura',
                 element: 'song',
                 size: 1,
                 sizeLabel: 'Small'
@@ -5893,19 +5782,49 @@
             return Math.max(2, Math.floor(Number.isFinite(rawVal) ? rawVal : 2));
         }
 
-        function setUnitLowGravity(unit, active, n = 2) {
+        function isMoonMapActive() {
+            return Boolean(
+                gameState &&
+                gameState.phase === 'battle' &&
+                !gameState.battleConfig?.useCustomTerrainSettings &&
+                getSelectedBattleMapId() === 'moon'
+            );
+        }
+
+        function setUnitLowGravity(unit, active, n = 2, options = {}) {
             if (!unit) return 0;
             if (!Array.isArray(unit.statusEffects)) unit.statusEffects = [];
             const idx = unit.statusEffects.indexOf('low_gravity');
+            const isInherentMap = Boolean(options.isInherent);
+            const moonActive = isMoonMapActive();
+
             if (active && !isUnitUnconscious(unit)) {
-                const factor = Math.max(2, Math.floor(Number(n) || 2));
+                const baseFactor = Math.max(2, Math.floor(Number(n) || 2));
+                // On The Moon, all units have inherent Low Gravity(2); any skill or item inflicting Low Gravity(n) inflicts Low Gravity(n+1) instead
+                const factor = (!isInherentMap && moonActive) ? (baseFactor + 1) : baseFactor;
                 unit.lowGravityFactor = factor;
+                if (isInherentMap) {
+                    if (!Array.isArray(unit.inherentStatuses)) unit.inherentStatuses = [];
+                    if (!unit.inherentStatuses.includes('low_gravity')) {
+                        unit.inherentStatuses.push('low_gravity');
+                    }
+                }
                 if (idx === -1) unit.statusEffects.push('low_gravity');
                 if (typeof invalidateCharacterStatsCache === 'function' && unit.id) {
                     invalidateCharacterStatsCache(unit.id);
                 }
                 return factor;
             }
+
+            if (moonActive && isInherentUnitStatus(unit, 'low_gravity')) {
+                unit.lowGravityFactor = 2;
+                if (idx === -1 && !isUnitUnconscious(unit)) unit.statusEffects.push('low_gravity');
+                if (typeof invalidateCharacterStatsCache === 'function' && unit.id) {
+                    invalidateCharacterStatsCache(unit.id);
+                }
+                return 2;
+            }
+
             unit.lowGravityFactor = 0;
             if (idx !== -1) unit.statusEffects.splice(idx, 1);
             if (unit.status === 'low_gravity') unit.status = 'healthy';
@@ -6398,9 +6317,21 @@
             return Boolean(unit && (unit.hasAttacked || unit.hasUsedItem));
         }
 
-        function applyTimedStatusEffect(unit, statusKey, turns = 2) {
+        function applyTimedStatusEffect(unit, statusKey, turns = 2, extraOpts = {}) {
             if (!unit || !statusKey || !STATUS_EFFECTS[statusKey] || isUnitUnconscious(unit)) return false;
             if (statusKey === 'blind' && isItakoUnit(unit)) return false;
+            if (statusKey === 'low_gravity') {
+                const rawFactor = Number(extraOpts.lowGravityN ?? extraOpts.factor ?? 2);
+                const appliedFactor = setUnitLowGravity(unit, true, rawFactor, { isInherent: false });
+                if (!unit.statusTurnCounters || typeof unit.statusTurnCounters !== 'object') {
+                    unit.statusTurnCounters = {};
+                }
+                unit.statusTurnCounters.low_gravity = Math.max(1, parseInt(turns, 10) || 2);
+                if (gameState.activeTab === 'status' && typeof renderStatusTab === 'function') {
+                    renderStatusTab();
+                }
+                return appliedFactor > 0;
+            }
             if (!Array.isArray(unit.statusEffects)) unit.statusEffects = [];
             if (!unit.statusEffects.includes(statusKey)) {
                 unit.statusEffects.push(statusKey);
@@ -6431,12 +6362,19 @@
             if (!unit || isUnitUnconscious(unit) || gameState.phase !== 'battle') return;
             if (!unit.statusTurnCounters || typeof unit.statusTurnCounters !== 'object') return;
 
-            ['haste', 'slow', 'disabled', 'regen', 'mana_shield', 'charm'].forEach(stKey => {
+            ['haste', 'slow', 'disabled', 'regen', 'mana_shield', 'charm', 'low_gravity'].forEach(stKey => {
                 if (typeof unit.statusTurnCounters[stKey] !== 'number') return;
                 const nextTurns = unit.statusTurnCounters[stKey] - 1;
                 if (nextTurns <= 0) {
                     delete unit.statusTurnCounters[stKey];
-                    if (stKey === 'mana_shield' && typeof setUnitManaShield === 'function') {
+                    if (stKey === 'low_gravity' && typeof setUnitLowGravity === 'function') {
+                        const reverted = setUnitLowGravity(unit, false);
+                        const msg = reverted > 0
+                            ? `${unit.name}'s elevated Low Gravity wore off (returned to inherent Low Gravity (${reverted})).`
+                            : `${unit.name}'s Low Gravity wore off.`;
+                        if (typeof logMessage === 'function') logMessage(msg);
+                        if (typeof recordTurnEvent === 'function') recordTurnEvent(msg);
+                    } else if (stKey === 'mana_shield' && typeof setUnitManaShield === 'function') {
                         setUnitManaShield(unit, false, 'duration expired');
                     } else {
                         removeStatusFromUnit(unit, stKey);
@@ -6912,11 +6850,11 @@
             { slug: 'cannon', label: 'Cannon', slot: 'weapon', weaponType: 'cannon', baseCost: 85, costStep: 35, gradRules: [{ type: 'linear', stat: 'patk', base: 5, perLvl: 1, labelFn: v => `+${v} P.Atk,` }, { type: 'fixed', stat: 'speed', val: -1, labelFn: () => '-1 Speed grad,' }, { type: 'fixed', stat: 'move', val: -1, labelFn: () => '-1 Move.' }], extra: { minRange: 4, range: 5, pattern: 'bomb', spreadRange: 1 }, tailDesc: '2-Handed. Explosive Bomb (Spread 1, 0.75^distance fallout).' },
             { slug: 'bow', label: 'Bow', slot: 'weapon', weaponType: 'bow', baseCost: 60, costStep: 25, gradRules: [{ type: 'linear', stat: 'patk', base: 1, perLvl: 1, labelFn: v => `+${v} P.Atk.` }], extra: { minRange: 3, range: 4 }, tailDesc: '2-Handed.' },
             { slug: 'pistol', label: 'Pistol', slot: 'weapon', weaponType: 'pistol', baseCost: 50, costStep: 22, gradRules: [{ type: 'linear', stat: 'patk', base: 1, perLvl: 1, labelFn: v => `+${v} P.Atk.` }], extra: { minRange: 1, range: 3 }, tailDesc: '1-Handed. Fires in Manhattan range.' },
-            { slug: 'crossbow', label: 'Crossbow', slot: 'weapon', weaponType: 'crossbow', baseCost: 60, costStep: 25, gradRules: [{ type: 'linear', stat: 'patk', base: 2, perLvl: 1, labelFn: v => `+${v} P.Atk.` }], tailDesc: '2-Handed. Fires in a line and hits the first target.' },
-            { slug: 'musket', label: 'Musket', slot: 'weapon', weaponType: 'musket', baseCost: 65, costStep: 25, gradRules: [{ type: 'linear', stat: 'patk', base: 2, perLvl: 1, labelFn: v => `+${v} P.Atk.` }], tailDesc: '2-Handed. Fires in a line and hits the first target.' },
-            { slug: 'rifle', label: 'Rifle', slot: 'weapon', weaponType: 'rifle', baseCost: 85, costStep: 30, gradRules: [{ type: 'linear', stat: 'patk', base: 4, perLvl: 1, labelFn: v => `+${v} P.Atk.` }], extra: { minRange: 1, range: 4 }, tailDesc: '2-Handed. Firearm. Fires in a line; basic attacks and firearm skills cost +1 extra TP.' },
-            { slug: 'staff', label: 'Staff', slot: 'weapon', weaponType: 'staff', baseCost: 55, costStep: 25, gradRules: [{ type: 'linear', stat: 'matk', base: 3, perLvl: 1, labelFn: v => `+${v} M.Atk.` }, { type: 'fixed', stat: 'block', val: 1, labelFn: v => `+${v * 5}% Block.` }], extra: { minRange: 1, range: 2 } },
-            { slug: 'harp', label: 'Harp', slot: 'weapon', weaponType: 'harp', baseCost: 50, costStep: 25, gradRules: [{ type: 'linear', stat: 'matk', base: 1, perLvl: 1, labelFn: v => `+${v} M.Atk.` }], extra: { minRange: 1, range: 2, pattern: 'self_aura', element: 'song', elements: ['song'] }, tailDesc: 'Small (Size 1). Song 🎶 element. Targets all units in range. Combining with a Gemstone grants 2 elements.' },
+            { slug: 'crossbow', label: 'Crossbow', slot: 'weapon', weaponType: 'crossbow', baseCost: 60, costStep: 25, gradRules: [{ type: 'linear', stat: 'patk', base: 2, perLvl: 1, labelFn: v => `+${v} P.Atk.` }], tailDesc: '2-Handed. Fires in a 4-direction line and can hit any target in range.' },
+            { slug: 'musket', label: 'Musket', slot: 'weapon', weaponType: 'musket', baseCost: 65, costStep: 25, gradRules: [{ type: 'linear', stat: 'patk', base: 2, perLvl: 1, labelFn: v => `+${v} P.Atk.` }], tailDesc: '2-Handed. Fires in a line and hits the closest target.' },
+            { slug: 'rifle', label: 'Rifle', slot: 'weapon', weaponType: 'rifle', baseCost: 85, costStep: 30, gradRules: [{ type: 'linear', stat: 'patk', base: 4, perLvl: 1, labelFn: v => `+${v} P.Atk.` }], extra: { minRange: 1, range: 4 }, tailDesc: '2-Handed. Firearm. Fires in a line and hits the closest target; basic attacks and firearm skills cost +1 extra TP.' },
+            { slug: 'staff', label: 'Staff', slot: 'weapon', weaponType: 'staff', baseCost: 55, costStep: 25, gradRules: [{ type: 'linear', stat: 'matk', base: 3, perLvl: 1, labelFn: v => `+${v} M.Atk.` }, { type: 'fixed', stat: 'block', val: 1, labelFn: v => `+${v * 5}% Block.` }], extra: { minRange: 1, range: 2 }, tailDesc: '2-Handed. Strikes in a line up to Range 2.' },
+            { slug: 'harp', label: 'Harp', slot: 'weapon', weaponType: 'harp', baseCost: 50, costStep: 25, gradRules: [{ type: 'linear', stat: 'matk', base: 1, perLvl: 1, labelFn: v => `+${v} M.Atk.` }], extra: { minRange: 1, range: 2, element: 'song', elements: ['song'] }, tailDesc: 'Small (Size 1). Song 🎶 element. Hits one target in range. Combining with a Gemstone grants 2 elements.' },
             { slug: 'bracer', label: 'Parry Dagger', slot: 'bracer', offHandType: 'bracer', baseCost: 40, costStep: 20, gradRules: [{ type: 'ceilHalf', stat: 'block', minBase: 1, labelFn: v => `A parry dagger equipping in the Off Hand. Grants +${v} Block% grad (+${v * 5}% Block).` }] },
             { slug: 'shield', label: 'Shield', slot: 'shield', offHandType: 'shield', baseCost: 40, costStep: 20, gradRules: [{ type: 'ceilHalf', stat: 'block', minBase: 1, labelFn: v => `+${v * 5}% Block,` }, { type: 'fixed', stat: 'evade', val: -1, labelFn: v => `${v * 5}% Evade.` }], tailDesc: 'Off Hand.' },
             { slug: 'bead', label: 'Bead', slot: 'bead', offHandType: 'bead', baseCost: 40, costStep: 20, gradRules: [{ type: 'ceilHalf', stat: 'resist', minBase: 1, labelFn: v => `A prayer bead equipping in the Off Hand. Automatically grants +${v} Resist% grad (+${v * 5}% Resist).` }] },
@@ -7147,7 +7085,7 @@
             const wType = WEAPON_TYPES.crossbow || { minRange: 1, range: 3, sizeLabel: 'Medium' };
             const minR = wType.minRange ?? 1;
             const maxR = wType.range ?? 3;
-            const rangeText = `Range ${minR}–${maxR}. ${wType.sizeLabel || 'Medium'}. 2-Handed. Fires in a line and hits the first target.`;
+            const rangeText = `Range ${minR}–${maxR}. ${wType.sizeLabel || 'Medium'}. 2-Handed. Fires in a 4-direction line and can hit any target in range.`;
             const id = lvl === 0 ? 'basic_crossbow' : `${tierSlug}_crossbow`;
 
             return {
@@ -7285,12 +7223,11 @@
                     level: lvl,
                     minRange: minR,
                     range: maxR,
-                    pattern: 'self_aura',
                     element: 'song',
                     elements: ['song'],
                     cost,
                     bonusGrads: { matk: matkGrad },
-                    desc: `+${matkGrad} M.Atk. Range ${minR}–${maxR}. Small (Size 1). Song 🎶 element. Targets all units in range. Combining with a Gemstone grants 2 elements.`
+                    desc: `+${matkGrad} M.Atk. Range ${minR}–${maxR}. Small (Size 1). Song 🎶 element. Hits one target in range. Combining with a Gemstone grants 2 elements.`
                 }
             };
         }
@@ -7323,7 +7260,7 @@
                 element: null,
                 cost,
                 bonusGrads: { matk: matkGrad, block: blockGrad },
-                desc: `+${matkGrad} M.Atk. +${blockGrad * 5}% Block. Range ${minR}–${maxR}. ${sizeText}.`
+                desc: `+${matkGrad} M.Atk. +${blockGrad * 5}% Block. Range ${minR}–${maxR}. ${sizeText}. 2-Handed. Strikes in a line up to Range 2.`
             };
 
             return entries;
@@ -9314,12 +9251,19 @@
                 getEquippedClassTraits(unit).some(t => t && (t.id === 'trait_hoplite_phalanx' || t.effect === 'hoplite_phalanx'));
         }
 
+        function hasDefensiveManeuverLoadout(unit) {
+            if (!unit) return false;
+            return getActiveCharacterPassives(unit).some(n =>
+                n && n.type === 'loadout' && (n.id === 'hp_defensive_maneuver' || n.effect === 'hoplite_phalanx_loadout' || n.spearOneHanded)
+            );
+        }
+
         function getUnitMainWeaponType(unit) {
             const item = getUnitMainWeaponItem(unit);
             if (!item || !item.weaponType) return null;
             const baseType = WEAPON_TYPES[item.weaponType] || null;
             if (!baseType) return null;
-            if (item.weaponType === 'spear' && hasPhalanxTrait(unit)) {
+            if (item.weaponType === 'spear' && hasDefensiveManeuverLoadout(unit)) {
                 return { ...baseType, hands: 1 };
             }
             if (item.weaponType === 'bow') {
@@ -10057,8 +10001,9 @@
                 // Getting K.O.'d removes all other status effects (positive and negative) and pauses conditional effects
                 unit.statusEffects = [];
                 if (Array.isArray(unit.inherentStatuses)) {
-                    unit.inherentStatuses = unit.inherentStatuses.filter(s => s !== 'berserk' && s !== 'sudden_death');
+                    unit.inherentStatuses = unit.inherentStatuses.filter(s => s !== 'berserk' && s !== 'sudden_death' && s !== 'low_gravity');
                 }
+                unit.lowGravityFactor = 0;
                 unit.negativeStatusTurns = {};
                 unit.statusTurnCounters = {};
                 unit.invisibleTurnsRemaining = 0;
@@ -10082,6 +10027,9 @@
                     return;
                 }
                 unit.koTimer = null;
+                if (isMoonMapActive() && typeof setUnitLowGravity === 'function') {
+                    setUnitLowGravity(unit, true, 2, { isInherent: true });
+                }
                 syncUnitInherentStatuses(unit);
                 syncSurroundedStatuses();
             }
@@ -12438,7 +12386,36 @@
             Hoplite: {
                 name: 'Phalanx',
                 className: 'Hoplite',
-                nodes: []
+                nodes: [
+                    {
+                        id: 'hp_close_encounter',
+                        cost: 0,
+                        tier: 0,
+                        isFreeCommand: true,
+                        name: 'Close Encounter',
+                        desc: '10 MP, Physical. Attacks all targets in the unit\'s Zone of Influence with 100% power + 25% power for each target (125% for 2 targets, 150% for 3, and so on).',
+                        type: 'action',
+                        actionId: 'hoplite_close_encounter',
+                        actionData: {
+                            name: 'Close Encounter',
+                            type: 'hoplite_close_encounter',
+                            weaponDamageType: 'physical',
+                            mult: 1.0,
+                            costMp: 10,
+                            hitChance: 100
+                        }
+                    },
+                    {
+                        id: 'hp_defensive_maneuver',
+                        cost: 0,
+                        tier: 0,
+                        name: 'Defensive Maneuver',
+                        desc: 'Loadout (Tier 0): Allows the use of a Spear as a one-handed weapon. If used this way, the unit can only hold a Shield in the off-hand.',
+                        type: 'loadout',
+                        effect: 'hoplite_phalanx_loadout',
+                        spearOneHanded: true
+                    }
+                ]
             },
             Grey: {
                 name: 'Flagellation',
@@ -12622,12 +12599,73 @@
                 'war_cry',
                 'knight_interceptor',
                 'knight_full_defense',
+                'hoplite_close_encounter',
                 'berserkr_hamask',
                 'werewolf_full_moon',
                 'physicist_schwarzschild',
                 'physicist_supermassive',
                 'physicist_accretion'
             ].includes(actionData.type);
+        }
+
+        function executeHopliteCloseEncounter(caster, actionData = null) {
+            if (!caster || isUnitUnconscious(caster)) return '';
+            const zoiTiles = getPhalanxSideZoneTiles(caster);
+            if (zoiTiles.length === 0) {
+                return `Used Close Encounter → No Zone of Influence tiles available!`;
+            }
+
+            activeBombFlash = {
+                tiles: zoiTiles.map(t => ({ x: t.x, y: t.y, distance: 0, falloffMult: 1 })),
+                spreadRange: 1,
+                startTime: performance.now(),
+                durationMs: 480
+            };
+
+            const allLivingUnits = getAllLivingBattleUnits();
+            const targets = [];
+            zoiTiles.forEach(tile => {
+                const u = allLivingUnits.find(unit => unit.id !== caster.id && unit.x === tile.x && unit.y === tile.y);
+                if (u && !targets.some(existing => existing.id === u.id)) {
+                    targets.push(u);
+                }
+            });
+
+            if (targets.length === 0) {
+                const emptyOutcome = `Used Close Encounter → No targets in Zone of Influence!`;
+                recordTurnEvent(emptyOutcome);
+                return emptyOutcome;
+            }
+
+            triggerUnitsFlash(targets.map(t => t.id));
+            // 100% power + 25% power for each target (125% for 2, 150% for 3, etc.)
+            const scaledMult = 1.0 + 0.25 * targets.length;
+            const prevActionData = gameState.activeActionData;
+            const perUnitResults = [];
+
+            targets.forEach(targetUnit => {
+                gameState.activeActionData = {
+                    ...(actionData || {}),
+                    name: 'Close Encounter',
+                    type: 'attack',
+                    weaponDamageType: 'physical',
+                    mult: scaledMult,
+                    costMp: 0,
+                    hitChance: 100,
+                    _suppressTurnEvent: true
+                };
+                const singleRes = executeAttack(caster, targetUnit);
+                const lines = String(singleRes).split('\n').slice(1).filter(Boolean);
+                perUnitResults.push(...(lines.length > 0 ? lines : [singleRes]));
+            });
+
+            gameState.activeActionData = prevActionData;
+            syncSurroundedStatuses();
+
+            const pctLabel = Math.round(scaledMult * 100);
+            const fullOutcome = `${caster.name} used Close Encounter (${targets.length} target${targets.length === 1 ? '' : 's'}, ${pctLabel}% power).\n${perUnitResults.join('\n')}`;
+            recordTurnEvent(fullOutcome);
+            return fullOutcome;
         }
 
         function getSkillPriority(skillOrNode) {
@@ -17301,52 +17339,88 @@
         function selectColoseumSubTab(subTabKey) {
             activeColoseumSubTab = subTabKey === 'spectate' ? 'spectate' : 'fight';
             syncPrepNavMenuHighlights('coloseum');
-            renderColoseumTab();
+            renderColoseumTab(activeColoseumSubTab === 'spectate' ? 'ai' : 'human');
         }
 
-        function renderColoseumTab() {
+        function renderColoseumTab(forcedController = null) {
             const isFight = activeColoseumSubTab !== 'spectate';
             const fightBtn = document.getElementById('btn-coloseum-sub-fight');
             const spectateBtn = document.getElementById('btn-coloseum-sub-spectate');
-            const fightBody = document.getElementById('coloseum-sub-fight-body');
-            const spectateBody = document.getElementById('coloseum-sub-spectate-body');
+            const titleEl = document.getElementById('coloseum-tab-title');
+            const subEl = document.getElementById('coloseum-tab-subtitle');
+            const startBtn = document.getElementById('btn-deploy-battle');
 
+            if (titleEl) {
+                titleEl.innerText = isFight ? 'Colosseum — Fight (PvE)' : 'Colosseum — Spectate (AI vs. AI)';
+                titleEl.className = isFight
+                    ? 'font-bold text-base text-amber-400 title-font'
+                    : 'font-bold text-base text-emerald-400 title-font';
+            }
+            if (subEl) {
+                subEl.innerText = isFight
+                    ? 'Command your deployed squad in tactical turn-based combat to earn EXP, Gold, and Gear Coupons.'
+                    : 'Configure two AI squads and spectate an automated battle (no gold, EXP, or fatigue changes).';
+            }
             if (fightBtn) {
                 fightBtn.className = isFight
-                    ? 'py-2 px-3 rounded-lg text-xs font-bold bg-amber-600 text-white border border-amber-400/50 shadow transition'
-                    : 'py-2 px-3 rounded-lg text-xs font-semibold bg-[#18202e] text-slate-400 hover:text-slate-200 border border-[#2d3a52] transition';
+                    ? 'py-1.5 px-3 rounded-lg text-xs font-bold bg-amber-600 text-white border border-amber-400/50 shadow transition'
+                    : 'py-1.5 px-3 rounded-lg text-xs font-semibold bg-[#18202e] text-slate-400 hover:text-slate-200 border border-[#2d3a52] transition';
             }
             if (spectateBtn) {
                 spectateBtn.className = !isFight
-                    ? 'py-2 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white border border-emerald-400/50 shadow transition'
-                    : 'py-2 px-3 rounded-lg text-xs font-semibold bg-[#18202e] text-slate-400 hover:text-slate-200 border border-[#2d3a52] transition';
+                    ? 'py-1.5 px-3 rounded-lg text-xs font-bold bg-emerald-600 text-white border border-emerald-400/50 shadow transition'
+                    : 'py-1.5 px-3 rounded-lg text-xs font-semibold bg-[#18202e] text-slate-400 hover:text-slate-200 border border-[#2d3a52] transition';
             }
-            if (fightBody) fightBody.classList.toggle('hidden', !isFight);
-            if (spectateBody) spectateBody.classList.toggle('hidden', isFight);
+            if (startBtn) {
+                startBtn.disabled = false;
+                startBtn.innerText = isFight ? 'Start Fight (PvE)' : 'Start Spectate (AI vs. AI)';
+                startBtn.className = isFight
+                    ? 'px-5 py-2 bg-[#b45309] hover:bg-amber-600 rounded-lg font-bold text-xs shadow transition border border-amber-500/40 text-white'
+                    : 'px-5 py-2 bg-emerald-700 hover:bg-emerald-600 rounded-lg font-bold text-xs shadow transition border border-emerald-500/40 text-white';
+            }
 
-            const deployBtn = document.getElementById('btn-deploy-battle');
-            if (deployBtn) deployBtn.disabled = false;
+            syncBattleConfigControls(forcedController || (isFight ? 'human' : 'ai'));
         }
 
         // --- 4C. Stash & Shop Renderers ---
-        const WEAPON_SUBSECTION_ORDER = [
-            { key: 'sword_1h',     label: 'Swords' },
-            { key: 'sword_2h',     label: 'Greatswords' },
-            { key: 'dagger',     label: 'Daggers' },
-            { key: 'claw',       label: 'Claws' },
-            { key: 'spear',      label: 'Spears' },
-            { key: 'battle_axe', label: 'Battle Axe' },
-            { key: 'cannon',     label: 'Cannons' },
-            { key: 'bow',        label: 'Bows' },
-            { key: 'pistol',     label: 'Pistols' },
-            { key: 'crossbow',   label: 'Crossbows' },
-            { key: 'musket',     label: 'Muskets' },
-            { key: 'rifle',      label: 'Rifles' },
-            { key: 'staff',      label: 'Staves' },
-            { key: 'rod',        label: 'Rods' },
-            { key: 'wand',       label: 'Wands' },
-            { key: 'harp',       label: 'Harps' }
+        const WEAPON_MAIN_GROUPS = [
+            {
+                groupKey: 'weapon_group_melee',
+                label: 'Melee weapons',
+                types: [
+                    { key: 'sword_1h',   label: 'Swords' },
+                    { key: 'dagger',     label: 'Daggers' },
+                    { key: 'sword_2h',   label: 'Greatswords' },
+                    { key: 'spear',      label: 'Spears' },
+                    { key: 'battle_axe', label: 'Battle Axes' },
+                    { key: 'claw',       label: 'Claws' }
+                ]
+            },
+            {
+                groupKey: 'weapon_group_range',
+                label: 'Range weapons',
+                types: [
+                    { key: 'bow',      label: 'Bows' },
+                    { key: 'crossbow', label: 'Crossbows' },
+                    { key: 'pistol',   label: 'Pistols' },
+                    { key: 'musket',   label: 'Muskets' },
+                    { key: 'rifle',    label: 'Rifles' },
+                    { key: 'cannon',   label: 'Cannons' }
+                ]
+            },
+            {
+                groupKey: 'weapon_group_magic',
+                label: 'Magic Weapons',
+                types: [
+                    { key: 'rod',   label: 'Rods' },
+                    { key: 'wand',  label: 'Wands' },
+                    { key: 'staff', label: 'Staves' },
+                    { key: 'harp',  label: 'Harps' }
+                ]
+            }
         ];
+
+        const WEAPON_SUBSECTION_ORDER = WEAPON_MAIN_GROUPS.flatMap(g => g.types);
 
         const WEAPON_SUBSECTIONS = WEAPON_SUBSECTION_ORDER.map(entry => {
             const wType = WEAPON_TYPES[entry.key];
@@ -17613,7 +17687,7 @@
             const allOwnedIds = [...new Set([...Object.keys(stashCounts), ...Object.keys(equippedCounts)])];
 
             let totalWeaponsOwned = 0;
-            const renderedSubsections = WEAPON_SUBSECTIONS.map(sub => {
+            const renderStashWeaponTypeBlock = (sub) => {
                 const isOpen = Boolean(stashSectionStates[sub.key]);
                 const sortCfg = stashSortStates[sub.key] || { by: 'level', dir: 'asc' };
 
@@ -17625,12 +17699,12 @@
                     }))
                     .filter(entry => entry.item && entry.item.weaponType === sub.key && (entry.stashQty + entry.equippedQty) > 0);
 
-                // Hide subsections that have 0 items
-                if (entries.length === 0) return '';
+                if (entries.length === 0) return { html: '', count: 0 };
 
                 const subStashTotal = entries.reduce((sum, e) => sum + e.stashQty, 0);
                 const subEquippedTotal = entries.reduce((sum, e) => sum + e.equippedQty, 0);
-                totalWeaponsOwned += (subStashTotal + subEquippedTotal);
+                const subTotal = subStashTotal + subEquippedTotal;
+                totalWeaponsOwned += subTotal;
 
                 entries.sort((a, b) => compareGearByLevelNameElement(a.item, b.item, sortCfg.dir, sortCfg.by));
 
@@ -17647,7 +17721,6 @@
                                     <p class="text-[11px] text-slate-400 whitespace-pre-line">${item.desc || ''}</p>
                                 </div>
 
-                                <!-- Equipped & Stash Quantity Badges -->
                                 <div class="flex items-center gap-1.5 text-[11px] font-mono shrink-0">
                                     <span class="px-2 py-1 bg-slate-900/90 border border-sky-500/40 text-sky-300 rounded-lg font-semibold">
                                         Equipped: ${equippedQty}
@@ -17658,7 +17731,6 @@
                                 </div>
                             </div>
 
-                            <!-- Sell Actions (Unequipped Only) -->
                             <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#2d3a52]/70">
                                 <button onclick="sellStashItem('${item.id}', false)" ${!canSell ? 'disabled' : ''} class="px-2.5 py-1 bg-rose-900/90 hover:bg-rose-800 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white rounded-lg text-[11px] font-bold border border-rose-700/50 transition">
                                     Sell 1 (${unitSellPrice}G)
@@ -17671,8 +17743,8 @@
                     `;
                 }).join('');
 
-                return `
-                    <div class="bg-[#121722] border border-[#1e2637] rounded-xl p-3 space-y-2.5">
+                const html = `
+                    <div class="bg-[#0e121b] border border-[#1e2637] rounded-xl p-2.5 space-y-2">
                         <div class="flex justify-between items-center cursor-pointer" onclick="toggleStashSection('${sub.key}')">
                             <span class="font-semibold text-xs text-slate-200">${sub.label} <span class="text-[11px] font-mono text-slate-400">(${subStashTotal} stash / ${subEquippedTotal} eq.)</span></span>
                             <span id="stash-arrow-${sub.key}" class="text-slate-400 font-bold text-xs">${isOpen ? '▲' : '▼'}</span>
@@ -17694,6 +17766,30 @@
                                 </div>
                             </div>
                             <div class="space-y-2">${itemsHtml}</div>
+                        </div>
+                    </div>
+                `;
+                return { html, count: subTotal };
+            };
+
+            const renderedSubsections = WEAPON_MAIN_GROUPS.map(grp => {
+                const subResults = grp.types
+                    .map(t => WEAPON_SUBSECTIONS.find(s => s.key === t.key))
+                    .filter(Boolean)
+                    .map(renderStashWeaponTypeBlock)
+                    .filter(r => r.count > 0);
+                if (subResults.length === 0) return '';
+
+                const groupTotal = subResults.reduce((s, r) => s + r.count, 0);
+                const isGroupOpen = Boolean(stashSectionStates[grp.groupKey]);
+                return `
+                    <div class="bg-[#121722] border border-[#2d3a52] rounded-xl p-3 space-y-2.5">
+                        <div class="flex justify-between items-center cursor-pointer" onclick="toggleStashSection('${grp.groupKey}')">
+                            <span class="font-bold text-xs text-amber-300 title-font">${grp.label} <span class="text-[11px] font-mono text-slate-400 font-normal">(${groupTotal})</span></span>
+                            <span id="stash-arrow-${grp.groupKey}" class="text-slate-400 font-bold text-xs">${isGroupOpen ? '▲' : '▼'}</span>
+                        </div>
+                        <div id="stash-body-${grp.groupKey}" class="${isGroupOpen ? '' : 'hidden'} pt-2 border-t border-[#1e2637] space-y-2">
+                            ${subResults.map(r => r.html).join('')}
                         </div>
                     </div>
                 `;
@@ -18061,11 +18157,11 @@
                 }
             }
 
-            const weaponSubHtmlList = WEAPON_SUBSECTIONS.map(sub => {
+            const renderShopWeaponTypeBlock = (sub) => {
                 const sortCfg = shopSortStates[sub.key] || { by: 'level', dir: 'asc' };
 
                 const items = unlockedWeaponsByType.get(sub.key) || [];
-                if (items.length === 0) return '';
+                if (items.length === 0) return { html: '', count: 0 };
                 items.sort((a, b) => compareGearByLevelNameElement(a, b, sortCfg.dir, sortCfg.by));
                 const isOpen = Boolean(shopSectionStates[sub.key]);
 
@@ -18097,8 +18193,8 @@
                     `;
                 }).join('');
 
-                return `
-                    <div class="bg-[#121722] border border-[#1e2637] rounded-xl p-3 space-y-2.5">
+                const html = `
+                    <div class="bg-[#0e121b] border border-[#1e2637] rounded-xl p-2.5 space-y-2">
                         <div class="flex justify-between items-center cursor-pointer" onclick="toggleShopSection('${sub.key}')">
                             <span class="font-semibold text-xs text-slate-200">${sub.label} <span class="text-[11px] font-mono text-slate-400">(${items.length})</span></span>
                             <span id="shop-arrow-${sub.key}" class="text-slate-400 font-bold text-xs">${isOpen ? '▲' : '▼'}</span>
@@ -18120,6 +18216,30 @@
                                 </div>
                             </div>
                             <div class="space-y-2">${itemsHtml || '<div class="text-[11px] text-slate-500 italic py-2 text-center">No unlocked items in this category yet.</div>'}</div>
+                        </div>
+                    </div>
+                `;
+                return { html, count: items.length };
+            };
+
+            const weaponSubHtmlList = WEAPON_MAIN_GROUPS.map(grp => {
+                const subResults = grp.types
+                    .map(t => WEAPON_SUBSECTIONS.find(s => s.key === t.key))
+                    .filter(Boolean)
+                    .map(renderShopWeaponTypeBlock)
+                    .filter(r => r.count > 0);
+                if (subResults.length === 0) return '';
+
+                const groupTotal = subResults.reduce((s, r) => s + r.count, 0);
+                const isGroupOpen = Boolean(shopSectionStates[grp.groupKey]);
+                return `
+                    <div class="bg-[#121722] border border-[#2d3a52] rounded-xl p-3 space-y-2.5">
+                        <div class="flex justify-between items-center cursor-pointer" onclick="toggleShopSection('${grp.groupKey}')">
+                            <span class="font-bold text-xs text-amber-300 title-font">${grp.label} <span class="text-[11px] font-mono text-slate-400 font-normal">(${groupTotal})</span></span>
+                            <span id="shop-arrow-${grp.groupKey}" class="text-slate-400 font-bold text-xs">${isGroupOpen ? '▲' : '▼'}</span>
+                        </div>
+                        <div id="shop-body-${grp.groupKey}" class="${isGroupOpen ? '' : 'hidden'} pt-2 border-t border-[#1e2637] space-y-2">
+                            ${subResults.map(r => r.html).join('')}
                         </div>
                     </div>
                 `;
@@ -18807,8 +18927,7 @@
 
             if (gameState.phase === 'prep') {
                 if (badge) { 
-                    badge.innerText = "Preparation"; 
-                    badge.className = "px-2.5 py-0.5 text-[11px] font-semibold rounded bg-[#1b2333] text-[#f59e0b] border border-[#2d3a52] uppercase tracking-wide"; 
+                    badge.classList.add('hidden');
                 }
                 if (deployBtn) {
                     deployBtn.disabled = false;
@@ -19807,29 +19926,56 @@
 
         function getPhalanxSideZoneTiles(hoplite) {
             if (!hoplite || isUnitUnconscious(hoplite) || !hasPhalanxTrait(hoplite)) return [];
-            const { minRange, maxRange } = getUnitActionRangeBounds(hoplite, null);
-            const bonusRange = Math.max(0, Number(hoplite.phalanxOverflowRangeBonus) || 0);
-            const effectiveMaxRange = Math.max(1, maxRange + bonusRange);
-            const effectiveMinRange = Math.max(1, minRange);
+            // Base 3 tiles in front (lateral halfSpan = 1 -> -1, 0, +1), expanding by 1 extra tile on each side per turn-start Overflow point
+            const bonusSideSpan = Math.max(0, Number(hoplite.phalanxTurnStartOverflow ?? hoplite.phalanxOverflowRangeBonus) || 0);
+            const halfSpan = 1 + bonusSideSpan;
 
             const fVec = FACING_VECTORS[hoplite.facing || 'S'] || { dx: 0, dy: 1 };
-            // Perpendicular side vectors relative to the unit's facing direction
-            const sideDirs = [
-                { dx: fVec.dy, dy: -fVec.dx },
-                { dx: -fVec.dy, dy: fVec.dx }
-            ];
+            const latVec = { dx: fVec.dy, dy: -fVec.dx };
+            const frontX = hoplite.x + fVec.dx;
+            const frontY = hoplite.y + fVec.dy;
+            if (frontX < 0 || frontX >= GRID_SIZE || frontY < 0 || frontY >= GRID_SIZE) return [];
 
             const tiles = [];
-            sideDirs.forEach(sDir => {
-                for (let step = 1; step <= effectiveMaxRange; step++) {
-                    const tx = hoplite.x + sDir.dx * step;
-                    const ty = hoplite.y + sDir.dy * step;
-                    if (tx < 0 || tx >= GRID_SIZE || ty < 0 || ty >= GRID_SIZE) break;
-                    if (getTileObstacleInfo(tx, ty).blocksMovement || getTileObstacleInfo(tx, ty).blocksSight) break;
-                    if (step >= effectiveMinRange) {
-                        tiles.push({ x: tx, y: ty });
-                    }
+            const isBlockedZoiTile = (tx, ty) => {
+                if (tx < 0 || tx >= GRID_SIZE || ty < 0 || ty >= GRID_SIZE) return true;
+                const obs = getTileObstacleInfo(tx, ty);
+                return Boolean(obs.blocksMovement || obs.blocksSight);
+            };
+
+            if (!isBlockedZoiTile(frontX, frontY)) {
+                tiles.push({ x: frontX, y: frontY });
+            }
+
+            for (const dirSign of [-1, 1]) {
+                for (let step = 1; step <= halfSpan; step++) {
+                    const tx = frontX + latVec.dx * dirSign * step;
+                    const ty = frontY + latVec.dy * dirSign * step;
+                    if (isBlockedZoiTile(tx, ty)) break;
+                    tiles.push({ x: tx, y: ty });
                 }
+            }
+            return tiles;
+        }
+
+        function getAllActiveHopliteInfluenceTiles() {
+            if (!gameState || gameState.phase !== 'battle') return [];
+            const allUnits = [
+                ...(typeof getSouthTeamUnits === 'function' ? getSouthTeamUnits() : (gameState.roster || [])),
+                ...(gameState.enemies || [])
+            ].filter(u => u && isUnitInBattle(u) && !isUnitUnconscious(u) && hasPhalanxTrait(u));
+
+            const seen = new Set();
+            const tiles = [];
+            allUnits.forEach(hoplite => {
+                const isEnemy = hoplite.faction === 'enemy';
+                getPhalanxSideZoneTiles(hoplite).forEach(pt => {
+                    const key = `${pt.x},${pt.y}`;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        tiles.push({ x: pt.x, y: pt.y, isEnemy });
+                    }
+                });
             });
             return tiles;
         }
@@ -20338,12 +20484,12 @@
             return fullOutcome;
         }
 
-        // Line-of-Fire (LoF) applies to LoF skills, Crossbow, Musket, Rifle, and Wand attacks
+        // Line-of-Fire (LoF) applies to LoF skills, Musket, Rifle, and Wand attacks (Crossbows can hit any target in a 4-direction line)
         function isLineWeaponAttack(unit, actionData = null) {
             if (actionData && actionData.isLineOfFire) return true;
             if (!actionData || actionData.useWeaponRange) {
                 const wType = getUnitMainWeaponType(unit);
-                if (wType && (wType.id === 'crossbow' || wType.id === 'musket' || wType.id === 'rifle' || wType.id === 'wand')) return true;
+                if (wType && (wType.id === 'musket' || wType.id === 'rifle' || wType.id === 'wand')) return true;
             }
             return false;
         }
@@ -20362,6 +20508,56 @@
             if (actionData && !actionData.useWeaponRange) return false;
             const wType = getUnitMainWeaponType(unit);
             return Boolean(wType && wType.id === 'crossbow');
+        }
+
+        function animateCrossbowDirectBolt(originUnit, targetUnit, onImpact) {
+            if (!originUnit || !targetUnit) {
+                if (typeof onImpact === 'function') onImpact(targetUnit);
+                return;
+            }
+            const dx = targetUnit.x - originUnit.x;
+            const dy = targetUnit.y - originUnit.y;
+            if (dx !== 0 || dy !== 0) {
+                originUnit.facing = Math.abs(dx) >= Math.abs(dy)
+                    ? (dx > 0 ? 'E' : 'W')
+                    : (dy > 0 ? 'S' : 'N');
+            }
+            const distTiles = Math.max(1, Math.abs(dx) + Math.abs(dy));
+            const durationMs = distTiles * 95;
+            const startTime = performance.now();
+
+            activeArrowAnim = {
+                mode: 'straight',
+                startX: originUnit.x,
+                startY: originUnit.y,
+                endX: targetUnit.x,
+                endY: targetUnit.y,
+                renderX: originUnit.x,
+                renderY: originUnit.y,
+                prevX: originUnit.x,
+                prevY: originUnit.y,
+                arcLiftPx: 0,
+                startTime,
+                durationMs
+            };
+
+            const stepBolt = (now) => {
+                if (!activeArrowAnim || activeArrowAnim.startTime !== startTime) return;
+                const t = Math.min(1, Math.max(0, (now - startTime) / durationMs));
+                activeArrowAnim.prevX = activeArrowAnim.renderX;
+                activeArrowAnim.prevY = activeArrowAnim.renderY;
+                activeArrowAnim.renderX = activeArrowAnim.startX + (activeArrowAnim.endX - activeArrowAnim.startX) * t;
+                activeArrowAnim.renderY = activeArrowAnim.startY + (activeArrowAnim.endY - activeArrowAnim.startY) * t;
+                activeArrowAnim.arcLiftPx = 0;
+
+                if (t >= 1) {
+                    activeArrowAnim = null;
+                    if (typeof onImpact === 'function') onImpact(targetUnit);
+                    return;
+                }
+                requestAnimationFrame(stepBolt);
+            };
+            requestAnimationFrame(stepBolt);
         }
 
         function isMusketLineAttack(unit, actionData = null) {
@@ -20464,6 +20660,10 @@
                 const ty = attacker.y + stepY * step;
                 if (tx < 0 || tx >= GRID_SIZE || ty < 0 || ty >= GRID_SIZE) break;
                 if (getTileObstacleInfo(tx, ty).blocksProjectiles && !ignoredObstacles.has(`${tx},${ty}`)) {
+                    return { dir, hitUnit: null };
+                }
+
+                if (isRangedPhysicalElevationBlocked(attacker, tx, ty, activeAct)) {
                     return { dir, hitUnit: null };
                 }
 
@@ -21148,8 +21348,15 @@
             const { minRange, maxRange } = getUnitActionRangeBounds(attacker, { ...(actionData || {}), useWeaponRange: true });
             const wType = getUnitMainWeaponType(attacker);
             const dir = (wType && maxRange > 1) ? wType.direction : (maxRange > 1 ? 'diagonal' : null);
+            let effectiveMaxRange = maxRange;
+            if (wType && wType.id === 'bow' && !isHyoiGattaiActive(attacker) && typeof getTileGroundZ === 'function') {
+                const elevDiff = getTileGroundZ(attacker.x, attacker.y) - getTileGroundZ(target.x, target.y);
+                if (elevDiff >= 2) {
+                    effectiveMaxRange += Math.floor(elevDiff / 2);
+                }
+            }
             return Boolean(
-                isTargetInActionRange(attacker, target.x, target.y, maxRange, dir, minRange) &&
+                isTargetInActionRange(attacker, target.x, target.y, effectiveMaxRange, dir, minRange) &&
                 hasClearWaterPath(attacker, target.x, target.y, { ...(actionData || {}), useWeaponRange: true })
             );
         }
@@ -21168,10 +21375,7 @@
             }
 
             if (isCrossbowLineAttack(attacker, { useWeaponRange: true })) {
-                const { maxRange } = getUnitActionRangeBounds(attacker, { useWeaponRange: true });
-                const { dir } = resolveLineProjectileTarget(attacker, { x: target.x, y: target.y }, maxRange);
-                if (dir) attacker.facing = dir;
-                animateCrossbowArrow(attacker, attacker.facing, maxRange, () => {
+                animateCrossbowDirectBolt(attacker, target, () => {
                     if (typeof onShotDone === 'function') onShotDone();
                 });
                 return;
@@ -21815,7 +22019,39 @@
             return true;
         }
 
+        function isRangedPhysicalElevationBlocked(attacker, targetX, targetY, actionData = null) {
+            if (!attacker || typeof getTileGroundZ !== 'function') return false;
+            const useWeapon = !actionData || Boolean(actionData.useWeaponRange);
+            if (!useWeapon) return false;
+
+            const wType = typeof getUnitMainWeaponType === 'function' ? getUnitMainWeaponType(attacker) : null;
+            const wItem = typeof getUnitMainWeaponItem === 'function' ? getUnitMainWeaponItem(attacker) : null;
+            if (!wType || wType.id === 'bow') return false;
+
+            const effDmgType = typeof getWeaponDamageType === 'function' ? getWeaponDamageType(wType, wItem) : wType.damageType;
+            if (effDmgType !== 'physical' || getWeaponCategory(wType) !== 'ranged') return false;
+
+            const steps = Math.max(Math.abs(targetX - attacker.x), Math.abs(targetY - attacker.y));
+            if (steps <= 1) return false;
+
+            // Top half of the attacking unit = (tile height) + (unit height)
+            const attackerTopZ = getTileGroundZ(attacker.x, attacker.y) + UNIT_HEIGHT;
+
+            for (let s = 1; s < steps; s++) {
+                const ix = Math.round(attacker.x + ((targetX - attacker.x) * s) / steps);
+                const iy = Math.round(attacker.y + ((targetY - attacker.y) * s) / steps);
+                if (ix === targetX && iy === targetY) continue;
+                if (getTileGroundZ(ix, iy) > attackerTopZ) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         function hasClearWaterPath(attacker, targetX, targetY, actionData = null) {
+            if (isRangedPhysicalElevationBlocked(attacker, targetX, targetY, actionData)) {
+                return false;
+            }
             const steps = Math.max(Math.abs(targetX - attacker.x), Math.abs(targetY - attacker.y));
             if (steps <= 1) {
                 const targetObs = getTileObstacleInfo(targetX, targetY);
@@ -21885,11 +22121,34 @@
                 });
             }
 
+            const isBowWeaponAction = Boolean(
+                useWeapon &&
+                weaponType &&
+                weaponType.id === 'bow' &&
+                !isHyoiGattaiActive(unit)
+            );
+            const attackerGroundZ = isBowWeaponAction && typeof getTileGroundZ === 'function'
+                ? getTileGroundZ(unit.x, unit.y)
+                : 0;
+            const scanPad = isBowWeaponAction ? 5 : 0;
+            const scanMinX = Math.max(0, minX - scanPad);
+            const scanMaxX = Math.min(GRID_SIZE - 1, maxX + scanPad);
+            const scanMinY = Math.max(0, minY - scanPad);
+            const scanMaxY = Math.min(GRID_SIZE - 1, maxY + scanPad);
+
             const canTargetSelfTile = Boolean(actionData && (actionData.allowSelf || minRange === 0));
-            for (let y = minY; y <= maxY; y++) {
-                for (let x = minX; x <= maxX; x++) {
+            for (let y = scanMinY; y <= scanMaxY; y++) {
+                for (let x = scanMinX; x <= scanMaxX; x++) {
+                    let tileEffectiveMaxRange = maxRange;
+                    if (isBowWeaponAction && typeof getTileGroundZ === 'function') {
+                        const targetGroundZ = getTileGroundZ(x, y);
+                        const elevDiff = attackerGroundZ - targetGroundZ;
+                        if (elevDiff >= 2) {
+                            tileEffectiveMaxRange += Math.floor(elevDiff / 2);
+                        }
+                    }
                     if (
-                        isTargetInActionRange(unit, x, y, maxRange, dir, minRange, canTargetSelfTile) &&
+                        isTargetInActionRange(unit, x, y, tileEffectiveMaxRange, dir, minRange, canTargetSelfTile) &&
                         hasClearWaterPath(unit, x, y, actionData)
                     ) {
                         if (!isAreaOrMultiTileAction) {
@@ -23107,13 +23366,16 @@
                                     isLoadout: false
                                 });
                             } else if (node.type === 'loadout' && isSecondaryEquippedTree) {
-                                unlockedPassives.push({
-                                    id: node.id,
-                                    name: `${node.name} (${CLASSES[treeName]?.name || treeName} Loadout)`,
-                                    isCounter: false,
-                                    isDualWield: false,
-                                    isLoadout: true
-                                });
+                                const loadoutOwnerClass = SKILL_TREES_DEF[treeName]?.className || treeName;
+                                if ((char.classLevels?.[loadoutOwnerClass] || 0) >= 5) {
+                                    unlockedPassives.push({
+                                        id: node.id,
+                                        name: `${node.name} (${CLASSES[treeName]?.name || treeName} Loadout)`,
+                                        isCounter: false,
+                                        isDualWield: false,
+                                        isLoadout: true
+                                    });
+                                }
                             }
                         });
                     });
@@ -24233,7 +24495,7 @@
                 const newItem = getCatalogItem(itemId);
                 const effWType = getUnitMainWeaponType(char);
                 const isTwoHanded = Boolean(effWType && effWType.hands >= 2);
-                const phalanxSpearOnlyShield = Boolean(hasPhalanxTrait(char) && newItem?.weaponType === 'spear');
+                const phalanxSpearOnlyShield = Boolean(hasDefensiveManeuverLoadout(char) && newItem?.weaponType === 'spear');
                 if (Array.isArray(eq.offHands)) {
                     eq.offHands = eq.offHands.map(offId => {
                         if (!offId) return '';
@@ -24883,6 +25145,12 @@
         }
 
         function openBattleConfigModal(forcedController = null) {
+            if (forcedController === 'ai') activeColoseumSubTab = 'spectate';
+            else if (forcedController === 'human') activeColoseumSubTab = 'fight';
+            switchTab('coloseum');
+        }
+
+        function syncBattleConfigControls(forcedController = null) {
             const cfg = gameState.battleConfig || {};
             const hasHuman = forcedController
                 ? (forcedController === 'human')
@@ -24946,12 +25214,10 @@
             onPveStrengthChange();
             onTeamIntelChange('south', 'init');
             onTeamIntelChange('north', 'init');
-
-            document.getElementById('battle-config-modal').classList.remove('hidden');
         }
 
         function closeBattleConfigModal() {
-            document.getElementById('battle-config-modal').classList.add('hidden');
+            if (gameState.phase === 'prep') switchTab('roster');
         }
 
         function onBattleConfigPartySizeChange() {
@@ -25070,7 +25336,6 @@
             };
 
             autoSavePrepState('enter_battle');
-            closeBattleConfigModal();
             startBattle();
         }
 
@@ -26611,6 +26876,17 @@
                 dynamicLighting: 'none',
                 desc: 'Floating islands suspended over open sky, linked by bridges across empty void tiles.'
             },
+            moon: {
+                id: 'moon',
+                name: 'The Moon',
+                section: 'fantasy',
+                biome: 'fantasy',
+                hasRoad: false,
+                tileset: 'stone',
+                battleBackground: 'dark',
+                dynamicLighting: 'none',
+                desc: 'Cratered lunar surface in deep space. All units have inherent Low Gravity (2); any skill or item inflicting Low Gravity (n) causes Low Gravity (n+1) instead.'
+            },
             house_experimental: {
                 id: 'house_experimental',
                 name: 'House - EXPERIMENTAL',
@@ -26940,6 +27216,24 @@
                 cfg.obstacleStructure = 'none';
                 cfg.generateEmptyHoles = false;
                 cfg.skyIslandLayout = true;
+            } else if (mapDef.id === 'moon') {
+                cfg.tileset = 'stone';
+                cfg.dynamicLighting = 'none';
+                cfg.dayBattleBackground = 'dark';
+                cfg.nightBattleBackground = 'dark';
+                gameState.options.battleBackground = 'dark';
+                if (typeof applyBattleBackgroundStyle === 'function') applyBattleBackgroundStyle();
+                cfg.liquidsEnabled = false;
+                cfg.selectedLiquids = [];
+                cfg.generateWater = false;
+                cfg.generateLava = false;
+                cfg.generateMarsh = false;
+                cfg.generateBushes = false;
+                cfg.generateRoads = false;
+                cfg.generateTrees = false;
+                cfg.obstacleStructure = 'none';
+                cfg.generateEmptyHoles = false;
+                cfg.skyIslandLayout = false;
             } else if (mapDef.id === 'candy_land' || mapDef.id === 'underwater' || mapDef.id === 'airship') {
                 cfg.tileset = mapDef.tileset;
                 cfg.dynamicLighting = mapDef.dynamicLighting;
@@ -29053,9 +29347,8 @@
 
                 const cols = Math.max(1, Number(cv.getAttribute('data-sprite-cols')) || 8);
                 const rows = Math.max(1, Number(cv.getAttribute('data-sprite-rows')) || 5);
-                const autoCell = cv.getAttribute('data-sprite-auto-cell') === '1';
-                const sw = (autoCell && cached.img.naturalWidth) ? Math.floor(cached.img.naturalWidth / cols) : (Number(cv.getAttribute('data-sprite-sw')) || 88);
-                const sh = (autoCell && cached.img.naturalHeight) ? Math.floor(cached.img.naturalHeight / rows) : (Number(cv.getAttribute('data-sprite-sh')) || 88);
+                const sw = Math.floor(cached.img.naturalWidth / cols);
+                const sh = Math.floor(cached.img.naturalHeight / rows);
                 if (cv.width !== sw) cv.width = sw;
                 if (cv.height !== sh) cv.height = sh;
                 const row = Math.max(0, Number(cv.getAttribute('data-sprite-row')) || 1);
@@ -30162,6 +30455,46 @@
                 }
             }
 
+            const isMoonMap = !useCustomOverride && selectedMapId === 'moon';
+            if (isMoonMap) {
+                gameState.gridHeights = {};
+                gameState.tileTextures = {};
+                gameState.tileSlants = {};
+                gameState.tileWallpapers = {};
+                for (let y = 0; y < GRID_SIZE; y++) {
+                    for (let x = 0; x < GRID_SIZE; x++) {
+                        const key = `${x},${y}`;
+                        gameState.gridHeights[key] = 0;
+                        gameState.tileTextures[key] = Math.random() < 0.25 ? 'ruined_road' : 'stone';
+                        gameState.tileSlants[key] = null;
+                    }
+                }
+                // Carve shallow lunar craters outside protected spawn zones
+                const craterCount = Math.max(2, Math.floor(GRID_SIZE / 4));
+                for (let c = 0; c < craterCount; c++) {
+                    const cx = 2 + Math.floor(Math.random() * Math.max(1, GRID_SIZE - 4));
+                    const cy = 2 + Math.floor(Math.random() * Math.max(1, GRID_SIZE - 4));
+                    const rad = GRID_SIZE >= 13 ? 2 : 1;
+                    for (let dy = -rad; dy <= rad; dy++) {
+                        for (let dx = -rad; dx <= rad; dx++) {
+                            const tx = cx + dx;
+                            const ty = cy + dy;
+                            const key = `${tx},${ty}`;
+                            if (tx < 0 || tx >= GRID_SIZE || ty < 0 || ty >= GRID_SIZE || protectedSpawns.has(key)) continue;
+                            const dist = Math.abs(dx) + Math.abs(dy);
+                            if (dist <= rad) {
+                                gameState.gridHeights[key] = dist === 0 && rad > 1 ? -2 : -1;
+                                gameState.tileTextures[key] = 'stone';
+                            }
+                        }
+                    }
+                }
+                gameState.cachedLowestTileZ = getLowestAvailableTileZ(gameState.gridHeights);
+                if (typeof invalidateRenderTerrainCache === 'function') {
+                    invalidateRenderTerrainCache();
+                }
+            }
+
             const isHouseExperimentalMap = !useCustomOverride && selectedMapId === 'house_experimental';
             if (isHouseExperimentalMap) {
                 buildExperimentalHouseStructure(GRID_SIZE);
@@ -30795,6 +31128,9 @@
                     u.animPhaseOffsetMs = Math.floor(Math.random() * 5000);
                 }
                 syncUnitZ(u);
+                if (isMoonMap && typeof setUnitLowGravity === 'function') {
+                    setUnitLowGravity(u, true, 2, { isInherent: true });
+                }
                 if (typeof applyResilienceBattleStart === 'function') {
                     applyResilienceBattleStart(u);
                 }
@@ -33463,6 +33799,64 @@
                 return;
             }
 
+            if (actId === 'hoplite_close_encounter' || (actionData && actionData.type === 'hoplite_close_encounter')) {
+                const caster = originActor;
+                const zoiTiles = getPhalanxSideZoneTiles(caster);
+                const allLiving = getAllLivingBattleUnits();
+                const zoiTargets = zoiTiles
+                    .map(zt => allLiving.find(u => u.id !== caster.id && u.x === zt.x && u.y === zt.y))
+                    .filter(Boolean);
+                if (!hasAnotherValidAreaTarget(caster, zoiTargets, actionData)) {
+                    logMessage(`No valid target in Zone of Influence for Close Encounter!`);
+                    gameState.activeActionData = null;
+                    return;
+                }
+                const scaledMult = 1.0 + 0.25 * zoiTargets.length;
+                const scaledPct = Math.round(scaledMult * 100);
+                attackableTiles = zoiTiles;
+                reachableTiles = [];
+                itemTargetTiles = [];
+                bombPreviewTiles = [];
+                gameState.selectedAction = 'attack';
+                updateCommandsTab();
+
+                const previewAct = { ...actionData, mult: scaledMult };
+                const prioritizedTarget = zoiTargets[0] || null;
+                const label = `Close Encounter (${zoiTargets.length} targets, ${scaledPct}%)`;
+                const summary = {
+                    text: `${label} on ${zoiTargets.map(t => t.name).join(', ')}.`,
+                    attacker: caster,
+                    actionSnapshot: previewAct,
+                    actionLabel: label,
+                    targetsList: zoiTargets,
+                    targetIndex: 0,
+                    meta: computeTargetPreviewMetrics(caster, prioritizedTarget, previewAct, label)
+                };
+                showAttackConfirmBanner(summary, () => {
+                    const costMp = getEffectiveActionMpCost(caster, actionData);
+                    if ((caster.faction === 'player' || caster.faction === 'south_ai') && costMp > 0) {
+                        caster.mpCurrent = Math.max(0, (caster.mpCurrent || 0) - costMp);
+                    }
+                    markActionDone();
+                    gameState.selectedAction = null;
+                    gameState.activeActionData = null;
+                    attackableTiles = [];
+                    updateCommandsTab();
+                    runCenteredActionSequence(
+                        caster,
+                        (done) => {
+                            triggerUnitsFlash(zoiTargets.map(t => t.id));
+                            setTimeout(done, 260);
+                        },
+                        () => executeHopliteCloseEncounter(caster, actionData),
+                        null,
+                        null,
+                        zoiTargets
+                    );
+                });
+                return;
+            }
+
             if (actId === 'berserkr_hamask' || (actionData && actionData.type === 'berserkr_hamask')) {
                 const caster = originActor;
                 const furyPreview = hasFuryTrait(caster) ? 'Fury (2) and ' : '';
@@ -34881,7 +35275,18 @@
             if (typeof applyWuXingTurnStartEffect === 'function') {
                 applyWuXingTurnStartEffect(current.unit);
             }
-            if (current.unit.phalanxOverflowRangeBonus) {
+            if (hasPhalanxTrait(current.unit)) {
+                const startOv = getUnitTpOverflow(current.unit);
+                current.unit.phalanxTurnStartOverflow = startOv;
+                current.unit.phalanxOverflowRangeBonus = startOv;
+                if (startOv > 0) {
+                    const widthCount = 3 + startOv * 2;
+                    const phxStartMsg = `${current.unit.name}'s Phalanx expands Zone of Influence to ${widthCount} tiles (${startOv} Overflow) until next turn!`;
+                    if (typeof logMessage === 'function') logMessage(phxStartMsg);
+                    if (typeof recordTurnEvent === 'function') recordTurnEvent(phxStartMsg);
+                }
+            } else {
+                current.unit.phalanxTurnStartOverflow = 0;
                 current.unit.phalanxOverflowRangeBonus = 0;
             }
             if (typeof applyPincerTurnStartEffect === 'function') {
@@ -35103,15 +35508,6 @@
 
             // Reset Overflow to 0 at end of turn and reset Action Bar to 0 + 5 per positive unspent TP (up to 10)
             if (current && current.unit) {
-                if (hasPhalanxTrait(current.unit)) {
-                    const endOv = getUnitTpOverflow(current.unit);
-                    current.unit.phalanxOverflowRangeBonus = endOv;
-                    if (endOv > 0) {
-                        const phxMsg = `${current.unit.name}'s Phalanx extends side interception range by +${endOv} until next turn!`;
-                        if (typeof logMessage === 'function') logMessage(phxMsg);
-                        if (typeof recordTurnEvent === 'function') recordTurnEvent(phxMsg);
-                    }
-                }
                 processBerserkrTurnEndFury(current.unit);
                 current.unit.tpOverflow = 0;
                 if (typeof syncUnitTpFlowStatuses === 'function') {
@@ -36345,7 +36741,7 @@
                     ? getEffectiveJoukaActionData(enemy, starCallResolved)
                     : starCallResolved;
                 const isHealAction = atk.element === 'heal';
-                const isSelfAura = !atk.isBasic && (atk.pattern === 'self_aura' || atk.type === 'physicist_schwarzschild');
+                const isSelfAura = !atk.isBasic && (atk.pattern === 'self_aura' || atk.type === 'physicist_schwarzschild' || atk.type === 'hoplite_close_encounter');
                 const isFieldPattern = !atk.isBasic && atk.pattern === 'field';
                 const isBombPattern = !atk.isBasic && atk.pattern === 'bomb';
                 const useWeapon = atk.isBasic || Boolean(atk.useWeaponRange);
@@ -37069,13 +37465,18 @@
                     } = meta;
 
                     if (isSelfAura || isFieldPattern) {
+                        const zoiAtTile = atk.type === 'hoplite_close_encounter'
+                            ? getPhalanxSideZoneTiles({ ...enemy, x: tile.x, y: tile.y })
+                            : null;
                         const affected = isFieldPattern
                             ? allBattleLiving.filter(u => u.id !== enemy.id)
-                            : allBattleLiving.filter(u => {
-                                if (u.id === enemy.id) return false;
-                                const d = getSelfAuraDistance(tile, u, atk.direction || 'diagonal');
-                                return d >= (atk.minRange ?? 1) && d <= atkMaxR;
-                            });
+                            : (zoiAtTile
+                                ? allBattleLiving.filter(u => u.id !== enemy.id && zoiAtTile.some(zt => zt.x === u.x && zt.y === u.y))
+                                : allBattleLiving.filter(u => {
+                                    if (u.id === enemy.id) return false;
+                                    const d = getSelfAuraDistance(tile, u, atk.direction || 'diagonal');
+                                    return d >= (atk.minRange ?? 1) && d <= atkMaxR;
+                                }));
 
                         if (affected.length === 0) return;
 
@@ -37812,7 +38213,7 @@
                     }
 
                     if (isCrossbowLineAttack(enemy, actionArg)) {
-                        runStandardProjectileAttack((u, dir, rng, _el, cb) => animateCrossbowArrow(u, dir, rng, cb), true);
+                        runStandardProjectileAttack((u, targetUnit, _el, cb) => animateCrossbowDirectBolt(u, targetUnit, cb), false);
                         return;
                     }
 
@@ -37947,6 +38348,8 @@
                                     outcomeText = executeWerewolfOminousHowling(attackOrigin, actionArg);
                                 } else if (actionArg && actionArg.type === 'werewolf_full_moon') {
                                     outcomeText = executeWerewolfFullMoon(attackOrigin);
+                                } else if (actionArg && actionArg.type === 'hoplite_close_encounter') {
+                                    outcomeText = executeHopliteCloseEncounter(attackOrigin, actionArg);
                                 } else if (actionArg && actionArg.type === 'berserkr_galdr') {
                                     outcomeText = executeBerserkrGaldr(attackOrigin, actionArg);
                                 } else if (actionArg && (actionArg.actionId === 'shockwave' || actionArg.name === 'Shockwave' || actionArg.shockwaveSurrounded)) {
@@ -40139,7 +40542,11 @@
                                     if (skillStatusKey === 'undead' && typeof removeSurvivorStatus === 'function') {
                                         removeSurvivorStatus(defender);
                                     }
-                                    if (typeof activeActForStatus?.inflictStatusTurns === 'number' && typeof applyTimedStatusEffect === 'function') {
+                                    if (skillStatusKey === 'low_gravity') {
+                                        const baseLg = Number(activeActForStatus?.lowGravityN ?? activeActForStatus?.inflictStatusVal ?? 2);
+                                        const turnsLg = Number(activeActForStatus?.inflictStatusTurns) || 2;
+                                        applyTimedStatusEffect(defender, 'low_gravity', turnsLg, { lowGravityN: baseLg });
+                                    } else if (typeof activeActForStatus?.inflictStatusTurns === 'number' && typeof applyTimedStatusEffect === 'function') {
                                         applyTimedStatusEffect(defender, skillStatusKey, activeActForStatus.inflictStatusTurns);
                                     } else {
                                         if (!Array.isArray(defender.statusEffects)) defender.statusEffects = [];
@@ -40712,19 +41119,14 @@
                         awardBattleExp(c, charExpReward, classExpReward)
                     );
 
-                    // Remaining player units on the field (surviving and K.O., excluding units removed from battle)
-                    const remainingFieldUnits = southUnits.filter(u => isUnitInBattle(u));
-                    const remainingUnitsLootPct = remainingFieldUnits.reduce((sum, u) => {
+                    // Surviving player party members' Luck sum + Enemy strength modifier - Level of rolled item
+                    const survivingPartyUnits = southUnits.filter(u => isUnitInBattle(u) && !isUnitUnconscious(u));
+                    const survivingPartyLuckSum = survivingPartyUnits.reduce((sum, u) => {
                         const st = computeCharacterStats(u);
                         return sum + (typeof st.loot === 'number' ? st.loot : 5);
                     }, 0);
-                    const strengthExpBonusPct = strengthMod * 5;
-                    const enemyIntelModPct = defeatedEnemies.reduce((sum, enemy) => {
-                        const enemyIntel = typeof enemy?.intelligence === 'number' ? enemy.intelligence : 50;
-                        return sum + (enemyIntel - 50);
-                    }, 0);
-                    const totalLootChancePct = remainingUnitsLootPct + strengthExpBonusPct + enemyIntelModPct;
-                    const lootPassProb = Math.min(1, Math.max(0, totalLootChancePct / 100));
+                    const strengthDropMod = strengthMod * 5;
+                    const basePartyDropChancePct = survivingPartyLuckSum + strengthDropMod;
 
                     const droppedItems = [];
                     const soldItems = [];
@@ -40756,10 +41158,13 @@
                         equippedIds.forEach(itemId => {
                             const itemObj = getCatalogItem(itemId);
                             const itemName = itemObj ? itemObj.name : itemId;
+                            const rolledItemLevel = Math.max(0, Number(itemObj?.level) || 0);
+                            const itemDropChancePct = basePartyDropChancePct - rolledItemLevel;
+                            const itemDropPassProb = Math.min(1, Math.max(0, itemDropChancePct / 100));
                             if (!skipCouponForThisEnemy) {
                                 eligibleCouponCandidates.push({ itemId, itemObj, itemName, enemyName: enemy.name });
                             }
-                            if (!skipCouponForThisEnemy && Math.random() < lootPassProb) {
+                            if (!skipCouponForThisEnemy && Math.random() < itemDropPassProb) {
                                 const couponId = getCouponIdForItem(itemObj);
                                 const couponObj = getCatalogItem(couponId);
                                 const couponName = couponObj ? couponObj.name : couponId;
@@ -40831,7 +41236,7 @@
                     gameState.lastBattleLootGold = totalSoldGold;
 
                     if (droppedItems.length > 0) {
-                        appendBattleLog(`Loot Drops (${totalLootChancePct}% total Luck%): ${droppedItems.map(d => `${d.name} (from ${d.fromEnemy})`).join(', ')}`);
+                        appendBattleLog(`Loot Drops (Base ${basePartyDropChancePct}% − Item Lv.): ${droppedItems.map(d => `${d.name} (from ${d.fromEnemy})`).join(', ')}`);
                     }
                     if (soldItems.length > 0) {
                         appendBattleLog(`Sold Unclaimed Enemy Gear (+${totalSoldGold}G): ${soldItems.map(s => `${s.name} for ${s.gold}G`).join(', ')}`);
@@ -41808,23 +42213,13 @@
                         return;
                     }
                     const clickedOccupant = rawClickedEnemy || rawClickedPlayer;
-                    if (!clickedOccupant || !isManualClickAllowed(clickedOccupant, false)) {
+                    if (!clickedOccupant || isUnitUnconscious(clickedOccupant) || !isManualClickAllowed(clickedOccupant, false)) {
                         logMessage("Select a valid target in range.");
                         return;
                     }
                     const actionSnapshot = gameState.activeActionData;
-                    const stats = computeCharacterStats(unit);
-                    const rng = (actionSnapshot && actionSnapshot.range) ? actionSnapshot.range : (stats.range || 3);
-                    const { dir, hitUnit } = resolveLineProjectileTarget(unit, clickedTile, rng);
-                    if (!dir) return;
-                    if (hitUnit && !isManualClickAllowed(hitUnit, false)) {
-                        logMessage("No valid target in line of fire.");
-                        return;
-                    }
-
-                    const summary = buildAttackPreviewSummary(unit, clickedTile, actionSnapshot, null, hitUnit);
+                    const summary = buildAttackPreviewSummary(unit, clickedTile, actionSnapshot, clickedOccupant);
                     showAttackConfirmBanner(summary, () => {
-                        unit.facing = dir;
                         gameState.selectedAction = null;
                         attackableTiles = [];
                         updateCommandsTab();
@@ -41832,22 +42227,14 @@
                         runCenteredActionSequence(
                             unit,
                             (done) => {
-                                animateCrossbowArrow(unit, dir, rng, (impactUnit) => {
-                                    done(impactUnit || hitUnit);
+                                animateCrossbowDirectBolt(unit, clickedOccupant, (impactUnit) => {
+                                    done(impactUnit || clickedOccupant);
                                 });
                             },
                             (impactUnit) => {
-                                const resolvedTarget = impactUnit || hitUnit;
-                                let outcomeText = '';
-                                if (resolvedTarget) {
-                                    outcomeText = executeAttack(unit, resolvedTarget);
-                                } else {
-                                    const weaponItem = getUnitMainWeaponItem(unit);
-                                    const sourceName = weaponItem ? weaponItem.name : 'Crossbow';
-                                    const dirLabel = FACING_VECTORS[dir]?.label || dir;
-                                    outcomeText = `Fired ${sourceName} ${dirLabel} → No target in line of fire!`;
-                                    recordTurnEvent(outcomeText);
-                                }
+                                const resolvedTarget = impactUnit || clickedOccupant;
+                                gameState.activeActionData = actionSnapshot;
+                                const outcomeText = executeAttack(unit, resolvedTarget);
                                 unit.hasAttacked = true;
                                 gameState.activeActionData = null;
                                 return outcomeText;
@@ -42340,7 +42727,6 @@
                 if (isOpen('customization-modal')) { closeCustomizationModal(); return; }
                 if (isOpen('terrain-config-modal')) { closeTerrainConfigModal(); return; }
                 if (isOpen('choose-map-modal')) { closeChooseMapModal(); return; }
-                if (isOpen('battle-config-modal')) { closeBattleConfigModal(); return; }
                 if (isOpen('battle-status-modal')) { closeBattleStatusModal(); return; }
                 if (isOpen('battle-command-picker-modal')) { closeBattleCommandPickerModal(); return; }
                 if (isOpen('facing-direction-modal')) { closeFacingDirectionModal(); return; }
@@ -44789,6 +45175,19 @@
                             ctx.lineTo(gridPts[3].vx, gridPts[3].vy);
                             ctx.closePath();
                         };
+
+                        const hopliteZoiTiles = typeof getAllActiveHopliteInfluenceTiles === 'function'
+                            ? getAllActiveHopliteInfluenceTiles()
+                            : [];
+                        if (hopliteZoiTiles.length > 0 && isTileInList(x, y, hopliteZoiTiles)) {
+                            traceGridDiamond();
+                            ctx.fillStyle = 'rgba(34, 197, 94, 0.30)';
+                            ctx.fill();
+                            ctx.strokeStyle = '#22c55e';
+                            ctx.lineWidth = 1.25;
+                            ctx.stroke();
+                            ctx.lineWidth = 1;
+                        }
 
                         if (isTileInList(x, y, reachableTiles)) {
                             traceGridDiamond();
