@@ -5484,12 +5484,9 @@
                 id: 'low_gravity',
                 name: 'Low Gravity',
                 type: 'conditional',
-                type1: 'conditional',
-                type2: 'magic',
                 condition: 'conditional',
-                tag: 'LOW GRAVITY',
-                badgeClass: 'bg-indigo-950/90 text-indigo-200 border-indigo-400/70',
-                desc: 'Low Gravity(n): Multiplies unit Move by n. Unit can only move in straight lines and can only land on tiles whose distance is a multiple of n.'
+                color: '#7dd3fc',
+                desc: 'Low Gravity(n): Multiplies Move and ranged physical weapon max range by n (with damage falloff beyond original max range); jumps in steps of n tiles, skipping non-multiple tiles.'
             },
             slow: {
                 id: 'slow',
@@ -19385,52 +19382,41 @@
 
             if (lowGravN > 0) {
                 const reachable = [];
+                const visited = new Map();
+                const queue = [{ x: unit.x, y: unit.y, cost: 0 }];
+                visited.set(`${unit.x},${unit.y}`, 0);
                 const cardinals = [[1, 0], [-1, 0], [0, 1], [0, -1]];
                 const canJump = hasLancerJumpTrait(unit);
 
-                for (let i = 0; i < 4; i++) {
-                    const dx = cardinals[i][0];
-                    const dy = cardinals[i][1];
-                    let cx = unit.x;
-                    let cy = unit.y;
-                    let dist = 0;
+                while (queue.length > 0) {
+                    const { x, y, cost } = queue.shift();
+                    if (cost > 0 && cost % lowGravN === 0 && (x !== unit.x || y !== unit.y)) {
+                        const key = `${x},${y}`;
+                        if (!occupiedSet.has(key) && canUnitStepOnEmptyTile(unit, x, y) && !getTileObstacleInfo(x, y).blocksMovement && canUnitMoveToHazardTile(unit, x, y)) {
+                            reachable.push({ x, y });
+                        }
+                    }
 
-                    while (dist < moveRange) {
-                        const nx = cx + dx;
-                        const ny = cy + dy;
-                        if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) break;
+                    for (let i = 0; i < 4; i++) {
+                        const nx = x + cardinals[i][0];
+                        const ny = y + cardinals[i][1];
+                        if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) continue;
                         const key = `${nx},${ny}`;
+                        const isMidairJumpTile = (cost + 1) % lowGravN !== 0;
 
                         if (canJump) {
-                            if (isTileJumpBlockedByObstacle(nx, ny)) break;
-                            cx = nx;
-                            cy = ny;
-                            dist += 1;
-                            if (
-                                dist % lowGravN === 0 &&
-                                !occupiedSet.has(key) &&
-                                canUnitStepOnEmptyTile(unit, nx, ny) &&
-                                !getTileObstacleInfo(nx, ny).blocksMovement &&
-                                canUnitMoveToHazardTile(unit, nx, ny)
-                            ) {
-                                reachable.push({ x: nx, y: ny });
-                            }
+                            if (isTileJumpBlockedByObstacle(nx, ny)) continue;
+                            if (!isMidairJumpTile && (occupiedSet.has(key) || !canUnitStepOnEmptyTile(unit, nx, ny) || getTileObstacleInfo(nx, ny).blocksMovement || !canUnitMoveToHazardTile(unit, nx, ny))) continue;
                         } else {
-                            if (blockedFoeSet.has(key) || getTileObstacleInfo(nx, ny).blocksMovement) break;
-                            const stepCost = getTileStepMoveCost(cx, cy, nx, ny, unit);
-                            if (!Number.isFinite(stepCost)) break;
-                            const nextDist = dist + stepCost;
-                            if (nextDist > moveRange) break;
-                            cx = nx;
-                            cy = ny;
-                            dist = nextDist;
-                            if (
-                                dist % lowGravN === 0 &&
-                                !occupiedSet.has(key) &&
-                                canUnitMoveToHazardTile(unit, nx, ny)
-                            ) {
-                                reachable.push({ x: nx, y: ny });
-                            }
+                            if (!isMidairJumpTile && (blockedFoeSet.has(key) || getTileObstacleInfo(nx, ny).blocksMovement)) continue;
+                        }
+
+                        const stepCost = isMidairJumpTile ? 1 : getTileStepMoveCost(x, y, nx, ny, unit);
+                        if (!Number.isFinite(stepCost)) continue;
+                        const nextCost = cost + stepCost;
+                        if (nextCost <= moveRange && (!visited.has(key) || visited.get(key) > nextCost)) {
+                            visited.set(key, nextCost);
+                            queue.push({ x: nx, y: ny, cost: nextCost });
                         }
                     }
                 }
@@ -19506,41 +19492,47 @@
         function findMovementPath(unit, targetX, targetY) {
             const lowGravN = typeof getUnitLowGravityFactor === 'function' ? getUnitLowGravityFactor(unit) : 0;
             if (lowGravN > 0) {
-                const dxTotal = targetX - unit.x;
-                const dyTotal = targetY - unit.y;
-                if ((dxTotal !== 0 && dyTotal !== 0) || (dxTotal === 0 && dyTotal === 0)) return [];
                 const stats = computeCharacterStats(unit);
                 const moveRange = stats.move || 3;
-                const stepDx = Math.sign(dxTotal);
-                const stepDy = Math.sign(dyTotal);
-                if (hasLancerJumpTrait(unit)) {
-                    const dist = Math.abs(dxTotal) + Math.abs(dyTotal);
-                    if (dist > moveRange || dist % lowGravN !== 0) return [];
-                    return isJumpPathClearOfObstacles(unit.x, unit.y, targetX, targetY)
-                        ? [{ x: targetX, y: targetY }]
-                        : [];
+                const { occupiedSet, blockedFoeSet } = buildMovementOccupancySets(unit);
+                const canJump = hasLancerJumpTrait(unit);
+                const startKey = `${unit.x},${unit.y}`;
+                const targetKey = `${targetX},${targetY}`;
+                const visited = new Map([[startKey, 0]]);
+                const queue = [{ x: unit.x, y: unit.y, cost: 0, path: [{ x: unit.x, y: unit.y }] }];
+                const cardinals = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+                while (queue.length > 0) {
+                    const { x, y, cost, path } = queue.shift();
+                    if (x === targetX && y === targetY && cost > 0 && cost % lowGravN === 0) {
+                        const hops = path.filter((_, idx) => idx > 0 && idx % lowGravN === 0);
+                        return hops.length > 0 ? hops : [{ x: targetX, y: targetY }];
+                    }
+
+                    for (let i = 0; i < 4; i++) {
+                        const nx = x + cardinals[i][0];
+                        const ny = y + cardinals[i][1];
+                        if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) continue;
+                        const key = `${nx},${ny}`;
+                        const isMidairJumpTile = (cost + 1) % lowGravN !== 0;
+
+                        if (canJump) {
+                            if (isTileJumpBlockedByObstacle(nx, ny)) continue;
+                            if (!isMidairJumpTile && (occupiedSet.has(key) || !canUnitStepOnEmptyTile(unit, nx, ny) || getTileObstacleInfo(nx, ny).blocksMovement || !canUnitMoveToHazardTile(unit, nx, ny))) continue;
+                        } else {
+                            if (!isMidairJumpTile && (blockedFoeSet.has(key) || getTileObstacleInfo(nx, ny).blocksMovement)) continue;
+                        }
+
+                        const stepCost = isMidairJumpTile ? 1 : getTileStepMoveCost(x, y, nx, ny, unit);
+                        if (!Number.isFinite(stepCost)) continue;
+                        const nextCost = cost + stepCost;
+                        if (nextCost <= moveRange && (!visited.has(key) || visited.get(key) > nextCost)) {
+                            visited.set(key, nextCost);
+                            queue.push({ x: nx, y: ny, cost: nextCost, path: [...path, { x: nx, y: ny }] });
+                        }
+                    }
                 }
-                const { blockedFoeSet } = buildMovementOccupancySets(unit);
-                const path = [];
-                let cx = unit.x;
-                let cy = unit.y;
-                let dist = 0;
-                while (cx !== targetX || cy !== targetY) {
-                    const nx = cx + stepDx;
-                    const ny = cy + stepDy;
-                    if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) return [];
-                    const key = `${nx},${ny}`;
-                    if (blockedFoeSet.has(key) || getTileObstacleInfo(nx, ny).blocksMovement) return [];
-                    const stepCost = getTileStepMoveCost(cx, cy, nx, ny, unit);
-                    if (!Number.isFinite(stepCost)) return [];
-                    const nextDist = dist + stepCost;
-                    if (nextDist > moveRange) return [];
-                    cx = nx;
-                    cy = ny;
-                    dist = nextDist;
-                    path.push({ x: cx, y: cy });
-                }
-                return (dist > 0 && dist % lowGravN === 0) ? path : [];
+                return [{ x: targetX, y: targetY }];
             }
 
             if (hasLancerJumpTrait(unit)) {
@@ -19604,6 +19596,30 @@
             return [{ x: targetX, y: targetY }];
         }
 
+        function isRangedPhysicalWeaponAction(unit, actionData = null) {
+            if (!unit) return false;
+            if (actionData && !actionData.isBasic && !actionData.isBasicAttack && !actionData.useWeaponRange) return false;
+            const wItem = typeof getUnitMainWeaponItem === 'function' ? getUnitMainWeaponItem(unit) : null;
+            const wType = typeof getUnitMainWeaponType === 'function' ? getUnitMainWeaponType(unit) : null;
+            if (!wType || typeof getWeaponCategory !== 'function' || getWeaponCategory(wType) !== 'ranged') return false;
+            const dmgType = typeof getWeaponDamageType === 'function' ? getWeaponDamageType(wType, wItem) : 'physical';
+            return dmgType === 'physical';
+        }
+
+        function getLowGravityRangeFalloffMultiplier(attacker, target, actionData = null) {
+            if (!attacker || !target) return 1;
+            const lowGravN = typeof getUnitLowGravityFactor === 'function' ? getUnitLowGravityFactor(attacker) : 0;
+            if (lowGravN <= 1 || !isRangedPhysicalWeaponAction(attacker, actionData)) return 1;
+
+            const bounds = getUnitActionRangeBounds(attacker, actionData);
+            const normalMaxRange = Math.max(1, Math.floor((bounds.maxRange || 1) / lowGravN));
+            const dist = Math.abs((target.x ?? 0) - (attacker.x ?? 0)) + Math.abs((target.y ?? 0) - (attacker.y ?? 0));
+            const excessTiles = Math.max(0, dist - normalMaxRange);
+            if (excessTiles <= 0) return 1;
+
+            return Math.max(0.25, 1 / (1 + 0.35 * excessTiles));
+        }
+
         function getUnitActionRangeBounds(unit, actionData = null) {
             const stats = computeCharacterStats(unit);
             const isJoustMoveRange = Boolean(actionData && (actionData.joustUsesMoveRange || actionData.type === 'lancer_joust' || actionData.actionId === 'joust'));
@@ -19637,6 +19653,11 @@
             const physiologySkillBonus = (actionData && actionData.type === 'pd_alchemy' && hasEquippedPassiveEffect(unit, 'pd_physiology')) ? 1 : 0;
             let minRange = baseMin + minOffset;
             let maxRange = isHyoiBowOverride ? 1 : (baseMax + maxOffset + eyesightBonus + physiologySkillBonus);
+
+            const lowGravN = typeof getUnitLowGravityFactor === 'function' ? getUnitLowGravityFactor(unit) : 0;
+            if (!isHyoiBowOverride && lowGravN > 1 && isRangedPhysicalWeaponAction(unit, actionData)) {
+                maxRange *= lowGravN;
+            }
 
             const isBasicOrItakoSkill = Boolean(!actionData || actionData.isBasicAttack || isItakoSkillAction(actionData));
             if (unit && unitHasJoukaNoYa(unit) && isBasicOrItakoSkill) {
@@ -36069,8 +36090,11 @@
                     }
 
                     const lightUndeadMult = (isLightElement && targetIsUndeadHit) ? 1.5 : 1.0;
+                    const lowGravFalloffMult = !isNoDamageSkill && typeof getLowGravityRangeFalloffMultiplier === 'function'
+                        ? getLowGravityRangeFalloffMultiplier(attacker, defender, gameState.activeActionData)
+                        : 1;
                     let basePower = isNoDamageSkill ? 0 : Math.max(2, rawPower - Math.floor(defenseVal * 0.35));
-                    let dmg = isNoDamageSkill ? 0 : Math.floor(basePower * mult * zodiacMult * critMult * lightUndeadMult * (1.0 + Math.random() * 0.5));
+                    let dmg = isNoDamageSkill ? 0 : Math.floor(basePower * mult * zodiacMult * critMult * lightUndeadMult * lowGravFalloffMult * (1.0 + Math.random() * 0.5));
 
                     if (isHyoiGattaiActive(defender)) {
                         const hyoiRedirect = applyHyoiGattaiMpDamage(defender, dmg);
