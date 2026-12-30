@@ -283,10 +283,13 @@
                     <!-- Line 3: Hit Chance % (cols 2-3) -->
                     <div id="confirm-hit-chance" class="col-span-2 text-center font-mono text-[11px] text-sky-300"></div>
 
-                    <!-- Line 4: Attacker Element (col 1) | Changes in Damage (cols 2-3) | Target Element (col 4) -->
-                    <div id="confirm-attacker-element" class="col-span-1 flex items-center justify-center font-mono text-[10px] text-slate-200 truncate"></div>
-                    <div id="confirm-elemental-affinity" class="col-span-2 text-center font-mono text-[10px] text-cyan-200 truncate"></div>
-                    <div id="confirm-target-element" class="col-span-1 flex items-center justify-center font-mono text-[10px] text-slate-200 truncate"></div>
+                    <!-- Line 4: Attacker Elements (col 1) | Defender Counter Passive & Damage Change (cols 2-3) | Target Weaknesses (col 4) -->
+                    <div id="confirm-attacker-element" class="col-span-1 flex flex-col items-center justify-center font-mono text-[10px] text-slate-200 leading-tight"></div>
+                    <div class="col-span-2 flex flex-col items-center justify-center gap-0.5 min-w-0">
+                        <div id="confirm-defender-counter" class="text-center font-mono text-[10px] truncate max-w-full"></div>
+                        <div id="confirm-elemental-affinity" class="text-center font-mono text-[10px] text-cyan-200 truncate max-w-full"></div>
+                    </div>
+                    <div id="confirm-target-element" class="col-span-1 flex flex-col items-center justify-center font-mono text-[10px] text-slate-200 leading-tight"></div>
 
                     <!-- Line 5: Previous (2 cols) / Next (2 cols) Target Buttons (visible only when hitting > 1 target) -->
                     <div id="confirm-multi-target-nav" class="hidden col-span-4 grid grid-cols-4 gap-2 pt-0.5">
@@ -1288,9 +1291,9 @@
             </div>
 
             <div id="class-flowchart-scroll-body" class="relative flex-1 overflow-auto p-4 sm:p-6 bg-[#0e121b] touch-pan-x touch-pan-y" onclick="handleFlowchartBackdropClick(event)">
-                <div id="class-flowchart-stage" class="relative w-full min-w-[420px] min-h-[720px] py-2 mx-auto">
+                <div id="class-flowchart-stage" class="relative w-max min-w-full min-h-[720px] py-2 mx-auto">
                     <svg id="class-flowchart-svg" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
-                    <div id="class-flowchart-grid" class="relative z-10 flex flex-col gap-12 items-center"></div>
+                    <div id="class-flowchart-grid" class="relative z-10 flex flex-col gap-12 items-center w-max min-w-full"></div>
                 </div>
                 <div id="flowchart-class-popover" onclick="event.stopPropagation()" class="hidden fixed z-50 w-72 max-w-[calc(100vw-2rem)] max-h-[75vh] overflow-y-auto bg-[#18202e] border border-amber-400/80 rounded-xl p-3.5 space-y-2.5 shadow-2xl"></div>
             </div>
@@ -5429,6 +5432,17 @@
                 tag: 'POISON',
                 badgeClass: 'bg-lime-950/90 text-lime-300 border-lime-500/60'
             },
+            infection: {
+                id: 'infection',
+                name: 'Infection',
+                type: 'negative',
+                type1: 'negative',
+                type2: 'physical',
+                condition: 'fixed',
+                tag: 'INFECTION',
+                badgeClass: 'bg-emerald-950/90 text-emerald-300 border-emerald-500/60',
+                desc: 'Infection(n): Deals 5% × n Max HP damage at turn start, spreads Infection(n-1) to adjacent units at turn end, and decreases by 1.'
+            },
             mist_body: {
                 id: 'mist_body',
                 name: 'Mist Body',
@@ -5482,11 +5496,11 @@
             },
             low_gravity: {
                 id: 'low_gravity',
-                name: 'Low Gravity',
+                name: 'Gravity',
                 type: 'conditional',
                 condition: 'conditional',
                 color: '#7dd3fc',
-                desc: 'Low Gravity(n): Multiplies Move and ranged physical weapon max range by n (with damage falloff beyond original max range); jumps in steps of n tiles, skipping non-multiple tiles.'
+                desc: 'Gravity(modifier) (-2 to +2): -2 = Move×3, -1 = Move×2, 0 = Move, +1 = ceil(Move/2), +2/+3 = ceil(Move/3). Negative gravity hops in multiples of the move multiplier; positive gravity reduces ranged/throw max range while increasing damage.'
             },
             slow: {
                 id: 'slow',
@@ -5757,12 +5771,6 @@
             return Boolean(unit && !isUnitUnconscious(unit) && hasUnitStatus(unit, 'inverted_cycle'));
         }
 
-        function getUnitLowGravityFactor(unit) {
-            if (!unit || isUnitUnconscious(unit) || !hasUnitStatus(unit, 'low_gravity')) return 0;
-            const rawVal = Number(unit.lowGravityFactor ?? unit.statusTurnCounters?.low_gravity ?? 2);
-            return Math.max(2, Math.floor(Number.isFinite(rawVal) ? rawVal : 2));
-        }
-
         function isMoonMapActive() {
             return Boolean(
                 gameState &&
@@ -5772,47 +5780,97 @@
             );
         }
 
-        function setUnitLowGravity(unit, active, n = 2, options = {}) {
+        function getMapGravityModifier() {
+            if (!gameState || gameState.phase !== 'battle') return 0;
+            if (isMoonMapActive()) return -1;
+            const customMapMod = Number(gameState.battleConfig?.mapGravityModifier);
+            return Number.isFinite(customMapMod) ? Math.max(-2, Math.min(2, Math.round(customMapMod))) : 0;
+        }
+
+        function getUnitInherentGravityModifier(unit) {
+            if (!unit) return 0;
+            if (typeof unit.inherentGravity === 'number' && Number.isFinite(unit.inherentGravity)) {
+                return Math.max(-2, Math.min(2, Math.round(unit.inherentGravity)));
+            }
+            return unit.class === 'Astronaut' ? -1 : 0;
+        }
+
+        function getUnitGravityModifier(unit) {
+            if (!unit || isUnitUnconscious(unit)) return 0;
+            const inherentMod = getUnitInherentGravityModifier(unit);
+            const mapMod = getMapGravityModifier();
+            const statusMod = hasUnitStatus(unit, 'low_gravity') && typeof unit.gravityStatusModifier === 'number'
+                ? Math.round(unit.gravityStatusModifier)
+                : 0;
+            return Math.max(-2, Math.min(2, inherentMod + mapMod + statusMod));
+        }
+
+        function getGravityMoveStepMultiplier(gravMod) {
+            if (gravMod <= -2) return 3;
+            if (gravMod === -1) return 2;
+            return 1;
+        }
+
+        function applyGravityToDistance(baseDist, gravMod) {
+            const dist = Math.max(1, Math.round(Number(baseDist) || 1));
+            if (gravMod <= -2) return dist * 3;
+            if (gravMod === -1) return dist * 2;
+            if (gravMod === 1) return Math.max(1, Math.ceil(dist / 2));
+            if (gravMod >= 2) return Math.max(1, Math.ceil(dist / 3));
+            return dist;
+        }
+
+        function getUnitLowGravityFactor(unit) {
+            const gMod = getUnitGravityModifier(unit);
+            return gMod < 0 ? getGravityMoveStepMultiplier(gMod) : 0;
+        }
+
+        function syncUnitGravityStatus(unit) {
             if (!unit) return 0;
             if (!Array.isArray(unit.statusEffects)) unit.statusEffects = [];
+            const effGrav = getUnitGravityModifier(unit);
+            unit.effectiveGravity = effGrav;
+            unit.lowGravityFactor = effGrav < 0 ? getGravityMoveStepMultiplier(effGrav) : 0;
             const idx = unit.statusEffects.indexOf('low_gravity');
-            const isInherentMap = Boolean(options.isInherent);
-            const moonActive = isMoonMapActive();
+            if (effGrav !== 0 && !isUnitUnconscious(unit)) {
+                if (idx === -1) unit.statusEffects.push('low_gravity');
+            } else {
+                if (idx !== -1) unit.statusEffects.splice(idx, 1);
+                if (unit.status === 'low_gravity') unit.status = 'healthy';
+            }
+            return effGrav;
+        }
+
+        function setUnitLowGravity(unit, active, modOrLegacyN = -1, options = {}) {
+            if (!unit) return 0;
+            if (!Array.isArray(unit.statusEffects)) unit.statusEffects = [];
 
             if (active && !isUnitUnconscious(unit)) {
-                const baseFactor = Math.max(2, Math.floor(Number(n) || 2));
-                // On The Moon, all units have inherent Low Gravity(2); any skill or item inflicting Low Gravity(n) inflicts Low Gravity(n+1) instead
-                const factor = (!isInherentMap && moonActive) ? (baseFactor + 1) : baseFactor;
-                unit.lowGravityFactor = factor;
-                if (isInherentMap) {
-                    if (!Array.isArray(unit.inherentStatuses)) unit.inherentStatuses = [];
-                    if (!unit.inherentStatuses.includes('low_gravity')) {
-                        unit.inherentStatuses.push('low_gravity');
-                    }
+                const rawVal = Number(modOrLegacyN);
+                // Support both new -2..+2 modifier and legacy positive factor (2 -> -1, 3 -> -2)
+                let deltaMod = -1;
+                if (Number.isFinite(rawVal)) {
+                    if (rawVal >= 2) deltaMod = rawVal >= 3 ? -2 : -1;
+                    else deltaMod = Math.max(-2, Math.min(2, Math.round(rawVal)));
                 }
-                if (idx === -1) unit.statusEffects.push('low_gravity');
-                if (typeof invalidateCharacterStatsCache === 'function' && unit.id) {
-                    invalidateCharacterStatsCache(unit.id);
+                if (options.isInherent) {
+                    unit.inherentGravity = deltaMod;
+                } else {
+                    unit.gravityStatusModifier = deltaMod;
                 }
-                return factor;
+            } else {
+                if (options.isInherent) {
+                    unit.inherentGravity = unit.class === 'Astronaut' ? -1 : 0;
+                } else {
+                    unit.gravityStatusModifier = 0;
+                }
             }
 
-            if (moonActive && isInherentUnitStatus(unit, 'low_gravity')) {
-                unit.lowGravityFactor = 2;
-                if (idx === -1 && !isUnitUnconscious(unit)) unit.statusEffects.push('low_gravity');
-                if (typeof invalidateCharacterStatsCache === 'function' && unit.id) {
-                    invalidateCharacterStatsCache(unit.id);
-                }
-                return 2;
-            }
-
-            unit.lowGravityFactor = 0;
-            if (idx !== -1) unit.statusEffects.splice(idx, 1);
-            if (unit.status === 'low_gravity') unit.status = 'healthy';
+            const eff = syncUnitGravityStatus(unit);
             if (typeof invalidateCharacterStatsCache === 'function' && unit.id) {
                 invalidateCharacterStatsCache(unit.id);
             }
-            return 0;
+            return eff;
         }
 
         function isDarkSunActive(unit) {
@@ -8208,15 +8266,25 @@
             const minRange = item && item.allowSelf ? 0 : 1;
             if (!unit) return { minRange, maxRange: 1 };
 
-            const baseItemRange = hasThrowItemsLoadout(unit)
+            const hasThrow = hasThrowItemsLoadout(unit);
+            const baseItemRange = hasThrow
                 ? Math.max(1, getUnitActionRangeBounds(unit, null).maxRange)
                 : 1;
             const physiologyBonus = (typeof hasEquippedPassiveEffect === 'function' && hasEquippedPassiveEffect(unit, 'pd_physiology')) ? 1 : 0;
             const glovesBonus = (typeof hasAccessoryEffect === 'function' && hasAccessoryEffect(unit, 'surgical_gloves')) ? 1 : 0;
+            let totalMax = baseItemRange + physiologyBonus + glovesBonus;
+
+            // Throw actions (including Plague Doctor Throw Items) are affected by gravity modifiers
+            if (hasThrow && typeof getUnitGravityModifier === 'function') {
+                const gravMod = getUnitGravityModifier(unit);
+                if (gravMod !== 0 && !isRangedPhysicalWeaponAction(unit, null)) {
+                    totalMax = applyGravityToDistance(totalMax, gravMod);
+                }
+            }
 
             return {
                 minRange,
-                maxRange: baseItemRange + physiologyBonus + glovesBonus
+                maxRange: Math.max(minRange, totalMax)
             };
         }
 
@@ -8226,6 +8294,95 @@
                 ? getUnitTpOverflow(unit)
                 : Math.max(0, Number(unit.tpOverflow) || 0);
             return overflowPts * 5; // +1 crit% (+5%) per Overflow point
+        }
+
+        function getUnitInfectionStacks(unit) {
+            if (!unit || isUnitUnconscious(unit)) {
+                if (unit) unit.infectionStacks = 0;
+                return 0;
+            }
+            const stacks = parseInt(unit.infectionStacks ?? 0, 10) || 0;
+            if (stacks > 0) return Math.min(10, Math.max(1, stacks));
+            return hasUnitStatus(unit, 'infection') ? 1 : 0;
+        }
+
+        function setUnitInfectionStacks(unit, n) {
+            if (!unit) return 0;
+            if (!Array.isArray(unit.statusEffects)) unit.statusEffects = [];
+            const clamped = Math.min(10, Math.max(0, Math.round(Number(n) || 0)));
+            unit.infectionStacks = clamped;
+            const idx = unit.statusEffects.indexOf('infection');
+            if (clamped > 0 && !isUnitUnconscious(unit)) {
+                if (idx === -1) unit.statusEffects.push('infection');
+                recordNegativeStatusApplied(unit, 'infection');
+            } else {
+                unit.infectionStacks = 0;
+                if (idx !== -1) unit.statusEffects.splice(idx, 1);
+                if (unit.status === 'infection') unit.status = 'healthy';
+                clearNegativeStatusCounter(unit, 'infection');
+            }
+            if (typeof invalidateCharacterStatsCache === 'function' && unit.id) {
+                invalidateCharacterStatsCache(unit.id);
+            }
+            return unit.infectionStacks;
+        }
+
+        function applyAlchemistOnStatusInflicted(attacker, target, inflictedStatusKey) {
+            if (!attacker || !target || isUnitUnconscious(target)) return 0;
+            if (!inflictedStatusKey || inflictedStatusKey === 'infection') return 0;
+            if (!hasPlagueDoctorAlchemistTrait(attacker)) return 0;
+            const overflowPts = typeof getUnitTpOverflow === 'function'
+                ? getUnitTpOverflow(attacker)
+                : Math.max(0, Number(attacker.tpOverflow) || 0);
+            const addStacks = 1 + overflowPts;
+            const nextStacks = setUnitInfectionStacks(target, getUnitInfectionStacks(target) + addStacks);
+            const msg = `${attacker.name}'s Alchemist inflicted Infection (${nextStacks}) on ${target.name}!`;
+            if (typeof logMessage === 'function') logMessage(msg);
+            if (typeof recordTurnEvent === 'function') recordTurnEvent(msg);
+            return nextStacks;
+        }
+
+        function processInfectionTurnStart(unit) {
+            if (!unit || isUnitUnconscious(unit)) return 0;
+            const stacks = getUnitInfectionStacks(unit);
+            if (stacks <= 0) return 0;
+            const stats = typeof computeCharacterStats === 'function' ? computeCharacterStats(unit) : null;
+            const maxHp = Math.max(1, unit.hpMax || stats?.hp || 60);
+            const dmg = Math.max(1, Math.ceil(maxHp * 0.05 * stacks));
+            const surv = consumeSurvivorOnLethalDamage(unit, dmg);
+            const actualDmg = surv.triggered ? surv.finalDmg : dmg;
+            if (!surv.triggered) {
+                unit.hpCurrent = Math.max(0, (unit.hpCurrent ?? maxHp) - actualDmg);
+            }
+            const msg = `${unit.name} takes ${actualDmg} Infection (${stacks}) damage at turn start!`;
+            if (typeof logMessage === 'function') logMessage(msg);
+            if (typeof recordTurnEvent === 'function') recordTurnEvent(msg);
+            if (!surv.triggered && unit.hpCurrent <= 0) {
+                setUnitProtectStacks(unit, 0);
+                setUnitStatus(unit, 'unconscious');
+                syncSurroundedStatuses();
+            }
+            return actualDmg;
+        }
+
+        function processAdjacentInfectionSpreadOnTurnEnd(unit) {
+            if (!unit || isUnitUnconscious(unit)) return;
+            const stacks = getUnitInfectionStacks(unit);
+            if (stacks <= 0) return;
+            const spreadStacks = stacks - 1;
+            if (spreadStacks > 0) {
+                const adjUnits = getAllLivingBattleUnits().filter(u =>
+                    u && u.id !== unit.id && !isUnitUnconscious(u) &&
+                    (Math.abs((u.x ?? 0) - (unit.x ?? 0)) + Math.abs((u.y ?? 0) - (unit.y ?? 0))) === 1
+                );
+                adjUnits.forEach(adj => {
+                    const curAdj = getUnitInfectionStacks(adj);
+                    if (spreadStacks > curAdj) {
+                        setUnitInfectionStacks(adj, spreadStacks);
+                    }
+                });
+            }
+            setUnitInfectionStacks(unit, spreadStacks);
         }
 
         function isUnitCharmed(unit) {
@@ -10276,6 +10433,9 @@
                 }
 
                 syncUnitInherentStatuses(u);
+                if (typeof syncUnitGravityStatus === 'function') {
+                    syncUnitGravityStatus(u);
+                }
                 if (!hasFuryTrait(u) && (u.furyStacks || u.statusEffects.includes('fury'))) {
                     u.furyStacks = 0;
                     u.statusEffects = u.statusEffects.filter(s => s !== 'fury');
@@ -10486,10 +10646,11 @@
                     return;
                 }
                 if (effId === 'low_gravity') {
-                    const lgFactor = getUnitLowGravityFactor(unit);
-                    if (lgFactor > 0) {
+                    const gMod = getUnitGravityModifier(unit);
+                    if (gMod !== 0) {
                         const stLg = STATUS_EFFECTS.low_gravity;
-                        badges.push(`<span class="ml-1 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${stLg.badgeClass}">LOW GRAVITY (${lgFactor})</span>`);
+                        const gLabel = gMod > 0 ? `GRAVITY (+${gMod})` : `GRAVITY (${gMod})`;
+                        badges.push(`<span class="ml-1 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${stLg.badgeClass}">${gLabel}</span>`);
                     }
                     return;
                 }
@@ -10976,7 +11137,7 @@
                 className: 'Fighter',
                 nodes: [
                     { id: 'f1', cost: 0, tier: 0, name: 'Heavy Smash', desc: 'Requires Close Combat Weapon. A regular strike powered by one\'s spirit.', type: 'action', actionId: 'heavy_smash', actionData: { name: 'Heavy Smash', type: 'attack', requiresCloseCombatWeapon: true, useWeaponRange: true, mult: 1.3, costMp: 4, hitChance: 100 }, isFreeCommand: true },
-                    { id: 'f2', cost: 1, tier: 1, requires: 'f1', name: 'War Cry', desc: 'Targets self (Range 0–0), 2 MP. Grants +2 P.Atk grads and -1 P.Def grad for 2 turns.', type: 'action', actionId: 'war_cry', actionData: { name: 'War Cry', type: 'war_cry', mult: 0, minRange: 0, range: 0, direction: 'diagonal', costMp: 2, hitChance: 100, patkBuffGrads: 2, pdefDebuffGrads: -1, patkBuffTurns: 2 } },
+                    { id: 'f2', cost: 1, tier: 1, requires: 'f1', name: 'War Cry', desc: 'Targets self (Range 0–0), 2 MP, Sound element. Grants +2 P.Atk grads and -1 P.Def grad for 2 turns.', type: 'action', actionId: 'war_cry', actionData: { name: 'War Cry', type: 'war_cry', element: 'song', elements: ['song'], mult: 0, minRange: 0, range: 0, direction: 'diagonal', costMp: 2, hitChance: 100, patkBuffGrads: 2, pdefDebuffGrads: -1, patkBuffTurns: 2 } },
                     { id: 'f3', cost: 1, tier: 1, requires: 'f1', name: 'Sling', desc: '90% power, 0 MP, 100% Hit Chance, Can Crit. Throws a stone at nearby enemies (no weapon required).', type: 'action', actionId: 'sling', actionData: { name: 'Sling', type: 'attack', mult: 0.9, minRange: 1, range: 2, direction: 'diagonal', costMp: 0, hitChance: 100, crit: true } },
                     { id: 'f4', cost: 2, tier: 1, requires: 'f1', name: 'Risk Blow', desc: 'Requires Close Combat Weapon. 200% power, Weapon Range, 10 MP, 100% Hit Chance. User takes recoil damage equal to half the damage dealt.', type: 'action', actionId: 'risk_blow', actionData: { name: 'Risk Blow', type: 'attack', requiresCloseCombatWeapon: true, useWeaponRange: true, mult: 2.0, costMp: 10, hitChance: 100, recoilDamageRatio: 0.5 } },
                     { id: 'f5_counter_dash', cost: 2, tier: 2, requires: 'f2', name: 'Counter Dash', desc: 'Counter Passive (Limit 1 Counter equipped): If this unit takes damage from an attack by an adjacent unit (4 cardinal directions), counterattacks dealing 25% of damage inflicted and Knockback 1.', type: 'passive', passiveSubtype: 'counter', effect: 'fighter_counter_dash' },
@@ -12322,13 +12483,15 @@
                         cost: 1,
                         tier: 1,
                         requires: 'hp_close_encounter',
-                        name: 'Repel',
-                        desc: '0 MP, 2 TP, 1 SP. Increases the unit\'s Zone of Influence depth to 2 tiles in front (instead of 1) until the start of the unit\'s next turn.',
+                        name: 'Ephodos',
+                        desc: '0 MP, 2 TP, 1 SP, Sound element. Increases the unit\'s Zone of Influence depth to 2 tiles in front (instead of 1) until the start of the unit\'s next turn.',
                         type: 'action',
                         actionId: 'hoplite_repel',
                         actionData: {
-                            name: 'Repel',
+                            name: 'Ephodos',
                             type: 'hoplite_repel',
+                            element: 'song',
+                            elements: ['song'],
                             minRange: 0,
                             range: 0,
                             costMp: 0,
@@ -12341,10 +12504,43 @@
                         cost: 2,
                         tier: 1,
                         requires: 'hp_defensive_maneuver',
-                        name: 'Formation Mastery',
-                        desc: 'Passive (2 SP): Allies\' line-of-sight attacks and skills pass through this unit and hit the next valid target in line instead.',
+                        name: 'Smart Dodge',
+                        desc: 'Passive (2 SP): Ally Line of Sight attacks and skills pass through this unit and hit the next valid target instead. If this unit is hit by an enemy\'s ray, pierce, or line of sight physical attack or physical skill, blocks the attack or skill from reaching any unit behind this unit in line.',
                         type: 'passive',
                         effect: 'hoplite_formation_mastery'
+                    },
+                    {
+                        id: 'hp_krousis',
+                        cost: 2,
+                        tier: 2,
+                        requires: 'hp_repel',
+                        name: 'Krousis',
+                        desc: '10 MP, 2 SP. Moves in a straight line for any distance up to Move; if an ally unit is directly behind the user, that ally follows the user. Uses the unit\'s movement action instead of the attack action.',
+                        type: 'action',
+                        actionId: 'hoplite_krousis',
+                        usesMovementAction: true,
+                        actionData: {
+                            name: 'Krousis',
+                            type: 'hoplite_krousis',
+                            usesMovementAction: true,
+                            minRange: 1,
+                            range: 3,
+                            direction: 'line',
+                            costMp: 10,
+                            costTp: 1,
+                            hitChance: 100
+                        }
+                    },
+                    {
+                        id: 'hp_doratismos',
+                        cost: 4,
+                        tier: 2,
+                        requires: 'hp_formation_mastery',
+                        name: 'Doratismos',
+                        desc: 'Counter Passive (4 SP, Limit 1 Counter equipped): Attacks any unit inside this unit\'s Zone of Influence at the end of that unit\'s turn.',
+                        type: 'passive',
+                        passiveSubtype: 'counter',
+                        effect: 'hoplite_doratismos'
                     }
                 ]
             },
@@ -16436,9 +16632,9 @@
                     const moveDebuffFlat = inBattle ? buffContrib.flatDelta : 0;
                     const tempTurnMove = (inBattle && typeof char.tempTurnMoveBonus === 'number') ? char.tempTurnMoveBonus : 0;
                     let baseComputedMove = Math.max(1, Math.round(raceMove + classModGrad + traitGrad + passiveFlat + equipModGrad + moveDebuffFlat + tempTurnMove));
-                    const lowGravN = inBattle && typeof getUnitLowGravityFactor === 'function' ? getUnitLowGravityFactor(char) : 0;
-                    if (lowGravN > 0) {
-                        baseComputedMove = Math.max(1, baseComputedMove * lowGravN);
+                    const gravMod = inBattle && typeof getUnitGravityModifier === 'function' ? getUnitGravityModifier(char) : 0;
+                    if (gravMod !== 0 && typeof applyGravityToDistance === 'function') {
+                        baseComputedMove = applyGravityToDistance(baseComputedMove, gravMod);
                     }
                     stats[key] = baseComputedMove;
                 } else if (key === 'tp') {
@@ -18164,6 +18360,17 @@
                     '<strong>AI vs. AI Simulation & Pause Controls:</strong> In AI vs. AI mode, both <strong>Team Seiryuu of the East</strong> and <strong>Team Genbu of the North</strong> are automated, and a <strong>Pause / Resume</strong> button appears beside the compass rose.'
                 ]
             },
+            {
+                id: 'recent_updates_unorganized',
+                title: 'Recent Mechanics & Class Updates (Pending Organization)',
+                summary: 'Latest mechanics, gravity overhaul, and Hoplite/Fighter updates appended for manual organization later.',
+                bullets: [
+                    '<strong>Universal Gravity (<code>gravity(modifier)</code>):</strong> Replaces legacy Low Gravity with a universal modifier from <code>-2</code> to <code>+2</code> (<code>-2</code> = Move×3, <code>-1</code> = Move×2, <code>0</code> = Move, <code>+1</code> = ceil(Move/2), <code>+2/+3</code> = ceil(Move/3)). At <code>0</code>, no status badge is shown. Negative gravity restricts movement to multiples of the multiplier with hop animations; positive gravity reduces ranged/throw max range while increasing damage. Astronauts have inherent <code>gravity(-1)</code> and The Moon applies a <code>-1</code> map modifier.',
+                    '<strong>Hoplite Phalanx &amp; Tier 2 Skills:</strong> <em>Phalanx</em> projects a 3-tile front Zone of Influence (expanding +1 per side per turn-start Overflow point). <em>Repel</em> is now <strong>Ephodos</strong> (Sound element), <em>Formation Mastery</em> is now <strong>Smart Dodge</strong> (allied LoS passes through; blocks enemy ray/pierce/LoS physical attacks from hitting units behind), <strong>Krousis</strong> (T2) advances in a straight line pulling an adjacent trailing ally using the movement action, and <strong>Doratismos</strong> (T2 Counter) attacks any foe inside the Zone of Influence at the end of that foe\'s turn.',
+                    '<strong>Fighter — War Cry:</strong> Now carries the <strong>Sound</strong> element.',
+                    '<strong>Plague Doctor Alchemy Logs &amp; Target Preview:</strong> Plague Doctor skills now log the exact consumable thrown and its resulting status/healing/damage outcome. The Confirm Target banner now shows attacker elements with bonus grad arrows, defender elemental weaknesses with penalty arrows, and the defender\'s equipped Counter passive (white if active, grayscale if inactive).'
+                ]
+            },
         ];
 
         let compendiumCardStates = {};
@@ -19596,8 +19803,20 @@
             return [{ x: targetX, y: targetY }];
         }
 
+        function isThrowAction(actionData = null) {
+            if (!actionData || typeof actionData !== 'object') return false;
+            return Boolean(
+                actionData.isThrow ||
+                actionData.actionId === 'sling' ||
+                actionData.name === 'Sling' ||
+                actionData.type === 'pd_alchemy' ||
+                actionData.isConsumableItem
+            );
+        }
+
         function isRangedPhysicalWeaponAction(unit, actionData = null) {
             if (!unit) return false;
+            if (isThrowAction(actionData)) return true;
             if (actionData && !actionData.isBasic && !actionData.isBasicAttack && !actionData.useWeaponRange) return false;
             const wItem = typeof getUnitMainWeaponItem === 'function' ? getUnitMainWeaponItem(unit) : null;
             const wType = typeof getUnitMainWeaponType === 'function' ? getUnitMainWeaponType(unit) : null;
@@ -19608,9 +19827,15 @@
 
         function getLowGravityRangeFalloffMultiplier(attacker, target, actionData = null) {
             if (!attacker || !target) return 1;
-            const lowGravN = typeof getUnitLowGravityFactor === 'function' ? getUnitLowGravityFactor(attacker) : 0;
-            if (lowGravN <= 1 || !isRangedPhysicalWeaponAction(attacker, actionData)) return 1;
+            const gravMod = typeof getUnitGravityModifier === 'function' ? getUnitGravityModifier(attacker) : 0;
+            if (gravMod === 0 || !isRangedPhysicalWeaponAction(attacker, actionData)) return 1;
 
+            // Positive gravity reduces max range and increases damage (mirroring low-gravity range/falloff scaling)
+            if (gravMod > 0) {
+                return 1 + (0.25 * gravMod);
+            }
+
+            const lowGravN = getGravityMoveStepMultiplier(gravMod);
             const bounds = getUnitActionRangeBounds(attacker, actionData);
             const normalMaxRange = Math.max(1, Math.floor((bounds.maxRange || 1) / lowGravN));
             const dist = Math.abs((target.x ?? 0) - (attacker.x ?? 0)) + Math.abs((target.y ?? 0) - (attacker.y ?? 0));
@@ -19654,9 +19879,9 @@
             let minRange = baseMin + minOffset;
             let maxRange = isHyoiBowOverride ? 1 : (baseMax + maxOffset + eyesightBonus + physiologySkillBonus);
 
-            const lowGravN = typeof getUnitLowGravityFactor === 'function' ? getUnitLowGravityFactor(unit) : 0;
-            if (!isHyoiBowOverride && lowGravN > 1 && isRangedPhysicalWeaponAction(unit, actionData)) {
-                maxRange *= lowGravN;
+            const gravMod = typeof getUnitGravityModifier === 'function' ? getUnitGravityModifier(unit) : 0;
+            if (!isHyoiBowOverride && gravMod !== 0 && isRangedPhysicalWeaponAction(unit, actionData)) {
+                maxRange = applyGravityToDistance(maxRange, gravMod);
             }
 
             const isBasicOrItakoSkill = Boolean(!actionData || actionData.isBasicAttack || isItakoSkillAction(actionData));
@@ -19754,8 +19979,24 @@
                     ? (prebuiltUnitMap.get(`${tx},${ty}`) || null)
                     : allLivingUnits.find(u => u.x === tx && u.y === ty);
                 if (found) {
+                    const isAlliedSmartDodge = Boolean(
+                        attacker &&
+                        found.id !== attacker.id &&
+                        areUnitsTeammates(attacker, found) &&
+                        typeof hasEquippedPassiveEffect === 'function' &&
+                        hasEquippedPassiveEffect(found, 'hoplite_formation_mastery')
+                    );
+                    if (isAlliedSmartDodge) {
+                        continue;
+                    }
                     targets.push(found);
-                    if (targets.length >= pierceCount) break;
+                    const isEnemySmartDodge = Boolean(
+                        attacker &&
+                        !areUnitsTeammates(attacker, found) &&
+                        typeof hasEquippedPassiveEffect === 'function' &&
+                        hasEquippedPassiveEffect(found, 'hoplite_formation_mastery')
+                    );
+                    if (isEnemySmartDodge || targets.length >= pierceCount) break;
                 }
             }
 
@@ -19808,7 +20049,9 @@
             syncSurroundedStatuses();
 
             const fullOutcome = `${attacker.name} used ${actionLabel}.\n${targetLines.join('\n')}`;
-            recordTurnEvent(fullOutcome);
+            if (!actionData?._suppressTurnEvent) {
+                recordTurnEvent(fullOutcome);
+            }
             return fullOutcome;
         }
 
@@ -20080,8 +20323,28 @@
                         ? (prebuiltUnitMap.get(`${tx},${ty}`) || null)
                         : allLivingUnits.find(u => u.x === tx && u.y === ty);
                     if (found && !seenIds.has(found.id)) {
+                        const isAlliedSmartDodge = Boolean(
+                            attacker &&
+                            found.id !== attacker.id &&
+                            areUnitsTeammates(attacker, found) &&
+                            typeof hasEquippedPassiveEffect === 'function' &&
+                            hasEquippedPassiveEffect(found, 'hoplite_formation_mastery')
+                        );
+                        if (isAlliedSmartDodge) {
+                            continue;
+                        }
                         seenIds.add(found.id);
                         hitUnits.push(found);
+                        const isEnemySmartDodge = Boolean(
+                            attacker &&
+                            !areUnitsTeammates(attacker, found) &&
+                            isPhysicalBasicOrSkillAction(attacker, gameState.activeActionData) &&
+                            typeof hasEquippedPassiveEffect === 'function' &&
+                            hasEquippedPassiveEffect(found, 'hoplite_formation_mastery')
+                        );
+                        if (isEnemySmartDodge) {
+                            break;
+                        }
                     }
                 }
             }
@@ -21650,14 +21913,94 @@
             return `<div class="inline-flex items-center justify-center ${flipClass}">${visualHtml}</div>`;
         }
 
-        function formatUnitInnateElementBadgeHtml(unit) {
-            if (!unit) return '<span class="text-slate-500">—</span>';
-            const zKey = unit.zodiac && ZODIAC_SIGNS[unit.zodiac] ? unit.zodiac : null;
-            const zInfo = zKey ? ZODIAC_SIGNS[zKey] : null;
-            if (!zInfo) return '<span class="text-slate-500">—</span>';
-            const resistEl = ELEMENTS[zInfo.resist] || { icon: '', name: zInfo.resist };
-            const weakEl = ELEMENTS[zInfo.weak] || { icon: '', name: zInfo.weak };
-            return `<span class="px-1.5 py-0.5 rounded border border-[#2d3a52] bg-[#18202e] text-[10px] font-mono text-slate-200 whitespace-nowrap" title="${zInfo.name}: Resists ${resistEl.name}, Weak to ${weakEl.name}">${zInfo.icon} ${zInfo.name} (${resistEl.icon}<span class="text-emerald-400 font-bold">▲</span> ${weakEl.icon}<span class="text-rose-400 font-bold">▼</span>)</span>`;
+        function formatGradArrowsHtml(gradCount, direction = 'up') {
+            const count = Math.max(0, Math.round(Number(gradCount) || 0));
+            if (count <= 0) return '';
+            const shown = Math.min(4, count);
+            const arrowChar = direction === 'up' ? '▲' : '▼';
+            const colorCls = direction === 'up' ? 'text-emerald-400' : 'text-rose-400';
+            const plusHtml = count > 4 ? '+' : '';
+            return `<span class="${colorCls} font-bold ml-0.5">${arrowChar.repeat(shown)}${plusHtml}</span>`;
+        }
+
+        function formatAttackerConfirmElementsHtml(attacker, actionSnapshot) {
+            if (!attacker) return '<span class="text-slate-500">—</span>';
+            const elList = typeof getActionElementList === 'function' ? getActionElementList(attacker, actionSnapshot) : [];
+            if (!elList || elList.length === 0) {
+                return '<span class="text-[10px] text-slate-400">Non-Elemental</span>';
+            }
+            return elList.map(elObj => {
+                const rawAff = typeof getRawUnitElementAffinityGrad === 'function'
+                    ? getRawUnitElementAffinityGrad(attacker, elObj.id)
+                    : 0;
+                const bonusGrads = rawAff < 0 ? Math.abs(rawAff) : 0;
+                const arrows = formatGradArrowsHtml(bonusGrads, 'up');
+                return `<div class="whitespace-nowrap">${elObj.icon} ${elObj.name}${arrows}</div>`;
+            }).join('');
+        }
+
+        function formatTargetConfirmWeaknessesHtml(targetUnit) {
+            if (!targetUnit) return '<span class="text-slate-500">—</span>';
+            const weakEntries = [];
+            Object.keys(ELEMENTS).forEach(elKey => {
+                const rawAff = typeof getRawUnitElementAffinityGrad === 'function'
+                    ? getRawUnitElementAffinityGrad(targetUnit, elKey)
+                    : 0;
+                const effectiveAff = (typeof hasInvertedCycleStatus === 'function' && hasInvertedCycleStatus(targetUnit))
+                    ? -rawAff
+                    : rawAff;
+                if (effectiveAff > 0) {
+                    weakEntries.push({ elObj: ELEMENTS[elKey], grads: effectiveAff });
+                }
+            });
+            if (weakEntries.length === 0) {
+                return '<span class="text-[10px] text-slate-400">No Weakness</span>';
+            }
+            return weakEntries.map(({ elObj, grads }) => {
+                const arrows = formatGradArrowsHtml(grads, 'down');
+                return `<div class="whitespace-nowrap">${elObj.icon} ${elObj.name}${arrows}</div>`;
+            }).join('');
+        }
+
+        function getDefenderEquippedCounterPassiveStatus(attacker, defender, actionSnapshot) {
+            if (!defender || typeof getActiveCharacterPassives !== 'function') return null;
+            const counterNode = getActiveCharacterPassives(defender).find(p => isCounterPassiveNode(p));
+            if (!counterNode) return null;
+
+            const isMagic = Boolean(
+                actionSnapshot && (
+                    actionSnapshot.type === 'magic' ||
+                    (typeof unitHasJoukaNoYa === 'function' && unitHasJoukaNoYa(attacker) && typeof isBowRequiringSkill === 'function' && isBowRequiringSkill(attacker, actionSnapshot))
+                )
+            );
+            const manhattanDist = attacker
+                ? (Math.abs((attacker.x ?? 0) - (defender.x ?? 0)) + Math.abs((attacker.y ?? 0) - (defender.y ?? 0)))
+                : 99;
+            const eff = counterNode.effect || counterNode.id;
+            let willActivate = false;
+
+            if (eff === 'fighter_counter_dash') {
+                willActivate = Boolean(attacker && manhattanDist === 1 && !areUnitsTeammates(attacker, defender));
+            } else if (eff === 'pd_miasma') {
+                const hasVial = Boolean(typeof getEquippedVialAccessory === 'function' && getEquippedVialAccessory(defender));
+                willActivate = Boolean(attacker && !isMagic && hasVial && !areUnitsTeammates(attacker, defender));
+            } else if (eff === 'pd_auto_potion') {
+                const st = computeCharacterStats(defender);
+                const maxHp = Math.max(1, defender.hpMax || st.hp || 60);
+                const curHp = typeof defender.hpCurrent === 'number' ? defender.hpCurrent : maxHp;
+                willActivate = curHp < maxHp * 0.5 && !isUnitUndead(defender);
+            } else if (eff === 'mf_juebu_tuibu') {
+                const kb = (actionSnapshot?.knockback || getUnitMainWeaponItem(attacker)?.knockback || 0);
+                willActivate = Boolean(attacker && manhattanDist === 1 && kb > 0);
+            } else if (eff === 'geomancer_bagua_mirror') {
+                willActivate = Boolean(isMagic && actionSnapshot && !actionSnapshot.pattern && !actionSnapshot.isRay);
+            } else if (eff === 'ninpou_kazumigaeshi') {
+                willActivate = Boolean(attacker && !areUnitsTeammates(attacker, defender));
+            } else if (eff === 'cleric_critical_regen') {
+                willActivate = isUnitInCriticalHp(defender);
+            }
+
+            return { name: counterNode.name, willActivate };
         }
 
         function computeTargetPreviewMetrics(attacker, targetUnit, actionSnapshot, overrideLabel = null) {
@@ -21683,8 +22026,12 @@
 
             const turnIconHtml = renderConfirmUnitPortraitHtml(attacker, false);
             const targetIconHtml = renderConfirmUnitPortraitHtml(targetUnit, true);
-            const attackerElementHtml = formatUnitInnateElementBadgeHtml(attacker);
-            const targetElementHtml = formatUnitInnateElementBadgeHtml(targetUnit);
+            const attackerElementHtml = formatAttackerConfirmElementsHtml(attacker, actionSnapshot);
+            const targetElementHtml = formatTargetConfirmWeaknessesHtml(targetUnit);
+            const counterInfo = getDefenderEquippedCounterPassiveStatus(attacker, targetUnit, actionSnapshot);
+            const counterPassiveHtml = counterInfo
+                ? `<span class="${counterInfo.willActivate ? 'text-white font-bold' : 'text-slate-500 grayscale opacity-75'}">Counter: ${counterInfo.name}</span>`
+                : '';
 
             let damageChangeText = 'Normal (0%)';
             if (targetUnit) {
@@ -21720,6 +22067,7 @@
                 targetIconHtml,
                 potentialDamage: rangeText || 'No DMG/Heal',
                 hitChance: `Hit: ${hitPct}%`,
+                counterPassiveHtml,
                 attackerElementHtml,
                 targetElementHtml,
                 affinityText: damageChangeText
@@ -21786,6 +22134,7 @@
             const targetIconEl = document.getElementById('confirm-target-unit-icon');
             const dmgEl = document.getElementById('confirm-potential-damage');
             const hitEl = document.getElementById('confirm-hit-chance');
+            const counterEl = document.getElementById('confirm-defender-counter');
             const attElBox = document.getElementById('confirm-attacker-element');
             const tgtElBox = document.getElementById('confirm-target-element');
             const affEl = document.getElementById('confirm-elemental-affinity');
@@ -21799,6 +22148,10 @@
             if (targetIconEl) targetIconEl.innerHTML = meta.targetIconHtml || '';
             if (dmgEl) dmgEl.innerText = meta.potentialDamage || '';
             if (hitEl) hitEl.innerText = meta.hitChance || '';
+            if (counterEl) {
+                counterEl.innerHTML = meta.counterPassiveHtml || '';
+                counterEl.classList.toggle('hidden', !meta.counterPassiveHtml);
+            }
             if (attElBox) attElBox.innerHTML = meta.attackerElementHtml || '';
             if (tgtElBox) tgtElBox.innerHTML = meta.targetElementHtml || '';
             if (affEl) affEl.innerText = meta.affinityText || '';
@@ -24156,9 +24509,9 @@
                     if (!isUnitInUnderflow(unit)) return;
                     label = 'UNDERFLOW';
                 } else if (stId === 'low_gravity') {
-                    const lgVal = getUnitLowGravityFactor(unit);
-                    if (lgVal <= 0) return;
-                    label = `Low Gravity (${lgVal})`;
+                    const gMod = getUnitGravityModifier(unit);
+                    if (gMod === 0) return;
+                    label = gMod > 0 ? `Gravity (+${gMod})` : `Gravity (${gMod})`;
                 } else if (stId === 'fury') {
                     const fStacks = getUnitFuryStacks(unit);
                     if (fStacks <= 0 || !hasFuryTrait(unit)) return;
@@ -30486,8 +30839,8 @@
                     u.animPhaseOffsetMs = Math.floor(Math.random() * 5000);
                 }
                 syncUnitZ(u);
-                if (isMoonMap && typeof setUnitLowGravity === 'function') {
-                    setUnitLowGravity(u, true, 2, { isInherent: true });
+                if (typeof syncUnitGravityStatus === 'function') {
+                    syncUnitGravityStatus(u);
                 }
                 if (typeof applyResilienceBattleStart === 'function') {
                     applyResilienceBattleStart(u);
@@ -30760,17 +31113,17 @@
                         healingModifierMult *= 1.05;
                     }
 
+                    let resultSentence = '';
                     if (alchemyAct.alchemyMode === 'tamper_cure_item') {
-                        // Tampering Medicine deals 0 damage and always has a 100% status infliction chance
                         const statusKey = item.statusToCure;
                         const statusLabel = STATUS_EFFECTS[statusKey]?.name || statusKey;
                         if (statusKey === 'charm') {
                             const cRes = applyCharmStatusEffect(caster, target);
                             if (cRes.applied) {
                                 applyAlchemistOnStatusInflicted(caster, target, 'charm');
-                                outcomeText = `Threw tampered ${item.name} at ${target.name} (100% chance, 0 DMG) → Inflicted ${statusLabel}!`;
+                                resultSentence = `${target.name} is now affected by ${statusLabel}!`;
                             } else {
-                                outcomeText = `Threw tampered ${item.name} at ${target.name} → No effect (incompatible gender).`;
+                                resultSentence = `No effect on ${target.name} (incompatible gender).`;
                             }
                         } else if (statusKey && STATUS_EFFECTS[statusKey]) {
                             if (statusKey === 'undead' && typeof removeSurvivorStatus === 'function') {
@@ -30781,7 +31134,7 @@
                             recordNegativeStatusApplied(target, statusKey);
                             applyAlchemistOnStatusInflicted(caster, target, statusKey);
                             invalidateCharacterStatsCache(target.id);
-                            outcomeText = `Threw tampered ${item.name} at ${target.name} (100% chance, 0 DMG) → Inflicted ${statusLabel}!`;
+                            resultSentence = `${target.name} is now affected by ${statusLabel}!`;
                         }
                     } else if (alchemyAct.alchemyMode === 'herbal_boost') {
                         if (item.effectType === 'heal_hp') {
@@ -30791,11 +31144,11 @@
                                 const dmg = boostedAmt * 2;
                                 target.hpCurrent = Math.max(0, (target.hpCurrent ?? maxHp) - dmg);
                                 if (target.hpCurrent <= 0) setUnitStatus(target, 'unconscious');
-                                outcomeText = `Used Herbal Boost (${item.name}) on Undead ${target.name} → Dealt ${dmg} damage! (${target.hpCurrent}/${maxHp} HP)`;
+                                resultSentence = `Undead ${target.name} took ${dmg} damage! (${target.hpCurrent}/${maxHp} HP)`;
                             } else {
                                 const before = Math.max(0, target.hpCurrent ?? maxHp);
                                 target.hpCurrent = Math.min(maxHp, before + boostedAmt);
-                                outcomeText = `Used Herbal Boost (${item.name}) on ${target.name} → Recovered ${target.hpCurrent - before} HP! (${target.hpCurrent}/${maxHp} HP)`;
+                                resultSentence = `${target.name} recovered ${target.hpCurrent - before} HP! (${target.hpCurrent}/${maxHp} HP)`;
                             }
                         } else if (item.effectType === 'heal_mp') {
                             const baseAmt = Math.max(1, Math.ceil((item.amount || 10) * healingModifierMult));
@@ -30804,28 +31157,27 @@
                                 const dmg = boostedMp * 2;
                                 target.hpCurrent = Math.max(0, (target.hpCurrent ?? maxHp) - dmg);
                                 if (target.hpCurrent <= 0) setUnitStatus(target, 'unconscious');
-                                outcomeText = `Used Herbal Boost (${item.name}) on Undead ${target.name} → Dealt ${dmg} damage! (${target.hpCurrent}/${maxHp} HP)`;
+                                resultSentence = `Undead ${target.name} took ${dmg} damage! (${target.hpCurrent}/${maxHp} HP)`;
                             } else {
                                 const before = target.mpCurrent || 0;
                                 target.mpCurrent = Math.min(maxMp, before + boostedMp);
-                                outcomeText = `Used Herbal Boost (${item.name}) on ${target.name} → Recovered ${target.mpCurrent - before} MP! (${target.mpCurrent}/${maxMp} MP)`;
+                                resultSentence = `${target.name} recovered ${target.mpCurrent - before} MP! (${target.mpCurrent}/${maxMp} MP)`;
                             }
                         }
                     } else if (alchemyAct.alchemyMode === 'contaminate') {
-                        // Contaminate deals fixed damage unaffected by P.Def/M.Def, scaled by any modifier that increases healing
                         if (item.effectType === 'heal_hp') {
                             const rawAmt = item.fullHp ? maxHp : (item.amount || 20);
                             const scaledAmt = item.fullHp ? maxHp : Math.max(1, Math.ceil(rawAmt * healingModifierMult));
                             if (isUndead) {
                                 const before = Math.max(0, target.hpCurrent ?? maxHp);
                                 target.hpCurrent = Math.min(maxHp, before + scaledAmt);
-                                outcomeText = `Used Contaminate (${item.name}) on Undead ${target.name} → Recovered ${target.hpCurrent - before} HP! (${target.hpCurrent}/${maxHp} HP)`;
+                                resultSentence = `Undead ${target.name} recovered ${target.hpCurrent - before} HP! (${target.hpCurrent}/${maxHp} HP)`;
                             } else {
                                 const surv = consumeSurvivorOnLethalDamage(target, scaledAmt);
                                 const dealt = surv.triggered ? surv.finalDmg : scaledAmt;
                                 if (!surv.triggered) target.hpCurrent = Math.max(0, (target.hpCurrent ?? maxHp) - dealt);
                                 if (!surv.triggered && target.hpCurrent <= 0) setUnitStatus(target, 'unconscious');
-                                outcomeText = `Used Contaminate (${item.name}) on ${target.name} → Dealt ${dealt} fixed damage! (${target.hpCurrent}/${maxHp} HP)`;
+                                resultSentence = `${target.name} took ${dealt} fixed damage! (${target.hpCurrent}/${maxHp} HP)`;
                             }
                         } else if (item.effectType === 'heal_mp') {
                             const rawAmt = item.amount || 10;
@@ -30833,17 +31185,18 @@
                             if (isUndead) {
                                 const before = target.mpCurrent || 0;
                                 target.mpCurrent = Math.min(maxMp, before + scaledAmt);
-                                outcomeText = `Used Contaminate (${item.name}) on Undead ${target.name} → Recovered ${target.mpCurrent - before} MP! (${target.mpCurrent}/${maxMp} MP)`;
+                                resultSentence = `Undead ${target.name} recovered ${target.mpCurrent - before} MP! (${target.mpCurrent}/${maxMp} MP)`;
                             } else {
                                 const surv = consumeSurvivorOnLethalDamage(target, scaledAmt);
                                 const dealt = surv.triggered ? surv.finalDmg : scaledAmt;
                                 if (!surv.triggered) target.hpCurrent = Math.max(0, (target.hpCurrent ?? maxHp) - dealt);
                                 if (!surv.triggered && target.hpCurrent <= 0) setUnitStatus(target, 'unconscious');
-                                outcomeText = `Used Contaminate (${item.name}) on ${target.name} → Dealt ${dealt} fixed damage! (${target.hpCurrent}/${maxHp} HP)`;
+                                resultSentence = `${target.name} took ${dealt} fixed damage! (${target.hpCurrent}/${maxHp} HP)`;
                             }
                         }
                     }
 
+                    outcomeText = `${caster.name} used ${alchemyAct.name}. ${caster.name} threw ${item.name} at ${target.name}. ${resultSentence}`;
                     syncSurroundedStatuses();
                     recordTurnEvent(outcomeText);
                     return outcomeText;
@@ -31806,9 +32159,9 @@
 
                 let stLabel = stDef.tag || stDef.name || stId.toUpperCase();
                 if (stId === 'low_gravity') {
-                    const lgFactorCard = getUnitLowGravityFactor(unit);
-                    if (lgFactorCard <= 0) return;
-                    stLabel = `LOW GRAVITY (${lgFactorCard})`;
+                    const gModCard = getUnitGravityModifier(unit);
+                    if (gModCard === 0) return;
+                    stLabel = gModCard > 0 ? `GRAVITY (+${gModCard})` : `GRAVITY (${gModCard})`;
                 } else if (stId === 'wu_xing') {
                     const wxType = getUnitWuXingType(unit);
                     if (!wxType) return;
@@ -32862,9 +33215,12 @@
             if (actId === 'hoplite_repel' || (actionData && actionData.type === 'hoplite_repel')) {
                 const caster = originActor;
                 const costTp = getEffectiveActionTpCost(caster, actionData);
-                showAttackConfirmBanner(`Use Repel (${costTp} TP — extends Zone of Influence to 2 tiles in front until your next turn).`, () => {
+                showAttackConfirmBanner(`Use Ephodos (${costTp} TP, Sound — extends Zone of Influence to 2 tiles in front until your next turn).`, () => {
                     spendUnitTp(caster, costTp);
                     caster.phalanxRepelActive = true;
+                    if (typeof triggerRallyFromSongAction === 'function') {
+                        triggerRallyFromSongAction(caster, actionData);
+                    }
                     triggerUnitsFlash([caster.id]);
                     markActionDone();
                     gameState.selectedAction = null;
@@ -32872,10 +33228,50 @@
                     attackableTiles = [];
                     reachableTiles = [];
                     updateCommandsTab();
-                    const outcomeText = `Used Repel → Zone of Influence extended to 2 tiles in front until next turn!`;
+                    const outcomeText = `Used Ephodos → Zone of Influence extended to 2 tiles in front until next turn!`;
                     recordTurnEvent(outcomeText);
                     showBoardActionToast(caster.name, outcomeText, () => checkBattleOver());
                 });
+                return;
+            }
+
+            if (actId === 'hoplite_krousis' || (actionData && actionData.type === 'hoplite_krousis')) {
+                const caster = originActor;
+                const maxMovesAllowed = getClassMaxMovesPerTurn(caster);
+                const movesAlreadyUsed = Math.max(caster.movesUsedThisTurn ?? 0, caster.hasMoved ? 1 : 0);
+                if (movesAlreadyUsed >= maxMovesAllowed) {
+                    logMessage(`${caster.name} has already used their movement action this turn!`);
+                    return;
+                }
+                if (isUnitParalyzed(caster)) {
+                    logMessage(`${caster.name} is Paralyzed and cannot move!`);
+                    return;
+                }
+                const moveLimit = Math.max(1, computeCharacterStats(caster).move || 3);
+                const krousisTiles = [];
+                Object.values(FACING_VECTORS).forEach(vec => {
+                    for (let step = 1; step <= moveLimit; step++) {
+                        const tx = caster.x + vec.dx * step;
+                        const ty = caster.y + vec.dy * step;
+                        if (tx < 0 || tx >= GRID_SIZE || ty < 0 || ty >= GRID_SIZE) break;
+                        if (getTileObstacleInfo(tx, ty).blocksMovement || !canUnitStepOnEmptyTile(caster, tx, ty) || !canUnitMoveToHazardTile(caster, tx, ty)) break;
+                        if (isTileOccupied(tx, ty)) break;
+                        krousisTiles.push({ x: tx, y: ty });
+                    }
+                });
+                if (krousisTiles.length === 0) {
+                    logMessage(`No valid straight-line destination tiles for Krousis!`);
+                    return;
+                }
+                gameState.selectedAction = 'attack';
+                gameState.activeCommandSlot = commandSlot;
+                gameState.activeActionData = { ...actionData, range: moveLimit };
+                gameState.validActionTargetTiles = krousisTiles;
+                attackableTiles = krousisTiles;
+                reachableTiles = [];
+                itemTargetTiles = [];
+                updateCommandsTab();
+                logMessage(`Select a straight-line destination tile for Krousis (up to ${moveLimit} tiles).`);
                 return;
             }
 
@@ -34552,6 +34948,34 @@
                     applyInspiredTurnEndEffect(current.unit);
                     if (typeof applyWuXingTurnEndEffect === 'function') {
                         applyWuXingTurnEndEffect(current.unit);
+                    }
+                    // Doratismos (Hoplite T2 Counter Passive): Attacks any unit inside this unit's Zone of Influence at the end of that unit's turn
+                    if (current.unit && !isUnitUnconscious(current.unit)) {
+                        const hoplitesWithDoratismos = getAllLivingBattleUnits().filter(h =>
+                            h &&
+                            h.id !== current.unit.id &&
+                            !isUnitUnconscious(h) &&
+                            !areUnitsTeammates(h, current.unit) &&
+                            typeof hasEquippedPassiveEffect === 'function' &&
+                            hasEquippedPassiveEffect(h, 'hoplite_doratismos') &&
+                            getPhalanxSideZoneTiles(h).some(pt => pt.x === current.unit.x && pt.y === current.unit.y)
+                        );
+                        hoplitesWithDoratismos.forEach(hoplite => {
+                            if (isUnitUnconscious(current.unit) || isUnitUnconscious(hoplite)) return;
+                            const prevAct = gameState.activeActionData;
+                            const prevHasAtk = hoplite.hasAttacked;
+                            const prevTok = hoplite.tpChargedTurnId;
+                            hoplite.tpChargedTurnId = `${gameState.aiTurnNumber || 0}:${hoplite.id}`;
+                            gameState.activeActionData = null;
+                            const doraRes = executeAttack(hoplite, current.unit);
+                            gameState.activeActionData = prevAct;
+                            hoplite.hasAttacked = prevHasAtk;
+                            hoplite.tpChargedTurnId = prevTok;
+                            const doraLines = String(doraRes || '').split('\n').slice(1).filter(Boolean);
+                            const doraMsg = `[Doratismos (${hoplite.name}): ${doraLines.join(' ') || 'attacked!'}]`;
+                            if (typeof logMessage === 'function') logMessage(doraMsg);
+                            if (typeof recordTurnEvent === 'function') recordTurnEvent(doraMsg);
+                        });
                     }
                     if (typeof tickUnitRentEquipment === 'function') {
                         tickUnitRentEquipment(current.unit);
@@ -36566,7 +36990,9 @@
                     zodiacGrad: 0,
                     hpText: getTargetHpFractionText(defender)
                 }]);
-                recordTurnEvent(actionOutcomeText);
+                if (!gameState.activeActionData?._suppressTurnEvent) {
+                    recordTurnEvent(actionOutcomeText);
+                }
             }
 
             const fdHitOrMissNote = applyFullDefenseAttackedTrigger();
@@ -37853,17 +38279,20 @@
                                     ...leapData,
                                     name: 'Leap',
                                     type: 'attack',
-                                    isBasicAttack: true,
+                                    isBasicAttack: false,
                                     mult: leapData?.mult ?? 1.5,
                                     minRange: 1,
                                     range: 2,
                                     pierce: 2,
-                                    costMp: 0
+                                    costMp: 0,
+                                    _suppressTurnEvent: true
                                 };
                                 const thrustRes = executePierceAttack(unit, clickedTile, 2, pierceAction);
-                                const fullOutcome = `${unit.name} leaps to (${unit.x}, ${unit.y}) and thrusts at (${clickedTile.x}, ${clickedTile.y}) → ${thrustRes}`;
+                                const thrustLines = String(thrustRes || '').split('\n').slice(1).filter(Boolean);
+                                const fullOutcome = `${unit.name} leaps to (${unit.x}, ${unit.y}) and thrusts at (${clickedTile.x}, ${clickedTile.y}) → ${thrustLines.join(' | ') || thrustRes}`;
                                 recordTurnEvent(fullOutcome);
                                 unit.hasAttacked = true;
+                                unit.actionsUsedThisTurn = (unit.actionsUsedThisTurn || 0) + 1;
                                 return fullOutcome;
                             }
                         );
@@ -37955,6 +38384,68 @@
                                 return resText || '';
                             }
                         );
+                    });
+                    return;
+                }
+
+                if (gameState.activeActionData?.type === 'hoplite_krousis') {
+                    if (!isTileInList(clickedTile.x, clickedTile.y, attackableTiles)) {
+                        logMessage("Select a highlighted straight-line tile for Krousis.");
+                        return;
+                    }
+                    const krousisData = gameState.activeActionData;
+                    const dx = clickedTile.x - unit.x;
+                    const dy = clickedTile.y - unit.y;
+                    const stepX = dx === 0 ? 0 : Math.sign(dx);
+                    const stepY = dy === 0 ? 0 : Math.sign(dy);
+                    const stepsCount = Math.abs(dx) + Math.abs(dy);
+                    const behindX = unit.x - stepX;
+                    const behindY = unit.y - stepY;
+                    const trailingAlly = getAllLivingBattleUnits().find(u =>
+                        u && u.id !== unit.id && areUnitsTeammates(unit, u) && u.x === behindX && u.y === behindY
+                    ) || null;
+                    const allyBehindDest = trailingAlly ? { x: clickedTile.x - stepX, y: clickedTile.y - stepY } : null;
+
+                    showAttackConfirmBanner(`Use Krousis to advance ${stepsCount} tile(s) to (${clickedTile.x}, ${clickedTile.y})${trailingAlly ? ` with ${trailingAlly.name} following` : ''}? (Uses movement action)`, () => {
+                        gameState.selectedAction = null;
+                        gameState.activeActionData = null;
+                        attackableTiles = [];
+                        updateCommandsTab();
+                        const costMp = getEffectiveActionMpCost(unit, krousisData);
+                        if ((unit.faction === 'player' || unit.faction === 'south_ai') && costMp > 0) {
+                            unit.mpCurrent = Math.max(0, (unit.mpCurrent || 0) - costMp);
+                        }
+                        spendUnitTp(unit, 1);
+                        const origX = unit.x;
+                        const origY = unit.y;
+                        animateUnitMove(unit, clickedTile.x, clickedTile.y, () => {
+                            const movedZ = syncUnitZ(unit);
+                            unit.movesUsedThisTurn = (unit.movesUsedThisTurn || 0) + 1;
+                            unit.hasMoved = unit.movesUsedThisTurn >= getClassMaxMovesPerTurn(unit);
+                            unit.undoMoveLocked = true;
+                            let followNote = '';
+                            if (
+                                trailingAlly &&
+                                allyBehindDest &&
+                                !isUnitParalyzed(trailingAlly) &&
+                                canUnitStandOnTile(trailingAlly, allyBehindDest.x, allyBehindDest.y)
+                            ) {
+                                const aPrevX = trailingAlly.x;
+                                const aPrevY = trailingAlly.y;
+                                trailingAlly.x = allyBehindDest.x;
+                                trailingAlly.y = allyBehindDest.y;
+                                syncUnitZ(trailingAlly);
+                                syncUnitCoverOnPositionChange(trailingAlly, aPrevX, aPrevY);
+                                followNote = ` (${trailingAlly.name} followed to (${trailingAlly.x}, ${trailingAlly.y}))`;
+                            }
+                            syncSurroundedStatuses();
+                            const outcomeText = `Used Krousis from (${origX}, ${origY}) to (${unit.x}, ${unit.y}, Z:${movedZ})${followNote}!`;
+                            recordTurnEvent(outcomeText);
+                            showBoardActionToast(unit.name, outcomeText, () => {
+                                centerCameraOnUnit(unit, false);
+                                updateCommandsTab();
+                            });
+                        });
                     });
                     return;
                 }
@@ -38370,13 +38861,17 @@
                                     unit,
                                     (done) => playPrimaryWeaponOrSkillAnimation(unit, targetUnit, actionSnapshot, done),
                                     () => {
+                                        const maxActs = getClassMaxActionsPerTurn(unit);
+                                        const usedActs = Math.max(unit.actionsUsedThisTurn ?? 0, unit.hasAttacked ? 1 : 0);
+                                        if (usedActs >= maxActs) return '';
+                                        unit.hasAttacked = true;
+                                        unit.actionsUsedThisTurn = usedActs + 1;
                                         if (actionSnapshot && typeof triggerRallyFromSongAction === 'function') {
                                             triggerRallyFromSongAction(unit, actionSnapshot);
                                         }
                                         gameState.activeActionData = actionSnapshot;
                                         const outcomeText = executeAttack(unit, targetUnit);
                                         gameState.activeActionData = null;
-                                        unit.hasAttacked = true;
                                         return outcomeText;
                                     },
                                     null,
