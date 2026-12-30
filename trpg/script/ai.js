@@ -2026,7 +2026,7 @@ function executeEnemyAI(enemy) {
         ? []
         : getEnemyAvailableAttacks(actingEntity)
             .filter(a => {
-                if (a.type === 'itako_hyoi_gattai' || a.subType === 'itako_hyoi_gattai' || a.actionId === 'itako_hyoi_gattai' || a.subType === 'itako_kuchiyose' || a.actionId === 'itako_kuchiyose') return false;
+                if (a.type === 'hoplite_krousis' || a.usesMovementAction || a.type === 'itako_hyoi_gattai' || a.subType === 'itako_hyoi_gattai' || a.actionId === 'itako_hyoi_gattai' || a.subType === 'itako_kuchiyose' || a.actionId === 'itako_kuchiyose') return false;
                 return true;
             });
 
@@ -3388,6 +3388,12 @@ function executeEnemyAI(enemy) {
         };
 
         const performAttackAfterMove = () => {
+            const maxActs = getClassMaxActionsPerTurn(actingEntity);
+            const usedActs = Math.max(actingEntity.actionsUsedThisTurn ?? 0, actingEntity.hasAttacked ? 1 : 0);
+            if (usedActs >= maxActs || enemy.hasAttacked) return;
+            actingEntity.actionsUsedThisTurn = usedActs + 1;
+            enemy.actionsUsedThisTurn = Math.max(enemy.actionsUsedThisTurn ?? 0, actingEntity.actionsUsedThisTurn);
+
             const actionArg = bestPlan.atk.isBasic ? null : bestPlan.atk;
             const attackOrigin = actingEntity;
             gameState.activeActionData = actionArg;
@@ -3417,9 +3423,10 @@ function executeEnemyAI(enemy) {
                             });
                         },
                         () => {
-                            const pierceAction = { ...actionArg, name: 'Leap', type: 'attack', isBasicAttack: true, mult: actionArg?.mult ?? 1.5, minRange: 1, range: 2, pierce: 2, costMp: 0 };
+                            const pierceAction = { ...actionArg, name: 'Leap', type: 'attack', isBasicAttack: false, mult: actionArg?.mult ?? 1.5, minRange: 1, range: 2, pierce: 2, costMp: 0, _suppressTurnEvent: true };
                             const thrustRes = executePierceAttack(enemy, leapTarget, 2, pierceAction);
-                            const fullOutcome = `${enemy.name} leaps to (${enemy.x}, ${enemy.y}) and thrusts at (${leapTarget.x}, ${leapTarget.y}) → ${thrustRes}`;
+                            const thrustLines = String(thrustRes || '').split('\n').slice(1).filter(Boolean);
+                            const fullOutcome = `${enemy.name} leaps to (${enemy.x}, ${enemy.y}) and thrusts at (${leapTarget.x}, ${leapTarget.y}) → ${thrustLines.join(' | ') || thrustRes}`;
                             recordTurnEvent(fullOutcome);
                             gameState.activeActionData = null;
                             enemy.hasAttacked = true;
@@ -3739,7 +3746,10 @@ function executeEnemyAI(enemy) {
                             const costTp = getEffectiveActionTpCost(attackOrigin, actionArg);
                             spendUnitTp(attackOrigin, costTp);
                             attackOrigin.phalanxRepelActive = true;
-                            outcomeText = `Used Repel → Zone of Influence extended to 2 tiles in front until next turn!`;
+                            if (typeof triggerRallyFromSongAction === 'function') {
+                                triggerRallyFromSongAction(attackOrigin, actionArg);
+                            }
+                            outcomeText = `Used Ephodos → Zone of Influence extended to 2 tiles in front until next turn!`;
                             recordTurnEvent(outcomeText);
                         } else if (actionArg && actionArg.type === 'knight_interceptor') {
                             const addOv = typeof actionArg.grantOverflowPoints === 'number' ? actionArg.grantOverflowPoints : 2;
@@ -3831,6 +3841,8 @@ function executeEnemyAI(enemy) {
 
         const canJump = typeof hasLancerJumpTrait === 'function' && hasLancerJumpTrait(actor);
         const hasWaterWalk = typeof hasWaterWalkingPassive === 'function' && hasWaterWalkingPassive(actor);
+        const gravMod = typeof getUnitGravityModifier === 'function' ? getUnitGravityModifier(actor) : 0;
+        const gravStepMult = gravMod < 0 && typeof getGravityMoveStepMultiplier === 'function' ? getGravityMoveStepMultiplier(gravMod) : 1;
         const cardinals = [[1, 0], [-1, 0], [0, 1], [0, -1]];
         const queue = [];
 
@@ -3869,7 +3881,7 @@ function executeEnemyAI(enemy) {
                     if (!canJump && typeof isTileBlockedByOpposingUnit === 'function' && isTileBlockedByOpposingUnit(actor, nx, ny)) continue;
                 }
 
-                let stepTerrainCost = 1;
+                let stepTerrainCost = gravStepMult > 1 ? (1 / gravStepMult) : 1;
                 const onBridge = typeof isBridgeTile === 'function' && isBridgeTile(nx, ny);
                 if (!onBridge && !hasWaterWalk) {
                     const liq = typeof getLiquidBlockState === 'function' ? getLiquidBlockState(actor, nx, ny) : null;
