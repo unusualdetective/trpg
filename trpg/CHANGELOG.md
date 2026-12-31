@@ -1,5 +1,24 @@
 # Tactical RPG — Changelog
 
+## v0.17.0 — 2026-12-30
+
+### Architecture & Tooling
+* **External Map & Terrain Module (`./trpg/script/map.js`):** Extracted procedural map generation, elevation/slant/bridge/liquid/obstacle helpers, cardinal spawn-zone builders, path connectivity validation, and JSON map serialization (`exportMapDataJSON` / `importMapDataJSON`) into `./trpg/script/map.js`, removing duplicate inline definitions and double-generation overhead from the main HTML file.
+* **Standalone Map Editor Developer Guide:** Added a technical integration and architecture guide for building a standalone `map_editor.html` tool sharing `./trpg/script/map.js` and the canonical `gameState` map schema.
+
+### Classes, Skills & Traits
+* **Hoplite Skill Tree Expansion & Reworks:**
+  * Added **United We Stand** (`T1`, `1 SP`, Passive, requires *Defensive Maneuver*): When standing in a contiguous orthogonal line with allies, any unit in that line rolling for Block uses the highest `Block%` among them plus `+1 Block%` grad (`+5%` Block) per ally in the line (excluding the Hoplite).
+  * Renamed *Formation Mastery* to **Smart Dodge** (`T1`, `2 SP`, Passive): Allows allied line-of-sight attacks and skills to pass through the Hoplite while blocking enemy ray, pierce, and line-of-sight physical attacks and skills from hitting units behind them.
+  * Renamed *Repel* to **Ephodos** (`T1`, `1 SP`, `2 TP`, Action) and added the **Sound** element.
+  * Added **Krousis** (`T2`, `2 SP`, `10 MP`, Action): Advances in a straight line up to `Move` using the movement action and pulls an adjacent trailing ally along behind the Hoplite.
+  * Added **Doratismos** (`T2`, `4 SP`, Counter Passive): Attacks any enemy standing inside the Hoplite's Zone of Influence at the end of that enemy's turn.
+* **Fighter — War Cry Element:** Added the **Sound** element to **War Cry**.
+
+### Combat Mechanics & UI
+* **Universal Gravity (`gravity(modifier)`) Overhaul:** Replaced legacy *Low Gravity* with a universal `gravity(modifier)` (`-2` to `+2`, hidden at `0`), scaling `Move` (`Move×3`, `Move×2`, `Move`, `ceil(Move/2)`, `ceil(Move/3)`), enforcing multi-tile hops under negative gravity, adjusting long-range physical weapon and throw ranges/damage, and granting **Astronaut** inherent `gravity(-1)` and **The Moon** a `-1` map modifier.
+* **Confirm Target Banner & Battle Log Polish:** Added attacker elements with green up-arrows (`▲`), defender elemental weaknesses with red down-arrows (`▼`) and `+` overflow indicators past 4 grads, and the defender's equipped Counter passive (white when active, grayscale when inactive) to the target confirmation banner, and updated **Plague Doctor** alchemy toasts/logs to report the exact consumable thrown and its resulting status/healing/damage outcome.
+
 ## v0.16.0 — 2026-12-29
 
 ### Architecture & Code Organization
