@@ -722,7 +722,7 @@ function allocateEnemyClassLevels(assignedClass, primaryTree, secondTree, target
 
 function createEnemy(name, lvl, _spentCount, hasSecond, x, y, intelRange = { min: 0, max: 100 }, faction = 'enemy', options = {}) {
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const randStat = () => Math.floor(Math.random() * 5) + 4;
+    const randStat = () => Math.floor(Math.random() * 5) + 1;
     const maxAllowedTier = typeof options?.maxClassTier === 'number' ? Math.min(5, options.maxClassTier) : 5;
 
     const candidatePool = Object.keys(CLASSES).filter(k => {
@@ -3151,15 +3151,15 @@ function executeEnemyAI(enemy) {
                     const leaderTargetBonus = target.isPartyLeader
                         ? Math.round(900 * (0.45 + (intel / 100) * 0.55) + (1 - hpRatio) * 350)
                         : 0;
-                    score = (1 - hpRatio) * 2000 +
-                        (200 - (targetStats.pdef + targetStats.mdef)) +
+                    score = (1 - hpRatio) * 2200 +
+                        (120 - ((targetStats.pdef + targetStats.mdef) * 4)) +
                         (flank.hitGrads * 300) +
                         (target.id === teamMind.focusTargetId ? 350 : 0) +
                         leaderTargetBonus +
                         (targetWillBeSurrounded ? 650 : (surroundedTargetsAtTile.length > 0 ? 400 : 0)) -
                         (selfSurroundedAtTile ? 450 : 0) +
                         skillPriorityBonus +
-                        ((atk.mult * 250) + ((atk.hitChance ?? 100) * 2)) +
+                        ((atk.mult * 420) + ((atk.hitChance ?? 100) * 2)) +
                         ((!atk.isBasic && atk.type === 'schwarzschild_debuff') ? (280 + (targetStats.move || 4) * 35) : 0) +
                         (interceptedInvisibleUnit ? 550 : 0) -
                         moveDist + terrainEval.delta + elementalTerrainBonus + teamBoardBonus;
