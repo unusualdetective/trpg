@@ -441,7 +441,7 @@ function scoreGearItemForUnitSkillSet(unit, item, intel = 50) {
             score += isElementalWpn ? 35 : -25;
         }
         if (role === 'physical') {
-            if (dmgType === 'physical' || dmgType === 'enchanted') score += 14;
+            if (dmgType === 'physical') score += 14;
             if (dmgType === 'magic') score -= 12;
             if (unitHasSkillRequirement(unit, 'close_physical') && wCat === 'close') score += 8;
             if (unitHasSkillRequirement(unit, 'spear') && item.weaponType === 'spear') score += 10;
@@ -1519,7 +1519,7 @@ function evaluateAllyExposureToOpponents(ally, opponents = [], statsById = null)
 
         let maxSkillRange = oppSt.range || 1;
         let hasMagicSkill = dmgType === 'magic' || ['Mage', 'Cleric', 'Geomancer', 'Astrophysicist', 'Bard'].includes(opp.class);
-        let hasPhysSkill = dmgType === 'physical' || dmgType === 'enchanted' || !hasMagicSkill;
+        let hasPhysSkill = dmgType === 'physical' || !hasMagicSkill;
 
         knownSkills.forEach(sk => {
             const ad = sk?.actionData;
@@ -1535,7 +1535,7 @@ function evaluateAllyExposureToOpponents(ally, opponents = [], statsById = null)
 
         if (dist <= oppMove + maxSkillRange) {
             canBeHitThisTurn = true;
-            if (hasPhysSkill) physThreats++;
+            if (dmgType === 'physical' || hasPhysSkill) physThreats++;
             if (hasMagicSkill) magThreats++;
         }
     });
@@ -1818,7 +1818,7 @@ function executeEnemyAI(enemy) {
         const curMp = Math.max(0, u.mpCurrent ?? maxMp);
         const mpPct = curMp / maxMp;
         const activeStatuses = Array.isArray(u.statusEffects) ? u.statusEffects : [];
-        const activeBuffs = getActiveUnitBuffEntries(u);
+        const activeBuffs = typeof getActiveUnitBuffEntries === 'function' ? getActiveUnitBuffEntries(u) : [];
         const isKO = isUnitUnconscious(u);
         const isUndead = isUnitUndead(u);
         const isSilenced = isUnitSilenced(u);
@@ -2680,8 +2680,38 @@ function executeEnemyAI(enemy) {
                 adj += 950;
             }
         } else if (clsName === 'MagicFencer') {
+            const hasWuXingActive = Boolean(
+                typeof hasWuXingStatus === 'function'
+                    ? hasWuXingStatus(actor)
+                    : (typeof getUnitWuXingType === 'function' && getUnitWuXingType(actor))
+            );
+            const isWuXingSetupSkill = Boolean(
+                attackSpec && (
+                    attackSpec.subType === 'mf_huo_ke' ||
+                    attackSpec.subType === 'mf_muxing_ke' ||
+                    attackSpec.type === 'mf_xui_xeng_self' ||
+                    attackSpec.type === 'mf_jinxing_xeng_self' ||
+                    attackSpec.subType === 'mf_xui_xeng_bomb' ||
+                    attackSpec.subType === 'mf_jinxing_xeng_bomb' ||
+                    attackSpec.grantsWuXing ||
+                    /wu\s*xing/i.test(String(atkId || atkName || ''))
+                )
+            );
+
+            if (!hasWuXingActive) {
+                if (isWuXingSetupSkill) {
+                    adj += 1450;
+                } else if (isWarCry) {
+                    adj -= 550;
+                } else if (!attackSpec?.isBasic) {
+                    adj -= 250;
+                }
+            } else if (isWuXingSetupSkill) {
+                adj -= 900;
+            }
+
             if (minFoeDistAtTile >= 1 && minFoeDistAtTile <= 3) adj += 520;
-            if (!attackSpec?.isBasic) adj += 550;
+            if (!attackSpec?.isBasic && !isWarCry) adj += 550;
         } else if (clsName === 'Shinobi') {
             if (isUnitInvisible(actor)) adj += 480;
             if (attackSpec?.type === 'shinobi_kakure' || attackSpec?.actionId === 'kakure_no_jutsu') adj += 750;
@@ -3170,8 +3200,19 @@ function executeEnemyAI(enemy) {
                         overflowPlanAdj += curOvPts * 260;
                     } else if (clsName === 'Bard' && typeof actionHasSongElement === 'function' && actionHasSongElement(atk)) {
                         overflowPlanAdj += curOvPts * 300;
-                    } else if (clsName === 'MagicFencer' && typeof getUnitWuXingType === 'function' && getUnitWuXingType(actingEntity)) {
-                        overflowPlanAdj += curOvPts * 240;
+                    } else if (clsName === 'MagicFencer') {
+                        const activeWx = typeof getUnitWuXingType === 'function' ? getUnitWuXingType(actingEntity) : null;
+                        if (activeWx) {
+                            overflowPlanAdj += curOvPts * 240;
+                        } else if (
+                            atk.subType === 'mf_huo_ke' ||
+                            atk.subType === 'mf_muxing_ke' ||
+                            atk.type === 'mf_xui_xeng_self' ||
+                            atk.type === 'mf_jinxing_xeng_self' ||
+                            atk.grantsWuXing
+                        ) {
+                            overflowPlanAdj += curOvPts * 420;
+                        }
                     } else if (clsName === 'Itako' && (atk.isBasic || isItakoSkillAction(atk))) {
                         overflowPlanAdj += curOvPts * 220;
                     } else if (clsName === 'Cangaceiro' && !isHealAction) {
@@ -4039,8 +4080,12 @@ function executeEnemyAI(enemy) {
         } else if (enemy.class === 'Mage' || enemy.class === 'Archer') {
             if (d >= 2 && d <= 4) stepScore += 380;
             else if (d <= 1) stepScore -= 420;
-        } else if (enemy.class === 'Lancer' || enemy.class === 'Monk' || enemy.class === 'MagicFencer' || isHyoiGattaiActive(enemy)) {
+        } else if (enemy.class === 'Lancer' || enemy.class === 'Monk' || isHyoiGattaiActive(enemy)) {
             stepScore += (currentDist - d) * 200;
+        } else if (enemy.class === 'MagicFencer') {
+            const hasWx = typeof getUnitWuXingType === 'function' ? Boolean(getUnitWuXingType(enemy)) : false;
+            stepScore += (currentDist - d) * (hasWx ? 240 : 160);
+            if (!hasWx && d >= 1 && d <= 4) stepScore += 220;
         }
 
         if (['Knight', 'Fighter', 'Lancer', 'Monk'].includes(enemy.class)) {
