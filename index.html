@@ -1222,6 +1222,43 @@
         </div>
     </div>
 
+    <!-- Hero Creation Modal [HERO-01] -->
+    <div id="hero-creation-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[75] flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="bg-[#121722] border border-amber-500/60 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-[#1e2637] bg-[#0c0f17]">
+                <h2 class="font-bold text-base text-amber-400 title-font">Welcome — Create Your Hero</h2>
+                <p class="text-xs text-slate-400">Customize your main character. Your Hero has no fatigue and always leads your Main Formation.</p>
+            </div>
+            <div id="hero-creation-body" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 bg-[#0e121b] space-y-3 text-xs"></div>
+            <div class="px-5 py-3 border-t border-[#1e2637] bg-[#0c0f17] flex justify-end">
+                <button type="button" onclick="confirmHeroCreation()" class="px-5 py-2 bg-amber-600 hover:bg-amber-500 rounded-lg font-bold text-xs text-white border border-amber-400/50 shadow transition">Create Hero &amp; Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tutorial & Onboarding Modal [HERO-01] -->
+    <div id="hero-onboarding-modal" onclick="if(event.target===this)closeHeroOnboardingModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[85] flex items-center justify-center p-4 hidden">
+        <div class="bg-[#121722] border border-amber-500/60 rounded-2xl w-full max-w-md flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-[#1e2637] bg-[#0c0f17] flex items-center justify-between gap-2">
+                <h2 id="tutorial-modal-title" class="font-bold text-base text-amber-400 title-font">Welcome to the Roster</h2>
+                <button type="button" onclick="closeHeroOnboardingModal()" class="text-slate-400 hover:text-slate-200 text-lg font-bold px-2 py-0.5">&times;</button>
+            </div>
+            <div id="tutorial-modal-body" class="p-5 bg-[#0e121b] space-y-3 text-xs text-slate-300 leading-relaxed">
+                <p><strong class="text-amber-300">Your Hero is ready!</strong> As your squad's main protagonist, your Hero never suffers from fatigue, is always deployed in your <strong class="text-sky-300">Main Formation</strong>, and is locked as its <strong class="text-amber-300">Party Leader</strong>.</p>
+                <p>To build out your squad, click the <strong class="text-blue-300">Hire Unit</strong> card right here in the <strong class="text-amber-300">Roster</strong> tab (or in the <strong class="text-amber-300">Shop</strong>) to inspect and recruit additional units using your starting Gold.</p>
+            </div>
+            <div id="tutorial-modal-footer" class="px-5 py-3 border-t border-[#1e2637] bg-[#0c0f17] flex items-center justify-between gap-2">
+                <div id="tutorial-review-nav" class="hidden flex items-center gap-1.5">
+                    <button type="button" onclick="stepTutorialReview(-1)" class="px-2.5 py-1 bg-[#18202e] hover:bg-[#253043] border border-[#2d3a52] rounded-lg text-[11px] font-bold text-amber-300 transition">◀ Prev</button>
+                    <span id="tutorial-review-counter" class="text-[11px] font-mono text-slate-400">1/5</span>
+                    <button type="button" onclick="stepTutorialReview(1)" class="px-2.5 py-1 bg-[#18202e] hover:bg-[#253043] border border-[#2d3a52] rounded-lg text-[11px] font-bold text-amber-300 transition">Next ▶</button>
+                </div>
+                <button type="button" id="tutorial-modal-skip-btn" onclick="skipEntireTutorial()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg font-semibold text-xs text-slate-300 border border-slate-600/60 transition">Skip Tutorial</button>
+                <button type="button" id="tutorial-modal-primary-btn" onclick="closeHeroOnboardingModal()" class="ml-auto px-4 py-1.5 bg-[#1e3a8a] hover:bg-blue-600 rounded-lg font-bold text-xs text-white border border-blue-500/40 shadow transition">Got It</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Hire Hero Modal (3 Recruits: Fighter, Gaucho, Cleric) -->
     <div id="hire-unit-modal" onclick="if(event.target===this)closeHireUnitModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
         <div class="bg-[#121722] border border-[#2d3a52] rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
@@ -1262,7 +1299,7 @@
     </div>
 
     <!-- Generic Confirmation Modal (Sell Items / Reset Game) -->
-    <div id="confirm-action-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div id="confirm-action-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[90] flex items-center justify-center p-4 hidden">
         <div class="bg-[#121722] border border-amber-600/50 rounded-xl p-5 max-w-sm w-full shadow-2xl text-center space-y-4">
             <h3 id="confirm-action-title" class="font-bold text-base text-amber-400 title-font">Confirm Action</h3>
             <p id="confirm-action-text" class="text-xs text-slate-300">Are you sure?</p>
@@ -1976,10 +2013,34 @@
             },
 
         // Tier 2
+            MagicFencer: {
+                name: 'Wuxia',
+                primaryRole: 'physical',
+                secondaryRole: '1',
+                tertiaryRole: 'Melee',
+                classTier: 2,
+                row: ['front', 'back'],
+                desc: 'A hero that controls the power of the zodiac. Can use Amulets to manipulate the signs of units on the field.',
+                allowedWeapons: ['sword_1h', 'sword_2h', 'dagger'],
+                allowedArmor: ['medium', 'heavy'],
+                allowedOffHands: ['bead'],
+                preferredGear: ['gemstone'],
+                requiresAll: [
+                    { class: 'Fighter', level: 2 }
+                ],
+                trait: {
+                    id: 'trait_magic_fencer',
+                    name: 'Wu Xing',
+                    desc: 'When Wu Xing is Creation, multiply elemental weaknesses by X and elemental resistances by Y. When Wu Xing is Destruction, multiply elemental weaknesses by Y and elemental resistances by X (X = ceil(0.75^overflow), Y = 1.5^overflow). Also grants +1 Crit% grad (+1 per Overflow point) at turn start in Destruction, or +1 Resist% grad (+1 per Overflow point) at turn end in Creation.',
+                    effect: 'wu_xing_trait'
+                },
+                mods: { mp: -1, patk: 1 }
+            },
+
             Knight: {
                 name: 'Qurubuti',
                 primaryRole: 'physical',
-                secondaryRole: '1',
+                secondaryRole: '2',
                 tertiaryRole: 'Defender',
                 classTier: 2,
                 row: ['front', 'back'],
@@ -1996,28 +2057,6 @@
                     effect: 'defensive_stance'
                 },
                 mods: { hp: 1, pdef: 1, mdef: -1, speed: -1 }
-            },
-            Monk: {
-                name: 'Monk',
-                primaryRole: 'physical',
-                secondaryRole: '2',
-                tertiaryRole: 'Glass Cannon',
-                classTier: 2,
-                row: ['front'],
-                desc: 'A unit that refines their own body as a weapon.',
-                allowedWeapons: ['claw', 'staff'],
-                allowedArmor: ['light', 'medium'],
-                allowedOffHands: ['bracer', 'bead'],
-                requiresAll: [
-                    { class: 'Fighter', level: 2 },
-                ],
-                trait: {
-                    id: 'trait_monk',
-                    name: 'Adrenaline Rush',
-                    desc: 'Gains +1 P.Atk grad for each 5% lost HP. Equipped staves are considered physical weapons and give P.Atk grads. Overflow effect: increase the bonus by an extra +1 P.Atk grad for each overflow point.',
-                    effect: 'adrenaline_rush'
-                },
-                mods: { pdef: 0, hit: 0, patk: 0, matk: 0, mdef: 0, move: 0, range: 0, hp: 2, mp: -2, vigor: 0, speed: 0, block: 0, crit: 0, evade: 0 }
             },
 
             Lancer: {
@@ -2102,29 +2141,53 @@
 
         // Tier 3
             
-            MagicFencer: {
-                name: 'Wuxia',
+            Monk: {
+                name: 'Monk',
+                primaryRole: 'physical',
+                secondaryRole: '1',
+                tertiaryRole: 'Glass Cannon',
+                classTier: 3,
+                row: ['front'],
+                desc: 'A unit that refines their own body as a weapon.',
+                allowedWeapons: ['claw', 'staff'],
+                allowedArmor: ['light', 'medium'],
+                allowedOffHands: ['bracer', 'bead'],
+                requiresAll: [
+                    { class: 'Fighter', level: 3 },
+                    { class: 'MagicFencer', level: 2 }
+                ],
+                trait: {
+                    id: 'trait_monk',
+                    name: 'Adrenaline Rush',
+                    desc: 'Gains +1 P.Atk grad for each 5% lost HP. Equipped staves are considered physical weapons and give P.Atk grads. Overflow effect: increase the bonus by an extra +1 P.Atk grad for each overflow point.',
+                    effect: 'adrenaline_rush'
+                },
+                mods: { pdef: 0, hit: 0, patk: 0, matk: 0, mdef: 0, move: 0, range: 0, hp: 2, mp: -2, vigor: 0, speed: 0, block: 0, crit: 0, evade: 0 }
+            },
+
+            Hoplite: {
+                name: 'Hoplite',
                 primaryRole: 'physical',
                 secondaryRole: '2',
-                tertiaryRole: 'Melee',
+                tertiaryRole: 'Tank',
                 classTier: 3,
-                row: ['front', 'back'],
-                desc: 'A hero that controls the power of the zodiac. Can use Amulets to manipulate the signs of units on the field.',
-                allowedWeapons: ['sword_1h', 'sword_2h', 'dagger'],
-                allowedArmor: ['medium', 'heavy'],
-                allowedOffHands: ['bead'],
-                preferredGear: ['gemstone'],
+                row: ['front'],
+                desc: 'A heavy phalanx spearman who locks down flank approaches with shield and spear.',
+                allowedWeapons: ['spear', 'sword_1h', 'sword_2h'],
+                allowedArmor: ['heavy'],
+                allowedOffHands: ['shield', 'bracer', 'bead'],
+                preferredGear: ['spear', 'shield'],
                 requiresAll: [
-                    { class: 'Monk', level: 2 },
+                    { class: 'Knight', level: 2 },
                     { class: 'Fighter', level: 3 }
                 ],
                 trait: {
-                    id: 'trait_magic_fencer',
-                    name: 'Wu Xing',
-                    desc: 'When Wu Xing is Creation, multiply elemental weaknesses by X and elemental resistances by Y. When Wu Xing is Destruction, multiply elemental weaknesses by Y and elemental resistances by X (X = ceil(0.75^overflow), Y = 1.5^overflow). Also grants +1 Crit% grad (+1 per Overflow point) at turn start in Destruction, or +1 Resist% grad (+1 per Overflow point) at turn end in Creation.',
-                    effect: 'wu_xing_trait'
+                    id: 'trait_hoplite_phalanx',
+                    name: 'Phalanx',
+                    desc: 'Projects a Zone of Influence across the 3 tiles directly in front of this unit, expanding by 1 tile on each side per Overflow point counted at turn start (3 tiles at 0 Overflow, 5 at 1, 7 at 2) until the start of the next turn. Enemies may stop on an influenced tile, cannot cross through it on the same turn, and may path around it if they have enough Move.',
+                    effect: 'hoplite_phalanx'
                 },
-                mods: { mp: -1, patk: 1 }
+                mods: { hp: 2, speed: -2 }
             },
 
             Shinobi: {
@@ -2199,31 +2262,6 @@
                 mods: { mp: 2, patk: -1, speed: -1 }
             },
 
-            Hoplite: {
-                name: 'Hoplite',
-                primaryRole: 'physical',
-                secondaryRole: '1',
-                tertiaryRole: 'Tank',
-                classTier: 3,
-                row: ['front'],
-                desc: 'A heavy phalanx spearman who locks down flank approaches with shield and spear.',
-                allowedWeapons: ['spear', 'sword_1h', 'sword_2h'],
-                allowedArmor: ['heavy'],
-                allowedOffHands: ['shield', 'bracer', 'bead'],
-                preferredGear: ['spear', 'shield'],
-                requiresAll: [
-                    { class: 'Knight', level: 2 },
-                    { class: 'Fighter', level: 3 }
-                ],
-                trait: {
-                    id: 'trait_hoplite_phalanx',
-                    name: 'Phalanx',
-                    desc: 'Projects a Zone of Influence across the 3 tiles directly in front of this unit, expanding by 1 tile on each side per Overflow point counted at turn start (3 tiles at 0 Overflow, 5 at 1, 7 at 2) until the start of the next turn. Enemies may stop on an influenced tile, cannot cross through it on the same turn, and may path around it if they have enough Move.',
-                    effect: 'hoplite_phalanx'
-                },
-                mods: { hp: 2, speed: -2 }
-            },
-
             Itako: {
                 name: 'Itako',
                 primaryRole: 'magic',
@@ -2254,7 +2292,7 @@
             Berserker: {
                 name: 'Berserkr',
                 primaryRole: 'physical',
-                secondaryRole: 'physical',
+                secondaryRole: 2,
                 tertiaryRole: 'Damage',
                 classTier: 4,
                 row: ['front'],
@@ -2263,8 +2301,8 @@
                 allowedArmor: ['heavy'],
                 allowedOffHands: ['bracer'],
                 requiresAll: [
-                    { class: 'MagicFencer', level: 2 },
-                    { class: 'Monk', level: 3 },
+                    { class: 'Monk', level: 2 },
+                    { class: 'MagicFencer', level: 3 },
                     { class: 'Fighter', level: 4 }
                 ],
                 trait: {
@@ -2841,28 +2879,30 @@
             Fighter:        { male: true, female: true, neutral: true },
             Gaucho:         { male: true, female: true, neutral: true },
             Cleric:         { male: true, female: true, neutral: true },
+            MagicFencer:    { male: true, female: true, neutral: true },
             Knight:         { male: true, female: true, neutral: true },
-            Monk:           { male: true, female: true, neutral: true },
             Lancer:         { male: true, female: true, neutral: true },
             Archer:         { male: true, female: true, neutral: true },
             Mage:           { male: true, female: true, neutral: true },
             PlagueDoctor:   { male: true, female: true, neutral: true },
+            Monk:           { male: true, female: true, neutral: true },
             Hoplite:        { male: true, female: true, neutral: true },
-            MagicFencer:    { male: true, female: true, neutral: true }
+            Shinobi:        { male: true, female: true, neutral: true }
         };
 
         const READY_SPRITE_CLASSES = {
             Fighter:        { male: true, female: true, neutral: true },
             Gaucho:         { male: true, female: true, neutral: true },
             Cleric:         { male: true, female: true, neutral: true },
+            MagicFencer:    { male: true, female: true, neutral: true },
             Knight:         { male: true, female: true, neutral: true },
-            Monk:           { male: true, female: true, neutral: true },
             Lancer:         { male: true, female: true, neutral: true },
             Archer:         { male: true, female: true, neutral: true },
             Mage:           { male: true, female: true, neutral: true },
             PlagueDoctor:   { male: true, female: true, neutral: true },
+            Monk:           { male: true, female: true, neutral: true },
             Hoplite:        { male: true, female: true, neutral: true },
-            MagicFencer:    { male: true, female: true, neutral: true }
+            Shinobi:        { male: true, female: true, neutral: true }
         };
 
         function isCharacterAssetReady(registryMap, classKey, genderKey = 'neutral') {
@@ -3016,13 +3056,14 @@
                 female:  { scaleG: 0.80, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: 0.00 },
                 neutral: { scaleG: 0.80, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: 0.00 }
             },
+            MagicFencer: {
+                male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
+                female:  { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
+                neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
+
+            },
             Knight: {
                 male:    { scaleG: 0.80, aspectG: 1.00, centerOffsetX: 0.00, centerOffsetY: -0.10 },
-                female:  { scaleG: 0.80, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: 0.00 },
-                neutral: { scaleG: 0.80, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: 0.00 }
-            },
-            Monk: {
-                male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.15 },
                 female:  { scaleG: 0.80, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: 0.00 },
                 neutral: { scaleG: 0.80, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: 0.00 }
             },
@@ -3049,6 +3090,12 @@
                 neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
             },
 
+            Monk: {
+                male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.15 },
+                female:  { scaleG: 0.80, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: 0.00 },
+                neutral: { scaleG: 0.80, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: 0.00 }
+            },
+
             Hoplite: {
                 male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
                 female:  { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
@@ -3056,7 +3103,7 @@
 
             },
 
-            MagicFencer: {
+            Shinobi: {
                 male:    { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
                 female:  { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 },
                 neutral: { scaleG: 0.70, aspectG: 1.10, centerOffsetX: 0.00, centerOffsetY: -0.20 }
@@ -10260,7 +10307,7 @@
             } else if (unit.faction === 'south_ai') {
                 gameState.southAiUnits = (gameState.southAiUnits || []).filter(u => u.id !== unit.id);
             } else {
-                unit.fatigue = 0;
+                unit.fatigue = unit.isHero ? 5 : 0;
                 unit.isDeployed = false;
             }
 
@@ -14271,6 +14318,367 @@
             requestAnimationFrame(stepFrame);
         }
 
+        let heroCreationDraft = null;
+
+        function openHeroCreationModal() {
+            const starterClasses = ['Fighter', 'Gaucho', 'Cleric'];
+            const defaultClass = 'Fighter';
+            heroCreationDraft = {
+                name: generateCharacterFullName(),
+                background: generateCharacterBackground(),
+                gender: 'Female', // Order: Female, Male, Neutral
+                zodiac: getRandomZodiac(),
+                mainHand: 'Left', // Default: Left
+                starterClass: defaultClass,
+                loadoutIdx: 0,
+                race: 'Human'
+            };
+            renderHeroCreationModal();
+            const modal = document.getElementById('hero-creation-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function updateHeroCreationField(field, value) {
+            if (!heroCreationDraft) return;
+            if (field === 'loadoutIdx') {
+                heroCreationDraft.loadoutIdx = Math.max(0, parseInt(value, 10) || 0);
+            } else if (field === 'starterClass') {
+                heroCreationDraft.starterClass = value;
+                heroCreationDraft.loadoutIdx = 0;
+            } else {
+                heroCreationDraft[field] = value;
+            }
+            renderHeroCreationModal();
+        }
+
+        function randomizeHeroCreationField(field) {
+            if (!heroCreationDraft) return;
+            if (field === 'name') heroCreationDraft.name = generateCharacterFullName();
+            if (field === 'background') heroCreationDraft.background = generateCharacterBackground();
+            renderHeroCreationModal();
+        }
+
+        function renderHeroCreationModal() {
+            const bodyEl = document.getElementById('hero-creation-body');
+            if (!bodyEl || !heroCreationDraft) return;
+            const d = heroCreationDraft;
+            const starterClasses = ['Fighter', 'Gaucho', 'Cleric'];
+            const loadouts = STARTER_CLASS_LOADOUTS[d.starterClass] || [];
+            const selectedLoadout = loadouts[d.loadoutIdx] || loadouts[0];
+            const zodiacPreviewHtml = '';
+
+            const starterClsDef = CLASSES[d.starterClass] || {};
+            const clsModsEntries = Object.entries(starterClsDef.mods || {}).filter(([, val]) => typeof val === 'number' && val !== 0);
+            const clsStatChangesHtml = clsModsEntries.length > 0
+                ? `<div class="flex flex-wrap gap-1 pt-0.5 text-[10px] font-mono">${clsModsEntries.map(([statKey, val]) => {
+                    const label = BUFF_STAT_LABELS[statKey] || statKey.toUpperCase();
+                    const isPos = val > 0;
+                    const arrows = (isPos ? '▲' : '▼').repeat(Math.min(4, Math.abs(val)));
+                    return `<span class="px-1.5 py-0.5 rounded bg-[#121722] border border-[#1e2637] ${isPos ? 'text-emerald-400' : 'text-rose-400'} font-bold">${label} ${isPos ? `+${val}` : val} ${arrows}</span>`;
+                }).join('')}</div>`
+                : `<div class="text-[10px] font-mono text-slate-400 pt-0.5">No class stat shifts</div>`;
+
+            bodyEl.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <label class="font-semibold text-slate-300">Hero Name</label>
+                            <button type="button" onclick="randomizeHeroCreationField('name')" class="px-2 py-0.5 bg-[#121722] hover:bg-[#253043] border border-[#2d3a52] rounded text-amber-300">🎲</button>
+                        </div>
+                        <input type="text" maxlength="50" value="${String(d.name || '').replace(/"/g, '&quot;')}" oninput="heroCreationDraft.name=this.value.slice(0,50)" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-2.5 py-1.5 text-slate-100 focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
+                        <label class="block font-semibold text-slate-300">Starter Race</label>
+                        <select onchange="updateHeroCreationField('race', this.value)" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-2.5 py-1.5 text-slate-100">
+                            <option value="Human" selected>Human</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="font-semibold text-slate-300">Background</label>
+                        <button type="button" onclick="randomizeHeroCreationField('background')" class="px-2 py-0.5 bg-[#121722] hover:bg-[#253043] border border-[#2d3a52] rounded text-amber-300">🎲</button>
+                    </div>
+                    <textarea rows="2" oninput="heroCreationDraft.background=this.value" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-2.5 py-1.5 text-slate-100 focus:outline-none focus:border-amber-500">${String(d.background || '')}</textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
+                        <label class="block font-semibold text-slate-300">Gender</label>
+                        <select onchange="updateHeroCreationField('gender', this.value)" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-2.5 py-1.5 text-slate-100">
+                            ${['Female', 'Male', 'Neutral'].map(g => `<option value="${g}" ${d.gender === g ? 'selected' : ''}>${g}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
+                        <label class="block font-semibold text-slate-300">Zodiac Sign</label>
+                        <select onchange="updateHeroCreationField('zodiac', this.value)" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-2.5 py-1.5 text-slate-100">
+                            ${Object.entries(ZODIAC_SIGNS).map(([zKey, zDef]) => {
+                                const rEl = ELEMENTS[zDef.resist];
+                                const wEl = ELEMENTS[zDef.weak];
+                                const affText = rEl && wEl ? ` ${rEl.icon}▲ ${wEl.icon}▼` : '';
+                                return `<option value="${zKey}" ${d.zodiac === zKey ? 'selected' : ''}>${zDef.icon} ${zDef.name}${affText}</option>`;
+                            }).join('')}
+                        </select>
+                    </div>
+
+                    <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
+                        <label class="block font-semibold text-slate-300">Dominant Hand</label>
+                        <select onchange="updateHeroCreationField('mainHand', this.value)" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-2.5 py-1.5 text-slate-100">
+                            ${['Left', 'Right'].map(h => `<option value="${h}" ${d.mainHand === h ? 'selected' : ''}>${h}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
+                        <label class="block font-semibold text-slate-300">Starter Class</label>
+                        <select onchange="updateHeroCreationField('starterClass', this.value)" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-2.5 py-1.5 text-slate-100">
+                            ${starterClasses.map(cKey => `<option value="${cKey}" ${d.starterClass === cKey ? 'selected' : ''}>${CLASSES[cKey]?.name || cKey}</option>`).join('')}
+                        </select>
+                        ${clsStatChangesHtml}
+                        <p class="text-[11px] text-slate-400">${CLASSES[d.starterClass]?.desc || ''}</p>
+                    </div>
+
+                    <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-1.5">
+                        <label class="block font-semibold text-slate-300">Starting Loadout</label>
+                        <select onchange="updateHeroCreationField('loadoutIdx', this.value)" class="w-full bg-[#121722] border border-[#2d3a52] rounded-lg px-2.5 py-1.5 text-slate-100">
+                            ${loadouts.map((ld, idx) => `<option value="${idx}" ${d.loadoutIdx === idx ? 'selected' : ''}>${ld.name}</option>`).join('')}
+                        </select>
+                        <p class="text-[11px] text-slate-400">${selectedLoadout ? selectedLoadout.desc : ''}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function confirmHeroCreation() {
+            if (!heroCreationDraft) return;
+            const d = heroCreationDraft;
+            const clsKey = d.starterClass || 'Fighter';
+            const affinity = CLASS_ARCHETYPE_BIASES[clsKey] || CLASSES[clsKey]?.primaryRole || 'physical';
+            const loadouts = STARTER_CLASS_LOADOUTS[clsKey] || [];
+            const chosenLoadout = loadouts[d.loadoutIdx] || loadouts[0] || {};
+
+            const hero = rollCharacterWithClass(clsKey, affinity, {
+                mainHand: chosenLoadout.mainHand || '',
+                offHands: chosenLoadout.offHands || [],
+                armor: chosenLoadout.armor || ''
+            });
+            hero.isHero = true;
+            hero.name = (d.name || '').trim().slice(0, 50) || generateCharacterFullName();
+            hero.background = (d.background || '').trim() || generateCharacterBackground();
+            hero.gender = ['Female', 'Male', 'Neutral'].includes(d.gender) ? d.gender : 'Female';
+            hero.zodiac = ZODIAC_SIGNS[d.zodiac] ? d.zodiac : getRandomZodiac();
+            hero.mainHand = d.mainHand === 'Right' ? 'Right' : 'Left';
+            hero.race = 'Human';
+            hero.fatigue = 5;
+            hero.isDeployed = true;
+
+            const st = computeCharacterStats(hero);
+            hero.hpCurrent = st.hp;
+            hero.mpCurrent = st.mp;
+
+            gameState.roster = [hero];
+            [3, 4, 5].forEach(sz => {
+                gameState.formationsBySize[sz].main = [{
+                    charId: hero.id,
+                    row: 0,
+                    col: 1,
+                    facing: 'N',
+                    isLeader: true
+                }];
+            });
+
+            heroCreationDraft = null;
+            document.getElementById('hero-creation-modal')?.classList.add('hidden');
+            autoSavePrepState('hero_created');
+            switchTab('roster');
+            renderRoster();
+            showTutorialModalOnce('roster_hire');
+            logMessage(`Created Hero ${hero.name} (${CLASSES[clsKey]?.name || clsKey})!`);
+        }
+
+        const TUTORIAL_STEPS = [
+            {
+                id: 'roster_hire',
+                title: '1. Recruiting Your Squad',
+                paragraphs: [
+                    '<strong class="text-amber-300">Your Hero is ready!</strong> As your squad\'s main protagonist, your Hero never suffers from fatigue, is always deployed in your <strong class="text-sky-300">Main Formation</strong>, and is locked as its <strong class="text-amber-300">Party Leader</strong>.',
+                    '<strong class="text-amber-300">Formation</strong>, <strong class="text-amber-300">Shop</strong>, and <strong class="text-amber-300">Stash</strong> are currently locked. Click the <strong class="text-blue-300">Hire Unit</strong> card right here in the <strong class="text-amber-300">Roster</strong> tab to recruit additional units until you have <strong>3 units</strong>.'
+                ]
+            },
+            {
+                id: 'go_to_formation',
+                title: '2. Squad Ready — Formation, Shop & Stash Unlocked!',
+                paragraphs: [
+                    'You now have <strong class="text-emerald-300">3 units</strong> in your roster, unlocking <strong class="text-amber-300">Formation</strong>, <strong class="text-amber-300">Shop</strong>, and <strong class="text-amber-300">Stash</strong>!',
+                    'Open the <strong class="text-amber-300">Units ▼</strong> menu in the top bar and select <strong class="text-amber-300">Formation</strong> to arrange your squad before entering battle.'
+                ],
+                ctaLabel: 'Go to Formation',
+                ctaAction: () => {
+                    closeHeroOnboardingModal();
+                    switchTab('formation');
+                }
+            },
+            {
+                id: 'build_formation',
+                title: '3. Building Your Formation',
+                paragraphs: [
+                    'Select a unit from your <strong class="text-amber-300">Player Roster Units</strong> below and tap or drag them onto the <strong class="text-sky-300">2×3 Deployment Grid</strong> (Front Line or Back Line).',
+                    'Set each unit\'s starting facing direction (<strong class="text-amber-300">N / E / S / W</strong>), place <strong class="text-emerald-300">3 units</strong> in your Main Formation, and click <strong class="text-amber-300">Save Formation</strong> to unlock the <strong class="text-amber-300">Colosseum</strong>.'
+                ]
+            },
+            {
+                id: 'colosseum_unlocked',
+                title: '4. Colosseum Unlocked!',
+                paragraphs: [
+                    'Your formation is complete and the <strong class="text-amber-300">Colosseum</strong> is now unlocked!',
+                    'Open the <strong class="text-amber-300">Colosseum ▼</strong> menu in the top bar and choose <strong class="text-amber-300">Fight</strong> to configure your first battle and deploy your squad.'
+                ],
+                ctaLabel: 'Go to Colosseum',
+                ctaAction: () => {
+                    closeHeroOnboardingModal();
+                    openColosseumSection('fight');
+                }
+            },
+            {
+                id: 'coupons_guide',
+                title: '5. Gear Coupons & Shop Unlocks',
+                paragraphs: [
+                    '<strong class="text-amber-300">Congratulations on your first victory!</strong> Winning battles awards <strong class="text-emerald-300">Gear Coupons</strong> rolled from defeated enemies.',
+                    'Open <strong class="text-amber-300">Item ▼ → Stash</strong> (under <em>Others → Gear Coupons</em>) to redeem a coupon for any weapon, armor, off-hand, or accessory of that level. Redeeming a locked item also <strong class="text-sky-300">unlocks it in the Shop</strong>, and you can exchange coupons up (2:1) or split them down (1:2)!'
+                ],
+                ctaLabel: 'Open Stash',
+                ctaAction: () => {
+                    closeHeroOnboardingModal();
+                    switchTab('stash');
+                }
+            }
+        ];
+
+        let tutorialReviewIndex = -1;
+
+        function isFormationUnlocked() {
+            if (!gameState) return false;
+            if (gameState.tutorialSkipped || gameState.formationUnlocked === true) return true;
+            if ((gameState.roster || []).length >= DEFAULT_FORMATION_PARTY_SIZE) {
+                gameState.formationUnlocked = true;
+                return true;
+            }
+            return false;
+        }
+
+        function isItemMenuUnlocked() {
+            if (!gameState) return false;
+            if (gameState.tutorialSkipped || gameState.itemMenuUnlocked === true) return true;
+            if ((gameState.roster || []).length >= DEFAULT_FORMATION_PARTY_SIZE) {
+                gameState.itemMenuUnlocked = true;
+                return true;
+            }
+            return false;
+        }
+
+        function isColosseumUnlocked() {
+            if (!gameState) return false;
+            if (gameState.tutorialSkipped || gameState.colosseumUnlocked === true) return true;
+            const mainForm = Array.isArray(gameState.formationsBySize?.[3]?.main)
+                ? gameState.formationsBySize[3].main
+                : [];
+            if (mainForm.length >= DEFAULT_FORMATION_PARTY_SIZE) {
+                gameState.colosseumUnlocked = true;
+                return true;
+            }
+            return false;
+        }
+
+        function skipEntireTutorial() {
+            if (!gameState) return;
+            gameState.tutorialSkipped = true;
+            gameState.formationUnlocked = true;
+            gameState.itemMenuUnlocked = true;
+            gameState.colosseumUnlocked = true;
+            if (!gameState.tutorialsSeen || typeof gameState.tutorialsSeen !== 'object') {
+                gameState.tutorialsSeen = {};
+            }
+            TUTORIAL_STEPS.forEach(step => {
+                gameState.tutorialsSeen[step.id] = true;
+            });
+            closeHeroOnboardingModal();
+            autoSavePrepState('skip_tutorial');
+            syncPrepNavMenuHighlights(gameState.activeTab || 'roster');
+            logMessage('Tutorial skipped — Formation, Shop, Stash, and Colosseum are now unlocked.');
+        }
+
+        function renderTutorialModalContent(stepObj, isReviewMode = false) {
+            if (!stepObj) return;
+            const titleEl = document.getElementById('tutorial-modal-title');
+            const bodyEl = document.getElementById('tutorial-modal-body');
+            const navWrap = document.getElementById('tutorial-review-nav');
+            const counterEl = document.getElementById('tutorial-review-counter');
+            const skipBtn = document.getElementById('tutorial-modal-skip-btn');
+            const primaryBtn = document.getElementById('tutorial-modal-primary-btn');
+
+            if (titleEl) titleEl.innerText = stepObj.title;
+            if (bodyEl) {
+                bodyEl.innerHTML = stepObj.paragraphs.map(p => `<p>${p}</p>`).join('');
+            }
+            if (navWrap) {
+                navWrap.classList.toggle('hidden', !isReviewMode);
+            }
+            if (skipBtn) {
+                skipBtn.classList.toggle('hidden', isReviewMode);
+            }
+            if (counterEl && isReviewMode) {
+                counterEl.innerText = `${tutorialReviewIndex + 1}/${TUTORIAL_STEPS.length}`;
+            }
+            if (primaryBtn) {
+                if (!isReviewMode && stepObj.ctaLabel && typeof stepObj.ctaAction === 'function') {
+                    primaryBtn.innerText = stepObj.ctaLabel;
+                    primaryBtn.onclick = stepObj.ctaAction;
+                } else {
+                    primaryBtn.innerText = isReviewMode ? 'Close' : 'Got It';
+                    primaryBtn.onclick = closeHeroOnboardingModal;
+                }
+            }
+        }
+
+        function showTutorialModalOnce(stepId) {
+            if (!gameState || gameState.tutorialSkipped) return false;
+            if (!gameState.tutorialsSeen || typeof gameState.tutorialsSeen !== 'object') {
+                gameState.tutorialsSeen = {};
+            }
+            if (gameState.tutorialsSeen[stepId]) return false;
+
+            const stepObj = TUTORIAL_STEPS.find(s => s.id === stepId);
+            if (!stepObj) return false;
+
+            gameState.tutorialsSeen[stepId] = true;
+            tutorialReviewIndex = -1;
+            renderTutorialModalContent(stepObj, false);
+            document.getElementById('hero-onboarding-modal')?.classList.remove('hidden');
+            return true;
+        }
+
+        function openTutorialReviewModal(startIdx = 0) {
+            tutorialReviewIndex = Math.max(0, Math.min(TUTORIAL_STEPS.length - 1, startIdx));
+            renderTutorialModalContent(TUTORIAL_STEPS[tutorialReviewIndex], true);
+            document.getElementById('hero-onboarding-modal')?.classList.remove('hidden');
+        }
+
+        function stepTutorialReview(delta) {
+            if (tutorialReviewIndex < 0) tutorialReviewIndex = 0;
+            const len = TUTORIAL_STEPS.length;
+            tutorialReviewIndex = (tutorialReviewIndex + delta + len) % len;
+            renderTutorialModalContent(TUTORIAL_STEPS[tutorialReviewIndex], true);
+        }
+
+        function closeHeroOnboardingModal() {
+            tutorialReviewIndex = -1;
+            document.getElementById('hero-onboarding-modal')?.classList.add('hidden');
+        }
+
         function initNewGame() {
             pendingHireCandidates = [];
             hireCandidateDetailTabs = {};
@@ -14289,6 +14697,11 @@
             };
             gameState.activeFormationSize = DEFAULT_FORMATION_PARTY_SIZE;
             gameState.activeFormationType = 'main';
+            gameState.formationUnlocked = false;
+            gameState.itemMenuUnlocked = false;
+            gameState.colosseumUnlocked = false;
+            gameState.tutorialSkipped = false;
+            gameState.tutorialsSeen = {};
             gameState.phase = 'prep';
             
             // Shuffle ['physical', 'support', 'magic'] so the first 3 recruits get one of each
@@ -14301,7 +14714,8 @@
 
             updateBanner();
             renderRoster();
-            logMessage(`New game initialized. Recruit up to ${MAX_ROSTER_SIZE} squad units using your starting gold!`);
+            openHeroCreationModal();
+            logMessage(`New game initialized. Create your Hero to begin!`);
         }
 
         // --- 2B. Save, Quick Save, Import & Export Persistence ---
@@ -14864,6 +15278,10 @@
         function applyPostBattleFatigue() {
             const formedIds = new Set(getActiveFormationUnitIds());
             gameState.roster.forEach(char => {
+                if (char.isHero) {
+                    char.fatigue = 5;
+                    return;
+                }
                 if (formedIds.has(char.id)) {
                     char.fatigue = Math.max(0, char.fatigue - 1);
                 } else {
@@ -15709,6 +16127,12 @@
             autoSavePrepState('recruit');
             refreshActivePrepTabViews();
             logMessage(`Successfully recruited ${unit.name} (${CLASSES[unit.class]?.name || unit.class}) with ${chosen.name} for ${cost}G!`);
+            if ((gameState.roster || []).length >= 3) {
+                gameState.formationUnlocked = true;
+                gameState.itemMenuUnlocked = true;
+                syncPrepNavMenuHighlights(gameState.activeTab || 'roster');
+                showTutorialModalOnce('go_to_formation');
+            }
         }
 
         function renderHireUnitModal() {
@@ -16603,7 +17027,22 @@
             if (typeof syncPrepNavMenuHighlights === 'function') {
                 syncPrepNavMenuHighlights(tabKey);
             }
-            if (tabKey === 'formation') renderFormationTab();
+            if (tabKey === 'formation' && !isFormationUnlocked()) {
+                showModal("Formation Locked", "Recruit at least 3 units in your Roster (or skip the tutorial) to unlock the Formation tab.");
+                return;
+            }
+            if ((tabKey === 'shop' || tabKey === 'stash') && !isItemMenuUnlocked()) {
+                showModal("Shop & Stash Locked", "Recruit at least 3 units in your Roster (or skip the tutorial) to unlock Shop and Stash.");
+                return;
+            }
+            if (tabKey === 'coloseum' && !isColosseumUnlocked()) {
+                showModal("Colosseum Locked", "Complete and save your Main Formation (at least 3 units with a Party Leader) in the Formation tab to unlock the Colosseum.");
+                return;
+            }
+            if (tabKey === 'formation') {
+                renderFormationTab();
+                showTutorialModalOnce('build_formation');
+            }
             if (tabKey === 'stash') renderStashTab();
             if (tabKey === 'shop') renderShopTab();
             if (tabKey === 'coloseum') renderColoseumTab();
@@ -16620,6 +17059,16 @@
 
         function togglePrepNavMenu(e, groupKey) {
             if (e) e.stopPropagation();
+            if (groupKey === 'item' && !isItemMenuUnlocked()) {
+                closeAllPrepNavMenus();
+                showModal("Shop & Stash Locked", "Recruit at least 3 units in your Roster (or skip the tutorial) to unlock Shop and Stash.");
+                return;
+            }
+            if (groupKey === 'colosseum' && !isColosseumUnlocked()) {
+                closeAllPrepNavMenus();
+                showModal("Colosseum Locked", "Complete and save your Main Formation (at least 3 units with a Party Leader) in the Formation tab to unlock the Colosseum.");
+                return;
+            }
             const targetDrop = document.getElementById(`prep-menu-drop-${groupKey}`);
             const wasHidden = targetDrop ? targetDrop.classList.contains('hidden') : true;
             closeAllPrepNavMenus();
@@ -16638,13 +17087,38 @@
             };
             const activeGroup = groupByTab[activeKey] || 'units';
 
+            const formLocked = !isFormationUnlocked();
+            const itemLocked = !isItemMenuUnlocked();
+            const colLocked = !isColosseumUnlocked();
             ['units', 'item', 'colosseum'].forEach(grp => {
                 const btn = document.getElementById(`prep-menu-btn-${grp}`);
                 if (!btn) return;
+                if (grp === 'item' && itemLocked) {
+                    btn.innerHTML = '<span>🔒 Item</span>';
+                    btn.className = 'px-2.5 sm:px-3.5 py-1 rounded-xl text-xs font-semibold bg-[#121722] border border-[#1e2637] text-slate-500 opacity-65 cursor-not-allowed transition flex items-center gap-1.5';
+                    return;
+                }
+                if (grp === 'item') {
+                    btn.innerHTML = '<span>Item</span><span class="text-[10px]">▼</span>';
+                }
+                if (grp === 'colosseum' && colLocked) {
+                    btn.innerHTML = '<span>🔒 Colosseum</span>';
+                    btn.className = 'px-2.5 sm:px-3.5 py-1 rounded-xl text-xs font-semibold bg-[#121722] border border-[#1e2637] text-slate-500 opacity-65 cursor-not-allowed transition flex items-center gap-1.5';
+                    return;
+                }
+                if (grp === 'colosseum') {
+                    btn.innerHTML = '<span>Colosseum</span><span class="text-[10px]">▼</span>';
+                }
                 btn.className = grp === activeGroup
-                    ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#18202e] hover:bg-[#253043] border border-amber-500/70 text-amber-400 transition flex items-center gap-1.5 shadow'
-                    : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#18202e] hover:bg-[#253043] border border-[#2d3a52] text-slate-300 transition flex items-center gap-1.5 shadow';
+                    ? 'px-2.5 sm:px-3.5 py-1 rounded-xl text-xs font-bold bg-[#18202e] hover:bg-[#253043] border border-amber-500/70 text-amber-400 transition flex items-center gap-1.5 shadow'
+                    : 'px-2.5 sm:px-3.5 py-1 rounded-xl text-xs font-semibold bg-[#18202e] hover:bg-[#253043] border border-[#2d3a52] text-slate-300 transition flex items-center gap-1.5 shadow';
             });
+
+            const formMenuBtn = document.getElementById('tab-btn-formation');
+            if (formMenuBtn) {
+                formMenuBtn.innerText = formLocked ? '🔒 Formation' : 'Formation';
+                formMenuBtn.classList.toggle('opacity-50', formLocked);
+            }
 
             const itemHighlights = [
                 { id: 'tab-btn-roster', active: activeKey === 'roster' },
@@ -16664,6 +17138,10 @@
         }
 
         function openColosseumSection(subTabKey) {
+            if (!isColosseumUnlocked()) {
+                showModal("Colosseum Locked", "Complete and save your Main Formation (at least 3 units with a Party Leader) in the Formation tab to unlock the Colosseum.");
+                return;
+            }
             activeColoseumSubTab = subTabKey === 'spectate' ? 'spectate' : 'fight';
             switchTab('coloseum');
         }
@@ -18230,7 +18708,17 @@
             const container = document.getElementById('compendium-list');
             if (!container) return;
 
-            container.innerHTML = COMPENDIUM_ENTRIES.map(entry => {
+            const tutorialBannerHtml = `
+                <div class="bg-[#18202e] border border-amber-500/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div class="font-bold text-xs text-amber-400 title-font">Interactive Tutorial Walkthrough</div>
+                        <div class="text-[11px] text-slate-400">Review the step-by-step onboarding guides for recruiting, formations, and the Colosseum.</div>
+                    </div>
+                    <button type="button" onclick="openTutorialReviewModal(0)" class="px-3 py-1.5 bg-[#1e3a8a] hover:bg-blue-600 text-xs font-bold rounded-lg text-white border border-blue-500/40 shadow transition shrink-0">Review Tutorials</button>
+                </div>
+            `;
+
+            container.innerHTML = tutorialBannerHtml + COMPENDIUM_ENTRIES.map(entry => {
                 const isOpen = Boolean(compendiumCardStates[entry.id]);
                 const bulletsHtml = entry.bullets.map(line => `
                     <li class="leading-relaxed text-slate-300">${line}</li>
@@ -22491,7 +22979,19 @@
 
             if (!container) return;
             if (gameState.roster.length === 0) {
-                container.innerHTML = '<div class="col-span-3 text-center py-8 text-slate-500 italic text-sm">No units in roster. Recruit your first hero above!</div>';
+                const emptyHireCost = getNextRecruitCost();
+                const canHireEmpty = gameState.gold >= emptyHireCost;
+                container.innerHTML = `
+                    <div class="col-span-3 bg-[#18202e] border border-dashed border-[#2d3a52] hover:border-amber-500/60 rounded-xl p-6 flex flex-col items-center justify-center text-center space-y-3 shadow-md transition">
+                        <div class="space-y-1">
+                            <h4 class="font-bold text-sm text-amber-400 title-font">No Units in Roster — Hire Unit</h4>
+                            <p class="text-xs text-slate-400">Your roster is currently empty (<span class="font-mono text-slate-300">0/${MAX_ROSTER_SIZE}</span>). Recruit a hero to begin!</p>
+                        </div>
+                        <button type="button" onclick="rollNewCharacter()" ${!canHireEmpty ? 'disabled' : ''} class="px-4 py-2 bg-[#1e3a8a] hover:bg-blue-600 disabled:bg-slate-800 disabled:text-slate-500 disabled:border-slate-700/50 disabled:cursor-not-allowed text-xs font-bold rounded-lg shadow transition border border-blue-500/40 text-white">
+                            Hire Unit (${emptyHireCost}G)
+                        </button>
+                    </div>
+                `;
                 return;
             }
 
@@ -23105,6 +23605,7 @@
             }
 
             const validRosterIds = new Set((gameState.roster || []).map(c => c.id));
+            const heroUnit = (gameState.roster || []).find(c => c && c.isHero) || null;
             [3, 4, 5].forEach(sz => {
                 if (!gameState.formationsBySize[sz] || typeof gameState.formationsBySize[sz] !== 'object') {
                     gameState.formationsBySize[sz] = { main: [], backup: [] };
@@ -23114,7 +23615,7 @@
                         ? gameState.formationsBySize[sz][fType]
                         : [];
                     const seen = new Set();
-                    gameState.formationsBySize[sz][fType] = rawList
+                    let list = rawList
                         .filter(slot => slot && validRosterIds.has(slot.charId) && !seen.has(slot.charId) && seen.add(slot.charId))
                         .slice(0, sz)
                         .map(slot => ({
@@ -23124,6 +23625,25 @@
                             facing: slot.facing || 'N',
                             isLeader: Boolean(slot.isLeader)
                         }));
+
+                    if (fType === 'main' && heroUnit) {
+                        if (!list.some(s => s.charId === heroUnit.id)) {
+                            const taken = new Set(list.map(s => `${s.row},${s.col}`));
+                            let freePos = { row: 0, col: 1 };
+                            for (let r = 0; r < 2; r++) {
+                                for (let c = 0; c < 3; c++) {
+                                    if (!taken.has(`${r},${c}`)) {
+                                        freePos = { row: r, col: c };
+                                        break;
+                                    }
+                                }
+                            }
+                            if (list.length >= sz) list.pop();
+                            list.unshift({ charId: heroUnit.id, row: freePos.row, col: freePos.col, facing: 'N', isLeader: true });
+                        }
+                        list = list.map(s => ({ ...s, isLeader: s.charId === heroUnit.id }));
+                    }
+                    gameState.formationsBySize[sz][fType] = list;
                 });
             });
             return gameState.formationsBySize;
@@ -23178,6 +23698,13 @@
 
         function setFormationLeader(e, charId) {
             if (e) e.stopPropagation();
+            if (gameState.activeFormationType !== 'backup') {
+                const heroUnit = (gameState.roster || []).find(c => c && c.isHero);
+                if (heroUnit && charId !== heroUnit.id) {
+                    showModal("Main Formation Leader", `${heroUnit.name} is locked as Party Leader in the Main Formation.`);
+                    return;
+                }
+            }
             const formation = ensureGameFormation();
             const slot = formation.find(s => s.charId === charId);
             if (!slot) return;
@@ -23355,9 +23882,14 @@
 
         function removeUnitFromFormation(e, charId) {
             if (e) e.stopPropagation();
+            const targetUnit = (gameState.roster || []).find(c => c.id === charId);
+            const fType = gameState.activeFormationType === 'backup' ? 'backup' : 'main';
+            if (fType === 'main' && targetUnit?.isHero) {
+                showModal("Required Unit", `${targetUnit.name} is your Hero and must remain in the Main Formation.`);
+                return;
+            }
             const all = ensureGameFormations();
             const sz = gameState.activeFormationSize || DEFAULT_FORMATION_PARTY_SIZE;
-            const fType = gameState.activeFormationType === 'backup' ? 'backup' : 'main';
             all[sz][fType] = all[sz][fType].filter(s => s.charId !== charId);
             if (selectedFormationUnitId === charId) selectedFormationUnitId = null;
             renderFormationTab();
@@ -23367,7 +23899,14 @@
             const all = ensureGameFormations();
             const sz = gameState.activeFormationSize || DEFAULT_FORMATION_PARTY_SIZE;
             const fType = gameState.activeFormationType === 'backup' ? 'backup' : 'main';
-            all[sz][fType] = [];
+            if (fType === 'main') {
+                all[sz][fType] = all[sz][fType].filter(s => {
+                    const u = (gameState.roster || []).find(c => c.id === s.charId);
+                    return Boolean(u && u.isHero);
+                });
+            } else {
+                all[sz][fType] = [];
+            }
             selectedFormationUnitId = null;
             renderFormationTab();
         }
@@ -23383,10 +23922,22 @@
                 return;
             }
 
+            const mainFormation = ensureGameFormation(sz, 'main');
+            const isFormationComplete = mainFormation.length >= Math.min(sz, DEFAULT_FORMATION_PARTY_SIZE) && mainFormation.some(s => s.isLeader);
+            const justUnlockedColosseum = !gameState.colosseumUnlocked && isFormationComplete;
+            if (isFormationComplete) {
+                gameState.colosseumUnlocked = true;
+            }
+
             syncRosterDeployedFromActiveFormation();
             localStorage.setItem('tactics_save', JSON.stringify(gameState));
+            syncPrepNavMenuHighlights('formation');
             renderRoster();
             renderFormationTab();
+
+            if (justUnlockedColosseum && showTutorialModalOnce('colosseum_unlocked')) {
+                return;
+            }
             showModal("Formation Saved", `Saved ${fLabel} (${sz} Units) with ${formation.length}/${sz} placed unit${formation.length === 1 ? '' : 's'} and set it as your active battle deployment.`);
         }
 
@@ -23669,6 +24220,10 @@
         function promptDismissHero() {
             const char = gameState.roster.find(c => c.id === activeCustomizingCharId);
             if (!char) return;
+            if (char.isHero) {
+                showModal("Notice", "Your main Hero cannot be dismissed from the roster.");
+                return;
+            }
             document.getElementById('dismiss-msg-text').innerText = `Are you sure you want to dismiss ${char.name}? This cannot be undone.`;
             document.getElementById('dismiss-modal').classList.remove('hidden');
         }
@@ -28459,12 +29014,16 @@
             closeHeaderGearMenu();
             const toastEl = document.getElementById('board-action-toast');
             if (toastEl) toastEl.classList.add('hidden');
+            const wonPvEBattle = gameState.phase === 'victory' && !gameState.isAiVsAiBattle;
             gameState.phase = 'prep';
             autoSavePrepState('return_to_prep');
             stopBattleLoop();
             updateAiPauseButtonUI();
             updateBanner();
             renderRoster();
+            if (wonPvEBattle) {
+                showTutorialModalOnce('coupons_guide');
+            }
         }
 
         function getActionDataById(actId) {
