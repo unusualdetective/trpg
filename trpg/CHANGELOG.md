@@ -1,5 +1,22 @@
 # Tactical RPG — Changelog
 
+## v0.18.0 — 2027-01-01
+
+### Hero System & Interactive Onboarding
+* **Main Character / Hero Creation (`[HERO-01]`):**
+  * Added a dedicated main **Hero** unit on new-game start via the **Create Your Hero** modal, allowing players to customize Name and Background (with dice randomizers), Gender (`Female`, `Male`, `Neutral`), Zodiac Sign (with compact resistance `▲` and weakness `▼` indicators), Dominant Hand (`Left` default), Starter Class (`Fighter`, `Gaucho`, `Yatiri` with class stat-shift previews), Starting Loadout, and Starter Race (`Human`).
+  * Your Hero never suffers from fatigue (`5/5`), cannot be dismissed, is always deployed in the **Main Formation** across `3`, `4`, and `5`-unit party sizes, and is locked as the Main Formation's **Party Leader** (while Backup Formation lets you assign any unit as Party Leader).
+* **Progressive Menu Unlocks & One-Time Tutorial Modals:**
+  * **Formation**, **Shop**, and **Stash** start locked and unlock once you recruit **3 units** in the Roster; **Colosseum** starts locked and unlocks once you save a complete 3-unit Main Formation.
+  * Added one-time step-by-step tutorial modals guiding players from recruiting their first 3 units → building a formation → entering the Colosseum → redeeming **Gear Coupons** after their first victory.
+  * Added a **Skip Tutorial** button to tutorial modals (immediately unlocking all tutorial-gated menus) and a **Review Tutorials** button at the top of the **Compendium**.
+* **Empty-Roster Recruitment & UI Fixes:**
+  * Kept the **Hire Unit** card visible in the **Roster** tab even when the roster has `0` units.
+  * Fixed modal z-index layering so confirmation prompts (such as **Reset Entire Game**) always render on top of the Options modal.
+
+### Classes
+* **Future Class — Mime (`[CLS-FUT-MIME]`):** Added **Mime** (`Support` / `2` / `Status`, French mime face icon) to Future Classes with the **Aura of Silence** trait suppressing sound and negating magic casting and sound-based abilities within Manhattan range 2.
+
 ## v0.17.0 — 2026-12-30
 
 ### Architecture & Tooling
