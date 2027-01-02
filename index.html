@@ -1783,6 +1783,25 @@
                         <input type="checkbox" id="cfg-chk-obs-bushes" onchange="onTerrainConfigCheckboxChange('bushes', this.checked)" class="w-4 h-4 accent-emerald-400 rounded cursor-pointer">
                     </label>
                 </div>
+
+                <!-- Traps Section -->
+                <div class="bg-[#18202e] border border-[#2d3a52] rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2 border-b border-[#2d3a52] pb-1.5">
+                        <span class="text-xs font-bold text-rose-300 title-font">Traps</span>
+                        <label class="flex items-center gap-1.5 text-[11px] text-slate-200 font-semibold cursor-pointer">
+                            <span>Generate</span>
+                            <input type="checkbox" id="cfg-chk-traps-enabled" onchange="onTrapsEnabledChange(this.checked)" class="w-4 h-4 accent-rose-500 rounded cursor-pointer">
+                        </label>
+                    </div>
+                    <div id="cfg-traps-options" class="flex items-center justify-between gap-2 py-1 px-2 rounded-lg bg-[#121722] border border-[#1e2637]">
+                        <label for="cfg-trap-amount" class="text-[11px] text-slate-300 font-medium">Amount</label>
+                        <select id="cfg-trap-amount" onchange="onTrapAmountChange(this.value)" class="bg-[#18202e] border border-[#2d3a52] rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-rose-400">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
                 </div>
             </div>
 
@@ -1968,7 +1987,7 @@
                     desc: 'Gains +1 P.Atk grad for each Overflow point while in Overflow.',
                     effect: 'fighter_overflow_patk'
                 },
-                mods: { hp: 1, mp: -1, patk: 1, matk: -1 }
+                mods: { hp: 1, mp: -1, patk: 1 }
             },
             Gaucho: {
                 name: 'Gaucho',
@@ -1989,7 +2008,7 @@
                     effect: 'gaucho_steadfast',
                     mods: { move: 1 }
                 },
-                mods: { mdef: -1, evade: 1 }
+                mods: { speed: 1 }
             },
             
             Cleric: {
@@ -2010,7 +2029,7 @@
                     desc: 'Heals an extra +1 grad HP with items and skills. Overflow effect: increase the bonus by an extra +1 grad for each overflow point.',
                     effect: 'divine_grace'
                 },
-                mods: { hp: -1, mp: 1, mdef: 1, speed: -1 }
+                mods: { hp: -1, mp: 1, mdef: 1 }
             },
 
         // Tier 2
@@ -2035,7 +2054,7 @@
                     desc: 'When Wu Xing is Creation, multiply elemental weaknesses by X and elemental resistances by Y. When Wu Xing is Destruction, multiply elemental weaknesses by Y and elemental resistances by X (X = ceil(0.75^overflow), Y = 1.5^overflow). Also grants +1 Crit% grad (+1 per Overflow point) at turn start in Destruction, or +1 Resist% grad (+1 per Overflow point) at turn end in Creation.',
                     effect: 'wu_xing_trait'
                 },
-                mods: { mp: -1, patk: 1 }
+                mods: { mp: 1, patk: 1 }
             },
 
             Knight: {
@@ -2057,7 +2076,7 @@
                     desc: 'Gets +1 Block% grad for each Protect stack. At the end of this unit\'s turn, gain Protect stacks equal to Overflow points.',
                     effect: 'defensive_stance'
                 },
-                mods: { hp: 1, pdef: 1, mdef: -1, speed: -1 }
+                mods: { hp: 2, block: 1, speed: -1 }
             },
 
             Lancer: {
@@ -2081,7 +2100,7 @@
                     desc: 'Leaps directly to the target square when moving instead of walking step-by-step, and can pass through enemy units.',
                     effect: 'jump_through_enemies'
                 },
-                mods: {  mp: -1, matk: -1, speed: 1, evade: 1 }
+                mods: { speed: 1, evade: 1 }
             },
             Archer: {
                 name: 'Tequihua',
@@ -2101,9 +2120,8 @@
                     desc: 'If there is an obstacle tile adjacent to this unit, can hit targets behind that obstacle as if it didn\'t exist. Works with bows, crossbows, wands, and rods.',
                     effect: 'cover_shot'
                 },
-                mods: { pdef: -1, hit: 1, patk: 0, matk: 0, mdef: 0, move: 0, range: 0, hp: 0, mp: 0, vigor: 0, speed: 0, block: 0, crit: 0, evade: 0 }
+                mods: { patk: 1, crit: 1 }
             },
-
             
             Mage: {
                 name: 'Aetheurge',
@@ -2117,7 +2135,7 @@
                 allowedArmor: ['light'],
                 allowedOffHands: ['bead'],
                 requires: { class: 'Cleric', level: 2 },
-                mods: { patk: -1, matk: 1 }
+                mods: { mp: 1, matk: 1 }
             },
             PlagueDoctor: {
                 name: 'Plague Doctor',
@@ -2137,7 +2155,7 @@
                     desc: 'If this unit causes a status effect to a target with a skill or basic attack, they also get Infection(1 + overflow points). If a skill or basic attack would cause a status effect, increase that chance by 1 crit% (+5%) for each overflow point.',
                     effect: 'alchemist'
                 },
-                mods: {}
+                mods: { pdef: 1, mdef: 1 }
             },
 
         // Tier 3
@@ -4704,11 +4722,45 @@
                 return `Heal: ${minDarkHeal}–${maxDarkHeal}`;
             }
 
+            const elevAdvantage = (target && typeof getElevationCombatAdvantage === 'function')
+                ? getElevationCombatAdvantage(attacker, target, act)
+                : { damageGrads: 0 };
+            const elevDamageMult = 1 + (elevAdvantage.damageGrads || 0) * 0.1;
             const lightPreviewMult = (resolvedElId === 'light' && targetIsUndeadPreview) ? 1.5 : 1.0;
-            const baseRaw = Math.max(1, ((atkPower * mult - defPower * 0.5) * lightPreviewMult) * Math.max(0.25, elemMult));
+            const baseRaw = Math.max(1, ((atkPower * mult - defPower * 0.5) * lightPreviewMult) * Math.max(0.25, elemMult) * Math.max(0.25, elevDamageMult));
             const minDmg = Math.max(1, Math.floor(baseRaw));
             const maxDmg = Math.max(minDmg, Math.ceil(baseRaw * 1.5));
             return `DMG: ${minDmg}–${maxDmg}`;
+        }
+
+        function isHeightAdvantageWeaponAction(unit, actionData = null) {
+            if (!unit) return false;
+            if (actionData && !actionData.isBasic && !actionData.isBasicAttack && !actionData.useWeaponRange) return false;
+            const wType = typeof getUnitMainWeaponType === 'function' ? getUnitMainWeaponType(unit) : null;
+            if (!wType || (wType.id !== 'bow' && wType.id !== 'rifle')) return false;
+            if (wType.id === 'bow' && typeof isHyoiGattaiActive === 'function' && isHyoiGattaiActive(unit)) return false;
+            return true;
+        }
+
+        function getElevationCombatAdvantage(attacker, defender, actionData = null) {
+            if (!attacker || !defender || typeof getTileGroundZ !== 'function') {
+                return { elevDiff: 0, rangeBonus: 0, hitGrads: 0, damageGrads: 0 };
+            }
+            if (!isHeightAdvantageWeaponAction(attacker, actionData)) {
+                return { elevDiff: 0, rangeBonus: 0, hitGrads: 0, damageGrads: 0 };
+            }
+            const attZ = getTileGroundZ(attacker.x ?? 0, attacker.y ?? 0);
+            const defZ = getTileGroundZ(defender.x ?? 0, defender.y ?? 0);
+            const elevDiff = attZ - defZ;
+            const stepGrads = Math.trunc(elevDiff / 2); // +1 per +2 elevation above target, -1 per -2 below
+            const rangeBonus = elevDiff >= 2 ? Math.floor(elevDiff / 2) : 0;
+
+            return {
+                elevDiff,
+                rangeBonus,
+                hitGrads: stepGrads,
+                damageGrads: stepGrads
+            };
         }
 
         function canClassEquipItem(className, item) {
@@ -14106,6 +14158,13 @@
                 const qdNote = triggerQuickdrawOnEnterRange(unit, moveOriginX, moveOriginY);
                 if (qdNote && typeof recordTurnEvent === 'function') {
                     recordTurnEvent(qdNote);
+                }
+                const isAiMover = unit && (unit.faction === 'enemy' || unit.faction === 'south_ai');
+                if (isAiMover && gameState?.trapTiles?.[`${unit.x},${unit.y}`]) {
+                    triggerTileTrapAt(unit, unit.x, unit.y, () => {
+                        if (typeof onComplete === 'function') onComplete();
+                    });
+                    return;
                 }
                 if (typeof onComplete === 'function') onComplete();
             };
@@ -25264,6 +25323,18 @@
                 obsStructSel.value = obstacleStructure;
             }
 
+            const trapsEnabled = Boolean(cfg.generateTraps);
+            const trapAmount = ['low', 'medium', 'high'].includes(cfg.trapAmount) ? cfg.trapAmount : 'medium';
+            const trapAmtSel = document.getElementById('cfg-trap-amount');
+            const trapOptsWrap = document.getElementById('cfg-traps-options');
+            if (trapAmtSel) {
+                trapAmtSel.value = trapAmount;
+                trapAmtSel.disabled = !trapsEnabled;
+            }
+            if (trapOptsWrap) {
+                trapOptsWrap.classList.toggle('opacity-50', !trapsEnabled);
+            }
+
             const states = {
                 'cfg-chk-random-height': Boolean(cfg.randomizeTerrainHeight),
                 'cfg-chk-slant-tiles': Boolean(cfg.generateSlants),
@@ -25275,7 +25346,8 @@
                 'cfg-chk-obs-columns': Boolean(cfg.generateColumns),
                 'cfg-chk-obs-greek-columns': Boolean(cfg.generateGreekColumns),
                 'cfg-chk-obs-trees': Boolean(cfg.generateTrees),
-                'cfg-chk-obs-bushes': Boolean(cfg.generateBushes)
+                'cfg-chk-obs-bushes': Boolean(cfg.generateBushes),
+                'cfg-chk-traps-enabled': trapsEnabled
             };
             Object.entries(states).forEach(([id, checked]) => {
                 const el = document.getElementById(id);
@@ -25364,6 +25436,150 @@
             if (!gameState.battleConfig) gameState.battleConfig = {};
             gameState.battleConfig.roadType = ROAD_TILE_TEXTURES.includes(val) ? val : 'dirt_road';
             syncAllTerrainConfigCheckboxes();
+        }
+
+        function onTrapsEnabledChange(enabled) {
+            if (!gameState.battleConfig) gameState.battleConfig = {};
+            gameState.battleConfig.generateTraps = Boolean(enabled);
+            if (!['low', 'medium', 'high'].includes(gameState.battleConfig.trapAmount)) {
+                gameState.battleConfig.trapAmount = 'medium';
+            }
+            syncAllTerrainConfigCheckboxes();
+        }
+
+        function onTrapAmountChange(val) {
+            if (!gameState.battleConfig) gameState.battleConfig = {};
+            gameState.battleConfig.trapAmount = ['low', 'medium', 'high'].includes(val) ? val : 'medium';
+            syncAllTerrainConfigCheckboxes();
+        }
+
+        function generateBattlefieldTraps(size = GRID_SIZE, cfg = gameState.battleConfig || {}) {
+            gameState.trapTiles = {};
+            if (!cfg.generateTraps) return gameState.trapTiles;
+
+            const amountKey = ['low', 'medium', 'high'].includes(cfg.trapAmount) ? cfg.trapAmount : 'medium';
+            const densityByAmount = { low: 0.04, medium: 0.08, high: 0.14 };
+            const ratio = densityByAmount[amountKey] ?? 0.08;
+
+            const protectedSpawns = typeof getProtectedSpawnCoordsSet === 'function'
+                ? getProtectedSpawnCoordsSet(size)
+                : new Set();
+            const negPhysStatuses = typeof getNegativeStatusEffectKeys === 'function'
+                ? getNegativeStatusEffectKeys()
+                : ['poison', 'paralysis', 'silence', 'blind', 'disabled', 'berserk', 'confused', 'sleep', 'tired', 'exhausted', 'fear'];
+
+            const eligibleTiles = [];
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    const key = `${x},${y}`;
+                    if (protectedSpawns.has(key)) continue;
+                    if (typeof isEmptyTile === 'function' && isEmptyTile(x, y)) continue;
+                    if (typeof isBridgeTile === 'function' && isBridgeTile(x, y)) continue;
+                    if (typeof isObstacleTile === 'function' && isObstacleTile(x, y)) continue;
+                    if (typeof isColumnTile === 'function' && isColumnTile(x, y)) continue;
+                    if ((typeof isWaterTile === 'function' && isWaterTile(x, y)) ||
+                        (typeof isLavaTile === 'function' && isLavaTile(x, y)) ||
+                        (typeof isMarshTile === 'function' && isMarshTile(x, y))) {
+                        continue;
+                    }
+                    eligibleTiles.push({ x, y, key });
+                }
+            }
+
+            for (let i = eligibleTiles.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [eligibleTiles[i], eligibleTiles[j]] = [eligibleTiles[j], eligibleTiles[i]];
+            }
+
+            const targetCount = Math.min(eligibleTiles.length, Math.max(1, Math.round((size * size) * ratio)));
+            for (let i = 0; i < targetCount; i++) {
+                const cell = eligibleTiles[i];
+                const isDamageTrap = Math.random() < 0.5 || negPhysStatuses.length === 0;
+                const statusKey = !isDamageTrap
+                    ? negPhysStatuses[Math.floor(Math.random() * negPhysStatuses.length)]
+                    : null;
+                gameState.trapTiles[cell.key] = isDamageTrap
+                    ? { kind: 'damage', hpPct: 0.10 }
+                    : { kind: 'status', statusKey, turns: 2 };
+            }
+            return gameState.trapTiles;
+        }
+
+        function triggerTileTrapAt(unit, x = unit?.x, y = unit?.y, onAfterToast = null) {
+            const finish = () => { if (typeof onAfterToast === 'function') onAfterToast(); };
+            if (!unit || isUnitUnconscious(unit) || !gameState?.trapTiles) {
+                finish();
+                return false;
+            }
+            const key = `${Math.round(x)},${Math.round(y)}`;
+            const trap = gameState.trapTiles[key];
+            if (!trap) {
+                finish();
+                return false;
+            }
+
+            delete gameState.trapTiles[key];
+            triggerUnitsFlash([unit.id]);
+
+            const st = computeCharacterStats(unit);
+            const isAiUnit = unit.faction === 'enemy' || unit.faction === 'south_ai';
+            const maxHp = Math.max(1, isAiUnit ? (unit.hpMax || st.hp || 60) : (st.hp || unit.hpMax || 60));
+            let effectClause = '';
+
+            if (trap.kind === 'status' && trap.statusKey && STATUS_EFFECTS[trap.statusKey]) {
+                const stDef = STATUS_EFFECTS[trap.statusKey];
+                const stName = stDef.name || trap.statusKey;
+                const coatRes = typeof shouldPreventInflictedStatusWithCoating === 'function'
+                    ? shouldPreventInflictedStatusWithCoating(unit, trap.statusKey, true)
+                    : { prevented: false };
+                if (coatRes.prevented) {
+                    effectClause = `caused ${stName}, but Coating prevented it`;
+                } else {
+                    if (trap.statusKey === 'undead' && typeof removeSurvivorStatus === 'function') {
+                        removeSurvivorStatus(unit);
+                    }
+                    applyTimedStatusEffect(unit, trap.statusKey, trap.turns || 2);
+                    recordNegativeStatusApplied(unit, trap.statusKey);
+                    effectClause = `caused ${stName} (2 turns)`;
+                }
+            } else {
+                const rawDmg = Math.max(1, Math.ceil(maxHp * (trap.hpPct || 0.10)));
+                let dealt = rawDmg;
+                if (isHyoiGattaiActive(unit)) {
+                    const hyoiRes = applyHyoiGattaiMpDamage(unit, rawDmg);
+                    dealt = hyoiRes.mpLost;
+                    if (dealt > 0) clearCoverOnHit(unit);
+                    effectClause = `dealt ${dealt} MP drain`;
+                } else if (hasManaShieldStatus(unit)) {
+                    const msRes = applyManaShieldMpDamage(unit, rawDmg);
+                    dealt = msRes.mpLost;
+                    if (dealt > 0) clearCoverOnHit(unit);
+                    effectClause = `dealt ${dealt} MP drain`;
+                } else {
+                    const survRes = consumeSurvivorOnLethalDamage(unit, rawDmg);
+                    dealt = survRes.triggered ? survRes.finalDmg : rawDmg;
+                    if (!survRes.triggered) {
+                        unit.hpCurrent = Math.max(0, (unit.hpCurrent ?? maxHp) - dealt);
+                    }
+                    if (dealt > 0) clearCoverOnHit(unit);
+                    if (!survRes.triggered && unit.hpCurrent <= 0) {
+                        setUnitProtectStacks(unit, 0);
+                        setUnitStatus(unit, 'unconscious');
+                        checkPartyLeaderRemovedDefeat(unit);
+                    }
+                    effectClause = `dealt ${dealt} damage`;
+                }
+            }
+
+            syncSurroundedStatuses();
+            const curHp = Math.max(0, typeof unit.hpCurrent === 'number' ? unit.hpCurrent : maxHp);
+            const msg = `${unit.name} stepped on a trap. The trap ${effectClause} (${curHp}/${maxHp} HP)`;
+            recordTurnEvent(msg);
+            showBoardActionToast(unit.name, msg, () => {
+                checkBattleOver();
+                if (gameState.phase === 'battle') finish();
+            });
+            return true;
         }
 
         // generateRoadTiles provided by ./trpg/script/map.js
@@ -27827,6 +28043,8 @@
                 e.y = cleanEnemyTile.y;
                 occupiedSpawnTiles.add(cleanEnemyTile.key);
             });
+
+            generateBattlefieldTraps(GRID_SIZE, cfg);
 
             if (typeof invalidateRenderTerrainCache === 'function') {
                 invalidateRenderTerrainCache();
@@ -32131,9 +32349,11 @@
                                         summonerUnit.attackedBeforeMove = false;
                                     }
                                     isTurnTransitioning = false;
-                                        recordTurnEvent(`Moved to (${unit.x}, ${unit.y}, Z:${movedZ}) (-1 TP)`);
+                                    recordTurnEvent(`Moved to (${unit.x}, ${unit.y}, Z:${movedZ}) (-1 TP)`);
+                                    triggerTileTrapAt(unit, unit.x, unit.y, () => {
                                         centerCameraOnUnit(unit, false);
                                         updateCommandsTab();
+                                    });
                                 },
                                 () => {
                                     unit.x = prevX;
