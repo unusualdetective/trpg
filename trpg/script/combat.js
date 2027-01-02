@@ -691,9 +691,11 @@ function getAttackableTiles(unit, actionData = null) {
     const allowKOInScan = isShougatsuEbisuAction(actionData);
     const unitsByCoord = !isAreaOrMultiTileAction ? buildLivingUnitCoordMap(allowKOInScan) : null;
 
-    const isBowWeaponAction = Boolean(useWeapon && weaponType && weaponType.id === 'bow' && !isHyoiGattaiActive(unit));
-    const attackerGroundZ = isBowWeaponAction && typeof getTileGroundZ === 'function' ? getTileGroundZ(unit.x, unit.y) : 0;
-    const scanPad = isBowWeaponAction ? 5 : 0;
+    const hasHeightAdvWeapon = typeof isHeightAdvantageWeaponAction === 'function'
+        ? isHeightAdvantageWeaponAction(unit, actionData)
+        : Boolean(useWeapon && weaponType && (weaponType.id === 'bow' || weaponType.id === 'rifle') && !(weaponType.id === 'bow' && isHyoiGattaiActive(unit)));
+    const attackerGroundZ = hasHeightAdvWeapon && typeof getTileGroundZ === 'function' ? getTileGroundZ(unit.x, unit.y) : 0;
+    const scanPad = hasHeightAdvWeapon ? 5 : 0;
     const scanMinX = Math.max(0, unit.x - maxRange - scanPad);
     const scanMaxX = Math.min(GRID_SIZE - 1, unit.x + maxRange + scanPad);
     const scanMinY = Math.max(0, unit.y - maxRange - scanPad);
@@ -703,7 +705,7 @@ function getAttackableTiles(unit, actionData = null) {
     for (let y = scanMinY; y <= scanMaxY; y++) {
         for (let x = scanMinX; x <= scanMaxX; x++) {
             let tileEffectiveMaxRange = maxRange;
-            if (isBowWeaponAction && typeof getTileGroundZ === 'function') {
+            if (hasHeightAdvWeapon && typeof getTileGroundZ === 'function') {
                 const elevDiff = attackerGroundZ - getTileGroundZ(x, y);
                 if (elevDiff >= 2) tileEffectiveMaxRange += Math.floor(elevDiff / 2);
             }
@@ -893,7 +895,11 @@ function calculateHitChance(attacker, defender) {
     const defHand = defender.mainHand || 'Right';
     const handGrads = (attHand !== 'Handless' && defHand !== 'Handless' && attHand !== defHand) ? 1 : 0;
 
-    const totalAccuracyGrads = speedGrads + flank.hitGrads + handGrads;
+    const elevAdv = typeof getElevationCombatAdvantage === 'function'
+        ? getElevationCombatAdvantage(attacker, defender, gameState.activeActionData)
+        : { hitGrads: 0 };
+
+    const totalAccuracyGrads = speedGrads + flank.hitGrads + handGrads + (elevAdv.hitGrads || 0);
     const rawChance = Math.round(baseChance + unitHitPct - targetEvadePct + calcGradPercent(totalAccuracyGrads));
     const clampedChance = Math.max(5, Math.min(100, rawChance));
 
@@ -1640,10 +1646,14 @@ function executeAttack(attacker, defender) {
                 return actionOutcomeText;
             }
 
+            const elevDmgAdv = (!isNoDamageSkill && typeof getElevationCombatAdvantage === 'function')
+                ? getElevationCombatAdvantage(attacker, defender, gameState.activeActionData)
+                : { damageGrads: 0 };
+            const elevDamageMult = Math.max(0.25, 1 + (elevDmgAdv.damageGrads || 0) * 0.1);
             const lightUndeadMult = (isLightElement && targetIsUndeadHit) ? 1.5 : 1.0;
             const lowGravFalloffMult = !isNoDamageSkill ? getLowGravityRangeFalloffMultiplier(attacker, defender, gameState.activeActionData) : 1;
             const basePower = isNoDamageSkill ? 0 : Math.max(4, Math.round((rawPower * 4.5) - (defenseVal * 1.35)));
-            let dmg = isNoDamageSkill ? 0 : Math.floor(basePower * mult * zodiacMult * critMult * lightUndeadMult * lowGravFalloffMult * (0.95 + Math.random() * 0.30));
+            let dmg = isNoDamageSkill ? 0 : Math.floor(basePower * mult * zodiacMult * critMult * lightUndeadMult * lowGravFalloffMult * elevDamageMult * (0.95 + Math.random() * 0.30));
 
             if (isHyoiGattaiActive(defender)) {
                 const hyoiRedirect = applyHyoiGattaiMpDamage(defender, dmg);

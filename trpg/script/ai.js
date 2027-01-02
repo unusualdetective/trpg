@@ -1369,6 +1369,80 @@ function tryPlanAiConsumableAction(enemy, isNorthEnemy, candidateTiles) {
     return { chosenItem, itemTarget, validMoveTile };
 }
 
+function getAiTamperingMedicineChoice(caster, target, isNorthEnemy) {
+    if (!caster || !target || isUnitUnconscious(target)) return null;
+    const stash = getAiTeamStash(isNorthEnemy);
+    if (!Array.isArray(stash) || stash.length === 0) return null;
+
+    const statusPriority = ['paralysis', 'sleep', 'silence', 'blind', 'poison', 'disabled', 'berserk', 'confused', 'fear', 'charm', 'tired', 'exhausted', 'undead'];
+    let bestIdx = -1;
+    let bestRank = 999;
+
+    stash.forEach((itemId, idx) => {
+        const it = CONSUMABLE_ITEMS[itemId];
+        if (!it || it.effectType !== 'cure_status' || !it.statusToCure) return;
+        const stKey = it.statusToCure;
+        if (!STATUS_EFFECTS[stKey]) return;
+        if (hasUnitStatus(target, stKey)) return;
+        if (stKey === 'charm' && typeof canSourceCharmTarget === 'function' && !canSourceCharmTarget(caster, target)) return;
+        const rank = statusPriority.indexOf(stKey);
+        const effRank = rank === -1 ? 50 : rank;
+        if (effRank < bestRank) {
+            bestRank = effRank;
+            bestIdx = idx;
+        }
+    });
+
+    if (bestIdx === -1) return null;
+    const itemId = stash[bestIdx];
+    return { itemId, item: CONSUMABLE_ITEMS[itemId], stashIndex: bestIdx };
+}
+
+function executeAiTamperingMedicine(caster, target, isNorthEnemy) {
+    const choice = getAiTamperingMedicineChoice(caster, target, isNorthEnemy);
+    if (!choice) return null;
+    const stash = getAiTeamStash(isNorthEnemy);
+    stash.splice(choice.stashIndex, 1);
+
+    const { item } = choice;
+    const statusKey = item.statusToCure;
+    const statusLabel = STATUS_EFFECTS[statusKey]?.name || statusKey;
+    let outcome = '';
+
+    if (statusKey === 'charm') {
+        const cRes = typeof applyCharmStatusEffect === 'function'
+            ? applyCharmStatusEffect(caster, target)
+            : { applied: false };
+        outcome = cRes.applied
+            ? `${target.name} is now affected by ${statusLabel}!`
+            : `No effect on ${target.name} (incompatible gender).`;
+    } else {
+        if (statusKey === 'undead' && typeof removeSurvivorStatus === 'function') {
+            removeSurvivorStatus(target);
+        }
+        if (!Array.isArray(target.statusEffects)) target.statusEffects = [];
+        if (!target.statusEffects.includes(statusKey)) target.statusEffects.push(statusKey);
+        if (typeof recordNegativeStatusApplied === 'function') {
+            recordNegativeStatusApplied(target, statusKey);
+        }
+        outcome = `${target.name} is now affected by ${statusLabel}!`;
+    }
+
+    if (typeof applyAlchemistOnStatusInflicted === 'function') {
+        applyAlchemistOnStatusInflicted(caster, target, statusKey);
+    }
+    if (typeof invalidateCharacterStatsCache === 'function' && target.id) {
+        invalidateCharacterStatsCache(target.id);
+    }
+    if (typeof syncSurroundedStatuses === 'function') {
+        syncSurroundedStatuses();
+    }
+
+    const logLine = `${caster.name} used Tampering Medicine. ${caster.name} threw ${item.name} at ${target.name}. ${outcome}`;
+    if (typeof recordTurnEvent === 'function') recordTurnEvent(logLine);
+    return logLine;
+}
+
 // =========================================================================
 // === AI ROLE, DEBUFF, EXPOSURE & BUFF HELPERS                          ===
 // =========================================================================
@@ -3020,6 +3094,9 @@ function executeEnemyAI(enemy) {
                     !isUnitUnconscious(target)
                 );
 
+                const isPdTampering = Boolean(atk.type === 'pd_alchemy' && atk.alchemyMode === 'tamper_cure_item');
+                if (isPdTampering && (targetIsAlly || !getAiTamperingMedicineChoice(actingEntity, target, isNorthEnemy))) return;
+
                 if (atk.lassoPull && !getLassoPullDestinationTile({ ...actingEntity, x: tile.x, y: tile.y }, target)) return;
 
                 if (!isHealAction && targetIsAlly && !isGauchoAllyLassoPull) return;
@@ -3141,7 +3218,10 @@ function executeEnemyAI(enemy) {
                 const skillPriorityBonus = getSkillPriority(atk) * 600;
                 let score = 0;
 
-                if (isHealAction) {
+                if (isPdTampering) {
+                    const leaderBonus = target.isPartyLeader ? 450 : 0;
+                    score = 1550 + leaderBonus + (1 - hpRatio) * 600 + skillPriorityBonus - moveDist + terrainEval.delta + teamBoardBonus;
+                } else if (isHealAction) {
                     const koReviveBonus = (isShougatsuSkill && targetIsAlly && tInfo.isKO) ? 2600 : 0;
                     const leaderHealBonus = (targetIsAlly && target.isPartyLeader)
                         ? Math.round(750 + (1 - hpRatio) * 650)
@@ -3691,7 +3771,9 @@ function executeEnemyAI(enemy) {
                         if (actionArg && typeof triggerRallyFromSongAction === 'function') {
                             triggerRallyFromSongAction(enemy, actionArg);
                         }
-                        if (actionArg && actionArg.type === 'werewolf_ominous_howling') {
+                        if (actionArg && actionArg.type === 'pd_alchemy' && actionArg.alchemyMode === 'tamper_cure_item') {
+                            outcomeText = executeAiTamperingMedicine(attackOrigin, bestPlan.target, isNorthEnemy) || executeAttack(attackOrigin, bestPlan.target);
+                        } else if (actionArg && actionArg.type === 'werewolf_ominous_howling') {
                             outcomeText = executeWerewolfOminousHowling(attackOrigin, actionArg);
                         } else if (actionArg && actionArg.type === 'werewolf_full_moon') {
                             outcomeText = executeWerewolfFullMoon(attackOrigin);
